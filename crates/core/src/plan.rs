@@ -571,7 +571,7 @@ fn apply(root: &Root, exec: &mut dyn Executor, stamp: &str, action: &Action) -> 
                 let t = root
                     .read_link(l)
                     .unwrap_or_else(|| tr!("(missing or not a link)"));
-                say(&format!("    {l} -> {t}"));
+                say(format!("    {l} -> {t}"));
             }
             Ok(())
         }
