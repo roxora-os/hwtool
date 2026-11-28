@@ -41,6 +41,8 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 use serde_json::Value;
 
+#[macro_use]
+mod i18n;
 mod progress;
 
 use progress::{Model, Outcome, StepState};
@@ -70,18 +72,34 @@ const CSS: &str = "
 }
 ";
 
-/// Sidebar pages: name, title, icon.
-const PAGES: &[(&str, &str, &str)] = &[
-    ("board", "Board", "computer-symbolic"),
-    ("overlays", "Overlays", "view-list-symbolic"),
-    ("interfaces", "Pin Header", "input-dialpad-symbolic"),
-    ("kernel", "Kernel", "emblem-system-symbolic"),
-    ("boot", "Boot", "drive-harddisk-symbolic"),
-    ("cpu", "CPU", "power-profile-performance-symbolic"),
-    ("memory", "Memory", "media-flash-symbolic"),
-    ("devices", "Devices", "preferences-other-symbolic"),
-    ("npu", "NPU", "applications-science-symbolic"),
+/// Sidebar pages: name, icon.
+const PAGES: &[(&str, &str)] = &[
+    ("board", "computer-symbolic"),
+    ("overlays", "view-list-symbolic"),
+    ("interfaces", "input-dialpad-symbolic"),
+    ("kernel", "emblem-system-symbolic"),
+    ("boot", "drive-harddisk-symbolic"),
+    ("cpu", "power-profile-performance-symbolic"),
+    ("memory", "media-flash-symbolic"),
+    ("devices", "preferences-other-symbolic"),
+    ("npu", "applications-science-symbolic"),
 ];
+
+/// The title of a sidebar page.
+fn page_title(name: &str) -> String {
+    match name {
+        "board" => tr!("Board"),
+        "overlays" => tr!("Overlays"),
+        "interfaces" => tr!("Pin Header"),
+        "kernel" => tr!("Kernel"),
+        "boot" => tr!("Boot"),
+        "cpu" => tr!("CPU"),
+        "memory" => tr!("Memory"),
+        "devices" => tr!("Devices"),
+        "npu" => tr!("NPU"),
+        other => other.to_string(),
+    }
+}
 
 struct Ctx {
     window: adw::ApplicationWindow,
@@ -155,8 +173,12 @@ fn errln(msg: &str) {
 }
 
 fn main() -> glib::ExitCode {
+    i18n::init();
     if euid_is_root() {
-        errln("hwtool-gtk: do not run this app as root; it asks for the administrator password when it changes something");
+        errln(&format!(
+            "hwtool-gtk: {}",
+            tr!("do not run this app as root; it asks for the administrator password when it changes something")
+        ));
         return glib::ExitCode::FAILURE;
     }
     let app = adw::Application::builder().application_id(APP_ID).build();
@@ -191,17 +213,17 @@ fn build_ui(app: &adw::Application) {
     let stack = adw::ViewStack::new();
     gtk::Window::set_default_icon_name(APP_ID);
     let menu = gio::Menu::new();
-    menu.append(Some("About Hardware Tool"), Some("app.about"));
+    menu.append(Some(&tr!("About Hardware Tool")), Some("app.about"));
     let menu_button = gtk::MenuButton::builder()
         .icon_name("open-menu-symbolic")
         .menu_model(&menu)
-        .tooltip_text("Main Menu")
+        .tooltip_text(tr!("Main Menu"))
         .primary(true)
         .build();
     // GNOME Settings layout: pages in a sidebar, the page beside it; below
     // 550sp the sidebar and the page are shown one at a time.
     let sidebar_header = adw::HeaderBar::new();
-    sidebar_header.set_title_widget(Some(&adw::WindowTitle::new("Hardware Tool", "")));
+    sidebar_header.set_title_widget(Some(&adw::WindowTitle::new(&tr!("Hardware Tool"), "")));
     sidebar_header.pack_end(&menu_button);
     let list = gtk::ListBox::new();
     list.add_css_class("navigation-sidebar");
@@ -214,14 +236,14 @@ fn build_ui(app: &adw::Application) {
             .build(),
     ));
     let sidebar = adw::NavigationPage::builder()
-        .title("Hardware Tool")
+        .title(tr!("Hardware Tool"))
         .tag("sidebar")
         .child(&sidebar_view)
         .build();
 
-    let banner = adw::Banner::new(
-        "A change is running. Do not switch the board off and do not close this window.",
-    );
+    let banner = adw::Banner::new(&tr!(
+        "A change is running. Do not switch the board off and do not close this window."
+    ));
     let toasts = adw::ToastOverlay::new();
     toasts.set_child(Some(&stack));
     let view = adw::ToolbarView::new();
@@ -229,7 +251,7 @@ fn build_ui(app: &adw::Application) {
     view.add_top_bar(&banner);
     view.set_content(Some(&toasts));
     let content = adw::NavigationPage::builder()
-        .title("Board")
+        .title(page_title("board"))
         .tag("content")
         .child(&view)
         .build();
@@ -243,7 +265,7 @@ fn build_ui(app: &adw::Application) {
     let window = adw::ApplicationWindow::builder()
         .application(app)
         .icon_name(APP_ID)
-        .title("Hardware Tool")
+        .title(tr!("Hardware Tool"))
         .default_width(w)
         .default_height(h)
         .width_request(360)
@@ -260,15 +282,17 @@ fn build_ui(app: &adw::Application) {
     let win_about = window.clone();
     about.connect_activate(move |_, _| {
         adw::AboutDialog::builder()
-            .application_name("Hardware Tool")
+            .application_name(tr!("Hardware Tool"))
             .application_icon(APP_ID)
-            .developer_name("Roxora Project")
+            .developer_name(tr!("Roxora Project"))
             .developers(["Ga Hing Woo https://github.com/gahingwoo"])
             // The app icon, from roxora-os/design icons/hwtool.
             .artists([
                 "DavidQyn https://github.com/DavidQyn",
                 "Ga Hing Woo https://github.com/gahingwoo",
             ])
+            // GNOME's convention: the translators of this language.
+            .translator_credits(tr!("translator-credits"))
             .version(env!("CARGO_PKG_VERSION"))
             .website("https://github.com/roxora-os/hwtool")
             .issue_url("https://github.com/roxora-os/hwtool/issues")
@@ -289,13 +313,19 @@ fn build_ui(app: &adw::Application) {
         pkexec,
         pages: RefCell::new(Vec::new()),
     });
-    for (name, title, icon_name) in PAGES {
+    for (name, icon_name) in PAGES {
+        let title = page_title(name);
         let holder = adw::Bin::new();
-        stack.add_titled(&holder, Some(name), title);
+        stack.add_titled(&holder, Some(name), &title);
         ctx.pages.borrow_mut().push((name.to_string(), holder));
         let b = gtk::Box::new(gtk::Orientation::Horizontal, 12);
         b.append(&icon(icon_name));
-        b.append(&gtk::Label::builder().label(*title).xalign(0.0).build());
+        b.append(
+            &gtk::Label::builder()
+                .label(title.as_str())
+                .xalign(0.0)
+                .build(),
+        );
         let r = gtk::ListBoxRow::builder().child(&b).build();
         r.set_widget_name(name);
         list.append(&r);
@@ -304,8 +334,8 @@ fn build_ui(app: &adw::Application) {
     list.connect_row_activated(move |_, r| {
         let name = r.widget_name();
         stack2.set_visible_child_name(&name);
-        if let Some((_, t, _)) = PAGES.iter().find(|(n, _, _)| *n == name.as_str()) {
-            content2.set_title(t);
+        if PAGES.iter().any(|(n, _)| *n == name.as_str()) {
+            content2.set_title(&page_title(&name));
         }
         split2.set_show_content(true);
     });
@@ -333,8 +363,8 @@ fn build_ui(app: &adw::Application) {
         if ctx_close.busy.get() {
             alert(
                 &ctx_close,
-                "A Change Is Running",
-                "Wait until it has finished. Closing the window would not stop it, and you would not see whether it worked.",
+                &tr!("A Change Is Running"),
+                &tr!("Wait until it has finished. Closing the window would not stop it, and you would not see whether it worked."),
             );
             glib::Propagation::Stop
         } else {
@@ -354,7 +384,7 @@ fn build_ui(app: &adw::Application) {
         }
         if std::env::var("HWTOOL_GTK_DEMO_CONFIRM").as_deref() == Ok("1") {
             let c = Cmd::new(&["boot", "write-bootloader", "--target", "spi"]);
-            propose(&ctx, "Write the Bootloader?", vec![c], true);
+            propose(&ctx, &tr!("Write the Bootloader?"), vec![c], true);
         }
         match std::env::var("HWTOOL_GTK_DEMO_APPLY").as_deref() {
             Ok("real") => {
@@ -362,7 +392,7 @@ fn build_ui(app: &adw::Application) {
                 c.names = vec!["sample-display".to_string()];
                 match dry_run(&ctx, &[c]) {
                     Ok(p) => execute(&ctx, p.commands),
-                    Err(e) => alert(&ctx, "Not Possible", &strip_prefix(&e)),
+                    Err(e) => alert(&ctx, &tr!("Not Possible"), &strip_prefix(&e)),
                 }
             }
             Ok("running") => demo_apply(&ctx, false),
@@ -419,7 +449,11 @@ fn run_cli(ctx: &Ctx, args: &[String]) -> Result<String, String> {
     match Command::new(&argv[0]).args(&argv[1..]).output() {
         Ok(o) if o.status.success() => Ok(String::from_utf8_lossy(&o.stdout).into_owned()),
         Ok(o) => Err(String::from_utf8_lossy(&o.stderr).trim().to_string()),
-        Err(e) => Err(format!("cannot run {}: {e}", ctx.cli)),
+        Err(e) => Err(tr!(
+            "cannot run {program}: {error}",
+            program = ctx.cli,
+            error = e
+        )),
     }
 }
 
@@ -427,7 +461,7 @@ fn json(ctx: &Ctx, args: &[&str]) -> Result<Value, String> {
     let mut a = vec!["--json".to_string()];
     a.extend(args.iter().map(|s| s.to_string()));
     let out = run_cli(ctx, &a)?;
-    serde_json::from_str(&out).map_err(|e| format!("unexpected output from hwtool: {e}"))
+    serde_json::from_str(&out).map_err(|e| tr!("unexpected output from hwtool: {error}", error = e))
 }
 
 fn strip_prefix(e: &str) -> String {
@@ -494,14 +528,18 @@ fn propose_or(
     cancelled: impl Fn() + 'static,
 ) {
     if ctx.busy.get() {
-        alert(ctx, "A Change Is Running", "Wait until it has finished.");
+        alert(
+            ctx,
+            &tr!("A Change Is Running"),
+            &tr!("Wait until it has finished."),
+        );
         cancelled();
         return;
     }
     let proposal = match dry_run(ctx, &commands) {
         Ok(p) => p,
         Err(e) => {
-            alert(ctx, "Not Possible", &strip_prefix(&e));
+            alert(ctx, &tr!("Not Possible"), &strip_prefix(&e));
             cancelled();
             return;
         }
@@ -509,11 +547,21 @@ fn propose_or(
     let (text, confirmed) = (proposal.text, proposal.commands);
     let dialog = adw::AlertDialog::new(
         Some(heading),
-        Some("hwtool will do exactly this, as administrator. Read it before you go on."),
+        Some(
+            tr!("hwtool will do exactly this, as administrator. Read it before you go on.")
+                .as_str(),
+        ),
     );
     dialog.set_extra_child(Some(&plan_view(text.trim_end())));
-    dialog.add_response("cancel", "Cancel");
-    dialog.add_response("apply", if destructive { "Go Ahead" } else { "Apply" });
+    dialog.add_response("cancel", &tr!("Cancel"));
+    dialog.add_response(
+        "apply",
+        &if destructive {
+            tr!("Go Ahead")
+        } else {
+            tr!("Apply")
+        },
+    );
     dialog.set_response_appearance(
         "apply",
         if destructive {
@@ -610,7 +658,11 @@ fn run_commands(commands: Vec<Vec<String>>, tx: mpsc::Sender<Msg>) {
         let mut child = match child {
             Ok(c) => c,
             Err(e) => {
-                let _ = tx.send(Msg::NoStart(format!("cannot start {}: {e}", argv[0])));
+                let _ = tx.send(Msg::NoStart(tr!(
+                    "cannot start {program}: {error}",
+                    program = argv[0],
+                    error = e
+                )));
                 return;
             }
         };
@@ -825,9 +877,13 @@ impl StepRow {
     fn show(&self, step: &progress::Step) {
         let subtitle = match (step.state, step.fraction) {
             (StepState::Running, Some(f)) if step.detail.is_empty() => {
-                format!("{:.0} %", f * 100.0)
+                tr!("{percent} %", percent = format!("{:.0}", f * 100.0))
             }
-            (StepState::Running, Some(f)) => format!("{:.0} %, {}", f * 100.0, step.detail),
+            (StepState::Running, Some(f)) => tr!(
+                "{percent} %, {detail}",
+                percent = format!("{:.0}", f * 100.0),
+                detail = step.detail
+            ),
             (StepState::Running, None) => step.detail.clone(),
             // Why a step failed is shown in full above the list.
             _ => String::new(),
@@ -918,7 +974,7 @@ impl ApplyView {
             .build();
         log_scroll.add_css_class("card");
         let output = gtk::Expander::builder()
-            .label("Output")
+            .label(tr!("Output"))
             .child(&log_scroll)
             .build();
 
@@ -935,7 +991,7 @@ impl ApplyView {
             .vexpand(true)
             .build();
 
-        let close = gtk::Button::with_label("Close");
+        let close = gtk::Button::with_label(&tr!("Close"));
         close.set_sensitive(false);
         close.set_halign(gtk::Align::Center);
         close.set_margin_top(12);
@@ -956,7 +1012,7 @@ impl ApplyView {
         let steps = i32::try_from(model.steps.len()).unwrap_or(i32::MAX);
         let height = steps.saturating_mul(56).saturating_add(250).clamp(380, 720);
         let dialog = adw::Dialog::builder()
-            .title("Applying the Change")
+            .title(tr!("Applying the Change"))
             .content_width(640)
             .content_height(height)
             .can_close(false)
@@ -1057,12 +1113,10 @@ impl ApplyView {
 
         if model.finished() && !self.ended.replace(true) {
             let failed = matches!(model.outcome, Outcome::Failed { .. });
-            self.dialog.set_title(match &model.outcome {
-                Outcome::Failed { .. } if model.headline() == "Nothing was changed" => {
-                    "Nothing Was Changed"
-                }
-                Outcome::Failed { .. } => "The Change Failed",
-                _ => "Change Applied",
+            self.dialog.set_title(&match &model.outcome {
+                Outcome::Failed { .. } if model.nothing_changed() => tr!("Nothing Was Changed"),
+                Outcome::Failed { .. } => tr!("The Change Failed"),
+                _ => tr!("Change Applied"),
             });
             // The result is read in full and can be copied.
             self.status.set_ellipsize(gtk::pango::EllipsizeMode::None);
@@ -1083,7 +1137,7 @@ impl ApplyView {
 
 fn alert(ctx: &Ctx, heading: &str, body: &str) {
     let d = adw::AlertDialog::new(Some(heading), Some(body));
-    d.add_response("close", "Close");
+    d.add_response("close", &tr!("Close"));
     d.present(Some(&ctx.window));
 }
 
@@ -1178,28 +1232,42 @@ fn status_page(icon_name: &str, title: &str, description: &str) -> adw::StatusPa
 /// The page for an error: unknown board, missing files.
 fn error_page(e: &str) -> adw::StatusPage {
     let e = strip_prefix(e);
-    if e.contains("cannot tell which board") {
+    // hwtool's messages are in the locale's language: look for them as
+    // hwtool shows them, and in English.
+    let unknown = i18n::cli_gettext("cannot tell which board this is");
+    let uefi = i18n::cli_gettext("UEFI image: {why}");
+    let uefi_prefix = uefi.split("{why}").next().unwrap_or("").to_string();
+    let why = e.strip_prefix("UEFI image: ").or_else(|| {
+        (!uefi_prefix.is_empty())
+            .then(|| e.strip_prefix(uefi_prefix.as_str()))
+            .flatten()
+    });
+    if e.contains("cannot tell which board") || (!unknown.is_empty() && e.contains(&unknown)) {
         status_page(
             "dialog-question-symbolic",
-            "Board Not Recognised",
-            &format!(
+            &tr!("Board Not Recognised"),
+            &tr!(
                 "Hardware Tool works on Roxora images for the boards Roxora supports \
                  (Radxa ROCK 4D, ArmSoM CM5-IO). It reads /etc/armbian-release, which \
-                 the board support package installs.\n\n{e}"
+                 the board support package installs.\n\n{error}",
+                error = e
             ),
         )
-    } else if let Some(why) = e.strip_prefix("UEFI image: ") {
-        let mut why = why.to_string();
-        if let Some(c) = why.get(0..1) {
+    } else if let Some(why) = why {
+        let mut why = why.trim_end_matches(['.', '\u{3002}']).to_string();
+        if let Some(c) = why.get(0..1).filter(|c| c.is_ascii()) {
             why.replace_range(0..1, &c.to_uppercase());
         }
         status_page(
             "computer-symbolic",
-            "Not Used on UEFI Images",
-            &format!("This system starts from UEFI firmware and GRUB. {why}."),
+            &tr!("Not Used on UEFI Images"),
+            &tr!(
+                "This system starts from UEFI firmware and GRUB. {why}.",
+                why
+            ),
         )
     } else {
-        status_page("dialog-warning-symbolic", "Not Available", &e)
+        status_page("dialog-warning-symbolic", &tr!("Not Available"), &e)
     }
 }
 
@@ -1222,34 +1290,34 @@ fn access_words(mode: &str) -> String {
     if m.len() < 10 {
         return mode.to_string();
     }
-    let perm = |r: char, w: char| match (r == 'r', w == 'w') {
-        (true, true) => Some("read and write"),
-        (true, false) => Some("read only"),
-        (false, true) => Some("write only"),
+    let group = match (m[4] == 'r', m[5] == 'w') {
+        (true, true) => Some(tr!("read and write for the group")),
+        (true, false) => Some(tr!("read only for the group")),
+        (false, true) => Some(tr!("write only for the group")),
         _ => None,
     };
-    let mut parts = Vec::new();
-    if let Some(p) = perm(m[4], m[5]) {
-        parts.push(format!("{p} for the group"));
-    }
-    if let Some(p) = perm(m[7], m[8]) {
-        parts.push(format!("{p} for everyone"));
-    }
+    let everyone = match (m[7] == 'r', m[8] == 'w') {
+        (true, true) => Some(tr!("read and write for everyone")),
+        (true, false) => Some(tr!("read only for everyone")),
+        (false, true) => Some(tr!("write only for everyone")),
+        _ => None,
+    };
+    let parts: Vec<String> = [group, everyone].into_iter().flatten().collect();
     if parts.is_empty() {
-        "owner only".into()
+        tr!("owner only")
     } else {
-        parts.join(", ")
+        parts.join(&tr!(", "))
     }
 }
 
-fn kind_name(k: &str) -> &'static str {
+fn kind_name(k: &str) -> String {
     match k {
-        "sd" => "SD card",
-        "emmc" => "eMMC",
-        "nvme" => "NVMe drive",
-        "usb" => "USB drive",
-        "sata" => "SATA drive",
-        _ => "Disk",
+        "sd" => tr!("SD card"),
+        "emmc" => "eMMC".to_string(),
+        "nvme" => tr!("NVMe drive"),
+        "usb" => tr!("USB drive"),
+        "sata" => tr!("SATA drive"),
+        _ => tr!("Disk"),
     }
 }
 
@@ -1265,18 +1333,18 @@ fn kind_icon(k: &str) -> &'static str {
 fn device_rows(g: &adw::PreferencesGroup, boot: &Value) {
     for d in boot["disks"].as_array().cloned().unwrap_or_default() {
         let r = row(
-            kind_name(s(&d, "kind")),
+            &kind_name(s(&d, "kind")),
             &format!("{}, {}", s(&d, "path"), size(&d["size_bytes"])),
         );
         r.add_prefix(&icon(kind_icon(s(&d, "kind"))));
         if d["holds_root"].as_bool() == Some(true) {
-            r.add_suffix(&tag("Running system", ""));
+            r.add_suffix(&tag(&tr!("Running system"), ""));
         }
         g.add(&r);
     }
     for m in boot["spi"].as_array().cloned().unwrap_or_default() {
         let r = row(
-            "SPI flash",
+            &tr!("SPI flash"),
             &format!(
                 "{}, {}, {}",
                 s(&m, "path"),
@@ -1314,42 +1382,44 @@ fn board_page(ctx: &Shared) {
     };
     let page = adw::PreferencesPage::new();
     let b = &k["board"];
-    let g = group("Board", None);
-    g.add(&info("Model", s(b, "board_name")));
-    g.add(&info("Board name", s(b, "board")));
-    g.add(&info("SoC", &s(b, "soc").to_uppercase()));
+    let g = group(&tr!("Board"), None);
+    g.add(&info(&tr!("Model"), s(b, "board_name")));
+    g.add(&info(&tr!("Board name"), s(b, "board")));
+    g.add(&info(&tr!("SoC"), &s(b, "soc").to_uppercase()));
     page.add(&g);
-    let g = group("Kernel", None);
+    let g = group(&tr!("Kernel"), None);
     g.add(&info(
-        "Branch",
-        if s(&k, "current").is_empty() {
-            "unknown"
+        &tr!("Branch"),
+        &if s(&k, "current").is_empty() {
+            tr!("unknown")
         } else {
-            s(&k, "current")
+            s(&k, "current").to_string()
         },
     ));
-    g.add(&info("Kernel for the next boot", s(&k, "kernel")));
+    g.add(&info(&tr!("Kernel for the next boot"), s(&k, "kernel")));
     page.add(&g);
     let u = json(ctx, &["uefi", "status"]).ok();
     if let Some(u) = u.as_ref().filter(|u| u["uefi"].as_bool() == Some(true)) {
         uefi_group(&page, u);
     } else if let Ok(boot) = json(ctx, &["boot", "status"]) {
-        let g = group("Bootloader", None);
+        let g = group(&tr!("Bootloader"), None);
         match boot["uboot"].as_object() {
             Some(u) => g.add(&info(
-                "U-Boot package",
-                &format!(
+                &tr!("U-Boot package"),
+                format!(
                     "{} {}",
                     u.get("package")
                         .and_then(Value::as_str)
-                        .unwrap_or("unknown"),
+                        .map(str::to_string)
+                        .unwrap_or_else(|| tr!("unknown")),
                     u.get("version").and_then(Value::as_str).unwrap_or("")
-                ),
+                )
+                .trim_end(),
             )),
-            None => g.add(&info("U-Boot package", "none installed")),
+            None => g.add(&info(&tr!("U-Boot package"), &tr!("none installed"))),
         }
         page.add(&g);
-        let g = group("Storage", None);
+        let g = group(&tr!("Storage"), None);
         device_rows(&g, &boot);
         page.add(&g);
     }
@@ -1376,15 +1446,15 @@ type Field = (String, String, Box<dyn Fn() -> String>);
 
 fn boot_options(ctx: &Shared, page: &adw::PreferencesPage, be: &Value) {
     let g = group(
-        "Boot Options",
-        Some("Settings in /boot/armbianEnv.txt that boot.scr reads. They take effect at the next boot."),
+        &tr!("Boot Options"),
+        Some(&tr!("Settings in /boot/armbianEnv.txt that boot.scr reads. They take effect at the next boot.")),
     );
     let mut fields: Vec<Field> = Vec::new();
     if let Some(v) = opt(be, "verbosity") {
         let levels = ["0", "1", "2", "3", "4", "5", "6", "7"];
         let c = adw::ComboRow::builder()
-            .title("Kernel log level")
-            .subtitle("0 is quiet, 7 shows everything")
+            .title(tr!("Kernel log level"))
+            .subtitle(tr!("0 is quiet, 7 shows everything"))
             .model(&gtk::StringList::new(&levels))
             .selected(levels.iter().position(|l| *l == v).unwrap_or(1) as u32)
             .build();
@@ -1397,9 +1467,14 @@ fn boot_options(ctx: &Shared, page: &adw::PreferencesPage, be: &Value) {
     }
     if let Some(v) = opt(be, "console") {
         let values = ["both", "serial", "display"];
-        let labels = ["Serial and display", "Serial port", "Display"];
+        let labels = [
+            tr!("Serial and display"),
+            tr!("Serial port"),
+            tr!("Display"),
+        ];
+        let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
         let c = adw::ComboRow::builder()
-            .title("Console")
+            .title(tr!("Console"))
             .model(&gtk::StringList::new(&labels))
             .selected(values.iter().position(|l| *l == v).unwrap_or(0) as u32)
             .build();
@@ -1413,22 +1488,22 @@ fn boot_options(ctx: &Shared, page: &adw::PreferencesPage, be: &Value) {
     for (key, title, subtitle, on, off) in [
         (
             "bootlogo",
-            "Boot splash",
-            "Show a logo instead of kernel messages",
+            tr!("Boot splash"),
+            tr!("Show a logo instead of kernel messages"),
             "true",
             "false",
         ),
         (
             "earlycon",
-            "Early console",
-            "Kernel messages from the first moment of boot",
+            tr!("Early console"),
+            tr!("Kernel messages from the first moment of boot"),
             "on",
             "off",
         ),
         (
             "docker_optimizations",
-            "Container options",
-            "cgroup memory and cpuset options for Docker",
+            tr!("Container options"),
+            tr!("cgroup memory and cpuset options for Docker"),
             "on",
             "off",
         ),
@@ -1449,7 +1524,7 @@ fn boot_options(ctx: &Shared, page: &adw::PreferencesPage, be: &Value) {
     }
     if let Some(v) = opt(be, "extraargs") {
         let e = adw::EntryRow::builder()
-            .title("Extra kernel arguments")
+            .title(tr!("Extra kernel arguments"))
             .text(v.as_str())
             .build();
         g.add(&e);
@@ -1460,14 +1535,14 @@ fn boot_options(ctx: &Shared, page: &adw::PreferencesPage, be: &Value) {
         ));
     }
     if let Some(c) = be["cmdline"].as_str() {
-        let r = info("Kernel command line", c);
+        let r = info(&tr!("Kernel command line"), c);
         r.set_subtitle_lines(0);
         g.add(&r);
     }
     let (r, b) = action_row(
-        "Apply boot options",
-        "Backs up armbianEnv.txt first",
-        "Apply",
+        &tr!("Apply boot options"),
+        &tr!("Backs up armbianEnv.txt first"),
+        &tr!("Apply"),
         "",
     );
     g.add(&r);
@@ -1485,9 +1560,9 @@ fn boot_options(ctx: &Shared, page: &adw::PreferencesPage, be: &Value) {
             .collect();
         if cmds.is_empty() {
             ctx2.toasts
-                .add_toast(adw::Toast::new("No boot option was changed."));
+                .add_toast(adw::Toast::new(&tr!("No boot option was changed.")));
         } else {
-            propose(&ctx2, "Change the Boot Options?", cmds, false);
+            propose(&ctx2, &tr!("Change the Boot Options?"), cmds, false);
         }
     });
 }
@@ -1515,18 +1590,19 @@ fn cpu_page(ctx: &Shared) {
             .unwrap_or_default();
         let core = s(&pol, "core");
         let title = if core.is_empty() {
-            format!("CPUs {}", cpus.join(", "))
+            tr!("CPUs {cpus}", cpus = cpus.join(", "))
         } else {
-            format!("{core} Cores")
+            tr!("{core} Cores", core)
         };
         let g = group(
             &title,
-            Some(&format!(
-                "CPUs {} ({name}). Now {} MHz to {} MHz, governor {}.",
-                cpus.join(", "),
-                pol["min_khz"].as_u64().unwrap_or(0) / 1000,
-                pol["max_khz"].as_u64().unwrap_or(0) / 1000,
-                s(&pol, "governor")
+            Some(&tr!(
+                "CPUs {cpus} ({name}). Now {min} MHz to {max} MHz, governor {governor}.",
+                cpus = cpus.join(", "),
+                name,
+                min = pol["min_khz"].as_u64().unwrap_or(0) / 1000,
+                max = pol["max_khz"].as_u64().unwrap_or(0) / 1000,
+                governor = s(&pol, "governor")
             )),
         );
         let governors: Vec<String> = pol["governors"]
@@ -1543,7 +1619,7 @@ fn cpu_page(ctx: &Shared) {
             .unwrap_or_default();
         let gov_refs: Vec<&str> = governors.iter().map(String::as_str).collect();
         let gov = adw::ComboRow::builder()
-            .title("Governor")
+            .title(tr!("Governor"))
             .model(&gtk::StringList::new(&gov_refs))
             .selected(
                 governors
@@ -1561,12 +1637,12 @@ fn cpu_page(ctx: &Shared) {
                 .unwrap_or(0) as u32
         };
         let min = adw::ComboRow::builder()
-            .title("Lowest frequency")
+            .title(tr!("Lowest frequency"))
             .model(&gtk::StringList::new(&label_refs))
             .selected(pos("min_khz"))
             .build();
         let max = adw::ComboRow::builder()
-            .title("Highest frequency")
+            .title(tr!("Highest frequency"))
             .model(&gtk::StringList::new(&label_refs))
             .selected(pos("max_khz"))
             .build();
@@ -1575,7 +1651,12 @@ fn cpu_page(ctx: &Shared) {
             g.add(&min);
             g.add(&max);
         }
-        let (r, b) = action_row("Apply", "Now and at every boot", "Apply", "");
+        let (r, b) = action_row(
+            &tr!("Apply"),
+            &tr!("Now and at every boot"),
+            &tr!("Apply"),
+            "",
+        );
         g.add(&r);
         page.add(&g);
         let ctx2 = ctx.clone();
@@ -1596,15 +1677,15 @@ fn cpu_page(ctx: &Shared) {
                     hi.to_string(),
                 ]);
             }
-            propose(&ctx2, "Change the CPU Frequency?", vec![c], false);
+            propose(&ctx2, &tr!("Change the CPU Frequency?"), vec![c], false);
         });
     }
     if st["persistent"].as_bool() == Some(true) {
         let g = group("", None);
         let (r, b) = action_row(
-            "Settings applied at boot",
+            &tr!("Settings applied at boot"),
             "/etc/hwtool/cpufreq.conf",
-            "Reset",
+            &tr!("Reset"),
             "destructive-action",
         );
         g.add(&r);
@@ -1613,7 +1694,7 @@ fn cpu_page(ctx: &Shared) {
         b.connect_clicked(move |_| {
             propose(
                 &ctx2,
-                "Reset the CPU Frequency?",
+                &tr!("Reset the CPU Frequency?"),
                 vec![Cmd::new(&["cpu", "reset"])],
                 true,
             );
@@ -1639,14 +1720,14 @@ fn overlays_page(ctx: &Shared) {
     if list.is_empty() {
         let sp = status_page(
             "view-list-symbolic",
-            "No Overlays for This Board",
-            &format!(
-                "The installed device tree package has no overlays with the prefix {}. \
+            &tr!("No Overlays for This Board"),
+            &tr!(
+                "The installed device tree package has no overlays with the prefix {prefixes}. \
                  You can add your own from a .dts or .dtso file.",
-                prefixes.join(" or ")
+                prefixes = prefixes.join(&tr!(" or "))
             ),
         );
-        let add = gtk::Button::with_label("Add Overlay…");
+        let add = gtk::Button::with_label(&tr!("Add Overlay…"));
         add.add_css_class("pill");
         add.add_css_class("suggested-action");
         add.set_halign(gtk::Align::Center);
@@ -1658,8 +1739,8 @@ fn overlays_page(ctx: &Shared) {
     }
     let page = adw::PreferencesPage::new();
     let g = group(
-        "Overlays",
-        Some("Overlays change the device tree the kernel starts with, for example to turn on a UART or I2C bus. U-Boot applies them at the next boot."),
+        &tr!("Overlays"),
+        Some(&tr!("Overlays change the device tree the kernel starts with, for example to turn on a UART or I2C bus. U-Boot applies them at the next boot.")),
     );
     let switches: Rc<RefCell<Vec<(String, bool, adw::SwitchRow)>>> =
         Rc::new(RefCell::new(Vec::new()));
@@ -1676,13 +1757,13 @@ fn overlays_page(ctx: &Shared) {
             let rm = gtk::Button::from_icon_name("user-trash-symbolic");
             rm.set_valign(gtk::Align::Center);
             rm.add_css_class("flat");
-            rm.set_tooltip_text(Some("Remove this user overlay"));
+            rm.set_tooltip_text(Some(&tr!("Remove this user overlay")));
             let ctx2 = ctx.clone();
             let n = name.clone();
             rm.connect_clicked(move |_| {
                 propose(
                     &ctx2,
-                    "Remove the User Overlay?",
+                    &tr!("Remove the User Overlay?"),
                     vec![Cmd {
                         names: vec![n.clone()],
                         ..Cmd::new(&["overlays", "remove"])
@@ -1690,7 +1771,7 @@ fn overlays_page(ctx: &Shared) {
                     true,
                 );
             });
-            r.add_suffix(&tag("User", ""));
+            r.add_suffix(&tag(&tr!("User"), ""));
             r.add_suffix(&rm);
         }
         g.add(&r);
@@ -1700,8 +1781,8 @@ fn overlays_page(ctx: &Shared) {
     let missing = st["missing"].as_array().cloned().unwrap_or_default();
     if !missing.is_empty() {
         let g = group(
-            "Enabled but Missing",
-            Some("boot.scr skips these: no file exists for them."),
+            &tr!("Enabled but Missing"),
+            Some(&tr!("boot.scr skips these: no file exists for them.")),
         );
         for m in missing {
             let r = row(m.as_str().unwrap_or(""), "");
@@ -1712,21 +1793,21 @@ fn overlays_page(ctx: &Shared) {
     }
     let g = group("", None);
     let (r, add) = action_row(
-        "Add an overlay",
-        "Compile a .dts or .dtso file and enable it",
-        "Add…",
+        &tr!("Add an overlay"),
+        &tr!("Compile a .dts or .dtso file and enable it"),
+        &tr!("Add…"),
         "",
     );
     g.add(&r);
     let ctx2 = ctx.clone();
     add.connect_clicked(move |_| choose_overlay(&ctx2));
     let (r, b) = action_row(
-        "Apply changes",
-        &format!(
-            "Prefixes: {}. Takes effect after a reboot.",
-            prefixes.join(" ")
+        &tr!("Apply changes"),
+        &tr!(
+            "Prefixes: {prefixes}. Takes effect after a reboot.",
+            prefixes = prefixes.join(" ")
         ),
-        "Apply",
+        &tr!("Apply"),
         "suggested-action",
     );
     g.add(&r);
@@ -1757,9 +1838,9 @@ fn overlays_page(ctx: &Shared) {
         }
         if cmds.is_empty() {
             ctx2.toasts
-                .add_toast(adw::Toast::new("No overlay was turned on or off."));
+                .add_toast(adw::Toast::new(&tr!("No overlay was turned on or off.")));
         } else {
-            propose(&ctx2, "Change Overlays?", cmds, false);
+            propose(&ctx2, &tr!("Change Overlays?"), cmds, false);
         }
     });
     show(&holder, &page);
@@ -1767,13 +1848,13 @@ fn overlays_page(ctx: &Shared) {
 
 fn choose_overlay(ctx: &Shared) {
     let filter = gtk::FileFilter::new();
-    filter.set_name(Some("Device tree overlay sources"));
+    filter.set_name(Some(&tr!("Device tree overlay sources")));
     filter.add_pattern("*.dts");
     filter.add_pattern("*.dtso");
     let filters = gio::ListStore::new::<gtk::FileFilter>();
     filters.append(&filter);
     let dialog = gtk::FileDialog::builder()
-        .title("Add an Overlay")
+        .title(tr!("Add an Overlay"))
         .filters(&filters)
         .modal(true)
         .build();
@@ -1783,7 +1864,7 @@ fn choose_overlay(ctx: &Shared) {
             if let Some(path) = file.path() {
                 let mut c = Cmd::new(&["overlays", "add"]);
                 c.names.push(path.display().to_string());
-                propose(&ctx2, "Add the Overlay?", vec![c], false);
+                propose(&ctx2, &tr!("Add the Overlay?"), vec![c], false);
             }
         }
     });
@@ -1801,8 +1882,10 @@ fn kernel_page(ctx: &Shared) {
     let page = adw::PreferencesPage::new();
     let current = s(&st, "current").to_string();
     let g = group(
-        "Branches",
-        Some("A branch is a kernel, its device tree and its U-Boot, from the Armbian repository."),
+        &tr!("Branches"),
+        Some(&tr!(
+            "A branch is a kernel, its device tree and its U-Boot, from the Armbian repository."
+        )),
     );
     let mut others = Vec::new();
     for br in st["branches"].as_array().cloned().unwrap_or_default() {
@@ -1811,15 +1894,15 @@ fn kernel_page(ctx: &Shared) {
         let e = adw::ExpanderRow::builder()
             .title(name.as_str())
             .subtitle(if name == current {
-                format!("In use, kernel {}", s(&st, "kernel"))
+                tr!("In use, kernel {kernel}", kernel = s(&st, "kernel"))
             } else if installed.is_empty() {
-                "Not installed".to_string()
+                tr!("Not installed")
             } else {
-                "Installed, not in use".to_string()
+                tr!("Installed, not in use")
             })
             .build();
         if name == current {
-            e.add_suffix(&tag("In use", ""));
+            e.add_suffix(&tag(&tr!("In use"), ""));
         }
         let names: Vec<String> = br["packages"]
             .as_array()
@@ -1836,7 +1919,7 @@ fn kernel_page(ctx: &Shared) {
             .iter()
             .filter(|n| !installed.iter().any(|p| s(p, "name") == n.as_str()))
         {
-            e.add_row(&row(n, "not installed"));
+            e.add_row(&row(n, &tr!("not installed")));
         }
         g.add(&e);
         if name != current {
@@ -1847,19 +1930,21 @@ fn kernel_page(ctx: &Shared) {
 
     if !others.is_empty() {
         let g = group(
-            "Switch Branch",
-            Some("Installs the other branch's packages, removes the old kernel packages and keeps them as files so you can go back. The bootloader on the boot device is not rewritten."),
+            &tr!("Switch Branch"),
+            Some(&tr!("Installs the other branch's packages, removes the old kernel packages and keeps them as files so you can go back. The bootloader on the boot device is not rewritten.")),
         );
         let refs: Vec<&str> = others.iter().map(String::as_str).collect();
         let combo = adw::ComboRow::builder()
-            .title("Branch")
+            .title(tr!("Branch"))
             .model(&gtk::StringList::new(&refs))
             .build();
         let keep = adw::SwitchRow::builder()
-            .title("Keep the old kernel installed")
-            .subtitle("Lets you boot the old kernel again by hand if the new one does not start")
+            .title(tr!("Keep the old kernel installed"))
+            .subtitle(tr!(
+                "Lets you boot the old kernel again by hand if the new one does not start"
+            ))
             .build();
-        let (r, b) = action_row("Switch", "Needs a reboot", "Switch", "");
+        let (r, b) = action_row(&tr!("Switch"), &tr!("Needs a reboot"), &tr!("Switch"), "");
         g.add(&combo);
         g.add(&keep);
         g.add(&r);
@@ -1874,7 +1959,7 @@ fn kernel_page(ctx: &Shared) {
                 c.names.push(br.clone());
                 propose(
                     &ctx2,
-                    &format!("Switch to the {br} Kernel?"),
+                    &tr!("Switch to the {branch} Kernel?", branch = br),
                     vec![c],
                     false,
                 );
@@ -1884,22 +1969,25 @@ fn kernel_page(ctx: &Shared) {
 
     if let Some(h) = st["history"].as_array().and_then(|a| a.last()) {
         let pending = s(h, "state") == "pending";
-        let g = group("Previous Branch", None);
+        let g = group(&tr!("Previous Branch"), None);
         let (r, b) = action_row(
-            &format!(
-                "Go back to {}",
-                h["from_branch"].as_str().unwrap_or("the previous branch")
-            ),
+            &match h["from_branch"].as_str() {
+                Some(from) => tr!("Go back to {branch}", branch = from),
+                None => tr!("Go back to the previous branch"),
+            },
             &if pending {
-                format!("The last switch, to {}, did not finish", s(h, "to_branch"))
+                tr!(
+                    "The last switch, to {branch}, did not finish",
+                    branch = s(h, "to_branch")
+                )
             } else {
-                format!(
-                    "Last switch: {} to {}",
-                    s(h, "from_branch"),
-                    s(h, "to_branch")
+                tr!(
+                    "Last switch: {from} to {to}",
+                    from = s(h, "from_branch"),
+                    to = s(h, "to_branch")
                 )
             },
-            "Revert",
+            &tr!("Revert"),
             "",
         );
         if pending {
@@ -1911,7 +1999,7 @@ fn kernel_page(ctx: &Shared) {
         b.connect_clicked(move |_| {
             propose(
                 &ctx2,
-                "Revert the Kernel Branch?",
+                &tr!("Revert the Kernel Branch?"),
                 vec![Cmd::new(&["kernel", "revert"])],
                 false,
             );
@@ -1933,15 +2021,25 @@ fn kernel_page(ctx: &Shared) {
         .map(|a| a.iter().filter_map(Value::as_str).collect())
         .unwrap_or_default();
     let g = group(
-        "Kernel Headers",
-        Some("DKMS needs the headers of the running kernel to build its modules for each new kernel."),
+        &tr!("Kernel Headers"),
+        Some(&tr!("DKMS needs the headers of the running kernel to build its modules for each new kernel.")),
     );
     if !dkms.is_empty() {
-        g.add(&info("DKMS modules", &dkms.join(", ")));
+        g.add(&info(&tr!("DKMS modules"), &dkms.join(", ")));
     }
     let (r, b) = match &headers_installed {
-        Some(v) => action_row("Kernel headers", v, "Remove", "destructive-action"),
-        None => action_row("Kernel headers", "Not installed", "Install", ""),
+        Some(v) => action_row(
+            &tr!("Kernel headers"),
+            v,
+            &tr!("Remove"),
+            "destructive-action",
+        ),
+        None => action_row(
+            &tr!("Kernel headers"),
+            &tr!("Not installed"),
+            &tr!("Install"),
+            "",
+        ),
     };
     g.add(&r);
     let install = headers_installed.is_none();
@@ -1954,10 +2052,10 @@ fn kernel_page(ctx: &Shared) {
         ]);
         propose(
             &ctx2,
-            if install {
-                "Install the Kernel Headers?"
+            &if install {
+                tr!("Install the Kernel Headers?")
             } else {
-                "Remove the Kernel Headers?"
+                tr!("Remove the Kernel Headers?")
             },
             vec![c],
             !install,
@@ -1970,16 +2068,21 @@ fn kernel_page(ctx: &Shared) {
         .map(|a| a.iter().filter_map(Value::as_str).collect())
         .unwrap_or_default();
     let g = group(
-        "Updates",
-        Some("Holding keeps apt from upgrading the kernel, device tree, U-Boot and firmware packages. Kernel security fixes do not arrive while they are held."),
+        &tr!("Updates"),
+        Some(&tr!("Holding keeps apt from upgrading the kernel, device tree, U-Boot and firmware packages. Kernel security fixes do not arrive while they are held.")),
     );
     let (r, b) = if held.is_empty() {
-        action_row("Kernel packages", "Upgraded by apt", "Hold", "")
+        action_row(
+            &tr!("Kernel packages"),
+            &tr!("Upgraded by apt"),
+            &tr!("Hold"),
+            "",
+        )
     } else {
         let r = action_row(
-            "Kernel packages",
-            &format!("Held: {}", held.join(", ")),
-            "Release",
+            &tr!("Kernel packages"),
+            &tr!("Held: {packages}", packages = held.join(", ")),
+            &tr!("Release"),
             "",
         );
         r.0.add_prefix(&icon("changes-prevent-symbolic"));
@@ -1992,10 +2095,10 @@ fn kernel_page(ctx: &Shared) {
         let c = Cmd::new(&["kernel", if hold { "hold" } else { "unhold" }]);
         propose(
             &ctx2,
-            if hold {
-                "Hold the Kernel Packages?"
+            &if hold {
+                tr!("Hold the Kernel Packages?")
             } else {
-                "Release the Kernel Packages?"
+                tr!("Release the Kernel Packages?")
             },
             vec![c],
             false,
@@ -2018,12 +2121,12 @@ fn boot_page(ctx: &Shared) {
     if let Ok(be) = json(ctx, &["bootenv", "show"]) {
         boot_options(ctx, &page, &be);
     }
-    let g = group("Devices", None);
+    let g = group(&tr!("Devices"), None);
     device_rows(&g, &st);
     page.add(&g);
     let missing = st["missing"].as_array().cloned().unwrap_or_default();
     if !missing.is_empty() {
-        let g = group("Not Available", None);
+        let g = group(&tr!("Not Available"), None);
         for m in missing {
             let r = row(m.as_str().unwrap_or(""), "");
             r.set_title_lines(0);
@@ -2049,7 +2152,7 @@ fn boot_page(ctx: &Shared) {
 
     let mut targets: Vec<(String, String)> = Vec::new();
     if !spi.is_empty() {
-        targets.push(("spi".into(), "SPI flash".into()));
+        targets.push(("spi".into(), tr!("SPI flash")));
     }
     for d in &disks {
         let p = s(d, "path");
@@ -2059,19 +2162,24 @@ fn boot_page(ctx: &Shared) {
     }
     if !targets.is_empty() && st["uboot"].is_object() {
         let g = group(
-            "Write the Bootloader",
-            Some("Writes U-Boot from the installed U-Boot package with the package's own writer. If the write is interrupted the board may need recovery in Maskrom mode."),
+            &tr!("Write the Bootloader"),
+            Some(&tr!("Writes U-Boot from the installed U-Boot package with the package's own writer. If the write is interrupted the board may need recovery in Maskrom mode.")),
         );
         let labels: Vec<&str> = targets.iter().map(|t| t.1.as_str()).collect();
         let combo = adw::ComboRow::builder()
-            .title("Write to")
+            .title(tr!("Write to"))
             .model(&gtk::StringList::new(&labels))
             .build();
         let booted = adw::SwitchRow::builder()
-            .title("Allow the device the system runs from")
-            .subtitle("Replaces the bootloader this system starts with")
+            .title(tr!("Allow the device the system runs from"))
+            .subtitle(tr!("Replaces the bootloader this system starts with"))
             .build();
-        let (r, b) = action_row("Write bootloader", "", "Write", "destructive-action");
+        let (r, b) = action_row(
+            &tr!("Write bootloader"),
+            "",
+            &tr!("Write"),
+            "destructive-action",
+        );
         g.add(&combo);
         g.add(&booted);
         g.add(&r);
@@ -2083,7 +2191,7 @@ fn boot_page(ctx: &Shared) {
                 if booted.is_active() {
                     c.args.push("--allow-booted-device".into());
                 }
-                propose(&ctx2, "Write the Bootloader?", vec![c], true);
+                propose(&ctx2, &tr!("Write the Bootloader?"), vec![c], true);
             }
         });
     }
@@ -2101,23 +2209,23 @@ fn boot_page(ctx: &Shared) {
         .collect();
     if !dests.is_empty() {
         let g = group(
-            "Move the System",
-            Some("Erases the chosen drive, copies the running system to it and makes it bootable. The SD card is not changed. USB drives need U-Boot in SPI flash."),
+            &tr!("Move the System"),
+            Some(&tr!("Erases the chosen drive, copies the running system to it and makes it bootable. The SD card is not changed. USB drives need U-Boot in SPI flash.")),
         );
         let refs: Vec<&str> = dests.iter().map(String::as_str).collect();
         let combo = adw::ComboRow::builder()
-            .title("Copy to")
+            .title(tr!("Copy to"))
             .model(&gtk::StringList::new(&refs))
             .build();
         let spi_too = adw::SwitchRow::builder()
-            .title("Also write U-Boot to SPI flash")
-            .subtitle("For NVMe: U-Boot in SPI flash then starts the drive")
+            .title(tr!("Also write U-Boot to SPI flash"))
+            .subtitle(tr!("For NVMe: U-Boot in SPI flash then starts the drive"))
             .sensitive(!spi.is_empty())
             .build();
         let (r, b) = action_row(
-            "Erase and copy",
-            "Everything on the chosen drive is lost",
-            "Erase",
+            &tr!("Erase and copy"),
+            &tr!("Everything on the chosen drive is lost"),
+            &tr!("Erase"),
             "destructive-action",
         );
         g.add(&combo);
@@ -2133,7 +2241,7 @@ fn boot_page(ctx: &Shared) {
                 }
                 propose(
                     &ctx2,
-                    &format!("Erase {t} and Copy the System?"),
+                    &tr!("Erase {device} and Copy the System?", device = t),
                     vec![c],
                     true,
                 );
@@ -2154,7 +2262,7 @@ fn npu_page(ctx: &Shared) {
     };
     let page = adw::PreferencesPage::new();
     let ready = st["ready"].as_bool() == Some(true);
-    let g = group("NPU", None);
+    let g = group(&tr!("NPU"), None);
     let verdict = row(s(&st, "verdict"), "");
     verdict.set_title_lines(0);
     verdict.add_prefix(&icon(if ready {
@@ -2163,54 +2271,56 @@ fn npu_page(ctx: &Shared) {
         "dialog-information-symbolic"
     }));
     g.add(&verdict);
+    let or_unknown = |k: &str| {
+        if s(&st, k).is_empty() {
+            tr!("unknown")
+        } else {
+            s(&st, k).to_string()
+        }
+    };
     g.add(&info(
-        "Kernel",
-        &format!(
-            "{} (branch {})",
-            if s(&st, "kernel").is_empty() {
-                "unknown"
-            } else {
-                s(&st, "kernel")
-            },
-            if s(&st, "branch").is_empty() {
-                "unknown"
-            } else {
-                s(&st, "branch")
-            }
+        &tr!("Kernel"),
+        &tr!(
+            "{kernel} (branch {branch})",
+            kernel = or_unknown("kernel"),
+            branch = or_unknown("branch")
         ),
     ));
     if !s(&st, "running_kernel").is_empty() {
-        g.add(&info("Running now", s(&st, "running_kernel")));
+        g.add(&info(&tr!("Running now"), s(&st, "running_kernel")));
     }
     page.add(&g);
 
-    let g = group("Driver and Device", None);
-    for (key, title) in [("rocket", "rocket (mainline)"), ("rknpu", "rknpu (vendor)")] {
+    let g = group(&tr!("Driver and Device"), None);
+    for (key, title) in [
+        ("rocket", tr!("rocket (mainline)")),
+        ("rknpu", tr!("rknpu (vendor)")),
+    ] {
         let d = &st[key];
         let available = !d["module_file"].is_null() || d["builtin"].as_bool() == Some(true);
         if key == "rknpu" && !available && d["loaded"].as_bool() != Some(true) {
             continue;
         }
         let r = row(
-            title,
-            if !d["module_file"].is_null() {
-                s(d, "module_file")
+            &title,
+            &if !d["module_file"].is_null() {
+                s(d, "module_file").to_string()
             } else if d["builtin"].as_bool() == Some(true) {
-                "built into the kernel"
+                tr!("built into the kernel")
             } else {
-                "not in this kernel"
+                tr!("not in this kernel")
             },
         );
         r.add_suffix(&if d["loaded"].as_bool() == Some(true) {
-            tag("Loaded", "success")
+            tag(&tr!("Loaded"), "success")
         } else {
-            tag("Not loaded", "warning")
+            tag(&tr!("Not loaded"), "warning")
         });
         g.add(&r);
     }
     let nodes = st["nodes"].as_array().cloned().unwrap_or_default();
     if nodes.is_empty() {
-        g.add(&row("NPU core", "None in the device tree"));
+        g.add(&row(&tr!("NPU core"), &tr!("None in the device tree")));
     }
     for n in &nodes {
         let compat: Vec<&str> = n["compatible"]
@@ -2218,7 +2328,7 @@ fn npu_page(ctx: &Shared) {
             .map(|a| a.iter().filter_map(Value::as_str).collect())
             .unwrap_or_default();
         let r = row(
-            "NPU core",
+            &tr!("NPU core"),
             &format!("{}, {}", s(n, "path"), compat.join(" ")),
         );
         let on = matches!(s(n, "status"), "okay" | "ok");
@@ -2227,11 +2337,11 @@ fn npu_page(ctx: &Shared) {
     }
     let accel = st["accel"].as_array().cloned().unwrap_or_default();
     if accel.is_empty() {
-        g.add(&row("Accelerator device", "None in /dev/accel"));
+        g.add(&row(&tr!("Accelerator device"), &tr!("None in /dev/accel")));
     }
     for a in &accel {
         g.add(&row(
-            "Accelerator device",
+            &tr!("Accelerator device"),
             &format!(
                 "{}, {}:{}, {}",
                 s(a, "path"),
@@ -2247,22 +2357,22 @@ fn npu_page(ctx: &Shared) {
     let installed = c["installed"].as_str().map(str::to_string);
     let g = group(
         "charsiu",
-        Some("charsiu runs language models on the NPU through the rocket driver. Models are not part of the package: fetch one with charsiu pull."),
+        Some(&tr!("charsiu runs language models on the NPU through the rocket driver. Models are not part of the package: fetch one with charsiu pull.")),
     );
     g.add(&info(
-        "Available",
+        &tr!("Available"),
         &match (c["candidate"].as_str(), c["origin"].as_str()) {
-            (Some(v), Some(o)) => format!("{v} from {o}"),
+            (Some(v), Some(o)) => tr!("{version} from {origin}", version = v, origin = o),
             (Some(v), None) => v.to_string(),
-            _ => "no package in the configured repositories".into(),
+            _ => tr!("no package in the configured repositories"),
         },
     ));
     match installed {
         Some(v) => {
             let (r, b) = action_row(
-                &format!("charsiu {v} is installed"),
+                &tr!("charsiu {version} is installed", version = v),
                 "",
-                "Remove",
+                &tr!("Remove"),
                 "destructive-action",
             );
             g.add(&r);
@@ -2270,7 +2380,7 @@ fn npu_page(ctx: &Shared) {
             b.connect_clicked(move |_| {
                 propose(
                     &ctx2,
-                    "Remove charsiu?",
+                    &tr!("Remove charsiu?"),
                     vec![Cmd::new(&["npu", "remove-charsiu"])],
                     true,
                 );
@@ -2280,15 +2390,15 @@ fn npu_page(ctx: &Shared) {
             let npu_ok = st["can_install"].as_bool() == Some(true);
             let can = npu_ok && !c["candidate"].is_null();
             let (r, b) = action_row(
-                "Install charsiu",
-                if can {
-                    "From the Armbian repository, with apt"
+                &tr!("Install charsiu"),
+                &if can {
+                    tr!("From the Armbian repository, with apt")
                 } else if !npu_ok {
-                    s(&st, "verdict")
+                    s(&st, "verdict").to_string()
                 } else {
-                    "apt has no charsiu package: is the Armbian repository enabled?"
+                    tr!("apt has no charsiu package: is the Armbian repository enabled?")
                 },
-                "Install",
+                &tr!("Install"),
                 "suggested-action",
             );
             b.set_sensitive(can);
@@ -2297,7 +2407,7 @@ fn npu_page(ctx: &Shared) {
             b.connect_clicked(move |_| {
                 propose(
                     &ctx2,
-                    "Install charsiu?",
+                    &tr!("Install charsiu?"),
                     vec![Cmd::new(&["npu", "install-charsiu"])],
                     false,
                 );
@@ -2373,7 +2483,7 @@ fn interfaces_page(ctx: &Shared) {
     let list = st["interfaces"].as_array().cloned().unwrap_or_default();
     let intro = group(
         "",
-        Some("Functions of the 40-pin header. Each one is a device tree overlay that boot.scr applies at the next boot. Functions that share pins cannot be on together."),
+        Some(&tr!("Functions of the 40-pin header. Each one is a device tree overlay that boot.scr applies at the next boot. Functions that share pins cannot be on together.")),
     );
     page.add(&intro);
     for (kind, title) in [
@@ -2407,9 +2517,13 @@ fn interfaces_page(ctx: &Shared) {
                 })
                 .collect();
             let on = i["enabled"].as_bool() == Some(true);
-            let mut sub = format!("Pins {}", pins.join(", "));
+            let mut sub = tr!("Pins {pins}", pins = pins.join(", "));
             if !blocked.is_empty() && !on {
-                sub.push_str(&format!("\nIn use by {}", blocked.join(", ")));
+                sub.push('\n');
+                sub.push_str(&tr!(
+                    "In use by {functions}",
+                    functions = blocked.join(", ")
+                ));
             }
             let r = adw::SwitchRow::builder()
                 .title(s(i, "title"))
@@ -2430,10 +2544,10 @@ fn interfaces_page(ctx: &Shared) {
                 let r2 = r.clone();
                 propose_or(
                     &ctx2,
-                    if want {
-                        "Turn On This Function?"
+                    &if want {
+                        tr!("Turn On This Function?")
                     } else {
-                        "Turn Off This Function?"
+                        tr!("Turn Off This Function?")
                     },
                     vec![c],
                     false,
@@ -2447,12 +2561,14 @@ fn interfaces_page(ctx: &Shared) {
     let busy = st["busy"].as_array().cloned().unwrap_or_default();
     if !busy.is_empty() {
         let g = group(
-            "Used by the Board",
-            Some("These pins are taken by the board itself and are not offered."),
+            &tr!("Used by the Board"),
+            Some(&tr!(
+                "These pins are taken by the board itself and are not offered."
+            )),
         );
         for b in busy {
             let pin = b[0].as_u64().unwrap_or(0);
-            g.add(&info(&format!("Pin {pin}"), b[1].as_str().unwrap_or("")));
+            g.add(&info(&tr!("Pin {pin}", pin), b[1].as_str().unwrap_or("")));
         }
         page.add(&g);
     }
@@ -2471,32 +2587,35 @@ fn memory_page(ctx: &Shared) {
         }
     };
     let page = adw::PreferencesPage::new();
-    let g = group("Memory", None);
-    g.add(&info("Installed", &size(&st["mem_total_bytes"])));
-    g.add(&info("Available now", &size(&st["mem_available_bytes"])));
+    let g = group(&tr!("Memory"), None);
+    g.add(&info(&tr!("Installed"), &size(&st["mem_total_bytes"])));
+    g.add(&info(
+        &tr!("Available now"),
+        &size(&st["mem_available_bytes"]),
+    ));
     page.add(&g);
 
     let g = group(
-        "Swap",
-        Some("Swap in use now. zram keeps compressed memory in memory and is used before the swap file."),
+        &tr!("Swap"),
+        Some(&tr!("Swap in use now. zram keeps compressed memory in memory and is used before the swap file.")),
     );
     let active = st["active"].as_array().cloned().unwrap_or_default();
     if active.is_empty() {
-        g.add(&row("No swap in use", ""));
+        g.add(&row(&tr!("No swap in use"), ""));
     }
     for a in &active {
         let name = s(a, "name");
         let r = row(
-            if name.starts_with("/dev/zram") {
-                "Compressed memory (zram)"
+            &if name.starts_with("/dev/zram") {
+                tr!("Compressed memory (zram)")
             } else {
-                name
+                name.to_string()
             },
-            &format!(
-                "{}, {} used, priority {}",
-                size(&a["size_bytes"]),
-                size(&a["used_bytes"]),
-                a["priority"].as_i64().unwrap_or(0)
+            &tr!(
+                "{size}, {used} used, priority {priority}",
+                size = size(&a["size_bytes"]),
+                used = size(&a["used_bytes"]),
+                priority = a["priority"].as_i64().unwrap_or(0)
             ),
         );
         g.add(&r);
@@ -2506,17 +2625,18 @@ fn memory_page(ctx: &Shared) {
     let file = s(&st, "file").to_string();
     let exists = st["file_bytes"].is_u64();
     let g = group(
-        "Swap File",
-        Some(&format!(
-            "{file}, made by cloud-init at the first boot. The size can be up to twice the memory and must leave a quarter of the system drive free."
+        &tr!("Swap File"),
+        Some(&tr!(
+            "{file}, made by cloud-init at the first boot. The size can be up to twice the memory and must leave a quarter of the system drive free.",
+            file
         )),
     );
     g.add(&info(
-        "Size",
+        &tr!("Size"),
         &if exists {
             size(&st["file_bytes"])
         } else {
-            "No swap file".into()
+            tr!("No swap file")
         },
     ));
     let mem = st["mem_total_bytes"].as_u64().unwrap_or(0);
@@ -2534,7 +2654,7 @@ fn memory_page(ctx: &Shared) {
     let labels: Vec<String> = choices.iter().map(|b| size(&Value::from(*b))).collect();
     let refs: Vec<&str> = labels.iter().map(String::as_str).collect();
     let combo = adw::ComboRow::builder()
-        .title(if exists { "New size" } else { "Size" })
+        .title(if exists { tr!("New size") } else { tr!("Size") })
         .model(&gtk::StringList::new(&refs))
         .selected(
             st["file_bytes"]
@@ -2546,13 +2666,13 @@ fn memory_page(ctx: &Shared) {
         .build();
     g.add(&combo);
     let (r, b) = action_row(
-        if exists {
-            "Resize the swap file"
+        &if exists {
+            tr!("Resize the swap file")
         } else {
-            "Make a swap file"
+            tr!("Make a swap file")
         },
-        "Now and at every boot",
-        if exists { "Resize" } else { "Make" },
+        &tr!("Now and at every boot"),
+        &if exists { tr!("Resize") } else { tr!("Make") },
         "",
     );
     g.add(&r);
@@ -2560,14 +2680,14 @@ fn memory_page(ctx: &Shared) {
     b.connect_clicked(move |_| {
         if let Some(bytes) = choices.get(combo.selected() as usize) {
             let c = Cmd::new(&["swap", "set", &format!("{}M", bytes >> 20)]);
-            propose(&ctx2, "Change the Swap File?", vec![c], false);
+            propose(&ctx2, &tr!("Change the Swap File?"), vec![c], false);
         }
     });
     if exists || !st["fstab_line"].is_null() {
         let (r, b) = action_row(
-            "Remove the swap file",
-            "Stops swapping to it and deletes it",
-            "Remove",
+            &tr!("Remove the swap file"),
+            &tr!("Stops swapping to it and deletes it"),
+            &tr!("Remove"),
             "destructive-action",
         );
         g.add(&r);
@@ -2575,7 +2695,7 @@ fn memory_page(ctx: &Shared) {
         b.connect_clicked(move |_| {
             propose(
                 &ctx2,
-                "Remove the Swap File?",
+                &tr!("Remove the Swap File?"),
                 vec![Cmd::new(&["swap", "off"])],
                 true,
             );
@@ -2585,21 +2705,28 @@ fn memory_page(ctx: &Shared) {
 
     if let Some(cur) = st["swappiness"].as_u64() {
         let g = group(
-            "Swappiness",
-            Some("How readily the kernel moves memory to swap, 0 to 200. The default is 60."),
+            &tr!("Swappiness"),
+            Some(&tr!(
+                "How readily the kernel moves memory to swap, 0 to 200. The default is 60."
+            )),
         );
         let spin = adw::SpinRow::with_range(0.0, 200.0, 10.0);
         spin.set_title("vm.swappiness");
         spin.set_value(cur as f64);
         g.add(&spin);
-        let (r, b) = action_row("Apply", "Now and at every boot", "Apply", "");
+        let (r, b) = action_row(
+            &tr!("Apply"),
+            &tr!("Now and at every boot"),
+            &tr!("Apply"),
+            "",
+        );
         g.add(&r);
         let ctx2 = ctx.clone();
         b.connect_clicked(move |_| {
             let v = (spin.value() as u32).to_string();
             propose(
                 &ctx2,
-                "Change the Swappiness?",
+                &tr!("Change the Swappiness?"),
                 vec![Cmd::new(&["swap", "swappiness", &v])],
                 false,
             );
@@ -2617,11 +2744,11 @@ fn devices_page(ctx: &Shared) {
     match json(ctx, &["leds", "list"]) {
         Ok(st) => {
             let g = group(
-                "LEDs",
-                Some(if st["armbian_led_state"].as_bool() == Some(true) {
-                    "What makes each LED light up. Kept across reboots by armbian-led-state."
+                &tr!("LEDs"),
+                Some(&if st["armbian_led_state"].as_bool() == Some(true) {
+                    tr!("What makes each LED light up. Kept across reboots by armbian-led-state.")
                 } else {
-                    "What makes each LED light up. Kept across reboots by hwtool."
+                    tr!("What makes each LED light up. Kept across reboots by hwtool.")
                 }),
             );
             for l in st["leds"].as_array().cloned().unwrap_or_default() {
@@ -2650,23 +2777,27 @@ fn devices_page(ctx: &Shared) {
                     let mut cmd = Cmd::new(&["leds", "set"]);
                     cmd.names = vec![name.clone(), t.clone()];
                     let c2 = c.clone();
-                    propose_or(&ctx2, "Change the LED?", vec![cmd], false, move || {
-                        c2.set_selected(cur)
-                    });
+                    propose_or(
+                        &ctx2,
+                        &tr!("Change the LED?"),
+                        vec![cmd],
+                        false,
+                        move || c2.set_selected(cur),
+                    );
                 });
                 g.add(&combo);
             }
             page.add(&g);
         }
         Err(e) => {
-            let g = group("LEDs", None);
+            let g = group(&tr!("LEDs"), None);
             g.add(&note_row(&strip_prefix(&e)));
             page.add(&g);
         }
     }
 
     if let Ok(st) = json(ctx, &["fan", "show"]) {
-        let g = group("Temperatures", None);
+        let g = group(&tr!("Temperatures"), None);
         for z in st["zones"].as_array().cloned().unwrap_or_default() {
             let trips: Vec<String> = z["trips"]
                 .as_array()
@@ -2674,10 +2805,10 @@ fn devices_page(ctx: &Shared) {
                 .unwrap_or_default()
                 .iter()
                 .map(|t| {
-                    format!(
-                        "{} at {:.0} °C",
-                        s(t, "kind"),
-                        t["temp_mc"].as_i64().unwrap_or(0) as f64 / 1000.0
+                    tr!(
+                        "{kind} at {temp} °C",
+                        kind = s(t, "kind"),
+                        temp = format!("{:.0}", t["temp_mc"].as_i64().unwrap_or(0) as f64 / 1000.0)
                     )
                 })
                 .collect();
@@ -2686,7 +2817,7 @@ fn devices_page(ctx: &Shared) {
                 &if trips.is_empty() {
                     String::new()
                 } else {
-                    format!("Trips: {}", trips.join(", "))
+                    tr!("Trips: {trips}", trips = trips.join(&tr!(", ")))
                 },
             );
             r.set_subtitle_lines(0);
@@ -2694,11 +2825,16 @@ fn devices_page(ctx: &Shared) {
                 &z["temp_mc"]
                     .as_i64()
                     .map(|t| format!("{:.1} °C", t as f64 / 1000.0))
-                    .unwrap_or_else(|| "unknown".into()),
+                    .unwrap_or_else(|| tr!("unknown")),
             )));
             g.add(&r);
         }
-        if let Some(n) = strings(&st["notes"]).iter().find(|n| n.starts_with("Trip")) {
+        // The note on trip temperatures, in any language: it names the
+        // kernel option.
+        if let Some(n) = strings(&st["notes"])
+            .iter()
+            .find(|n| n.contains("CONFIG_THERMAL_WRITABLE_TRIPS"))
+        {
             g.add(&note_row(n));
         }
         page.add(&g);
@@ -2706,25 +2842,26 @@ fn devices_page(ctx: &Shared) {
     }
     if let Ok(st) = json(ctx, &["wifi", "country"]) {
         let g = group(
-            "Wi-Fi Country",
-            Some("The country whose radio rules Wi-Fi follows: a two-letter ISO 3166 code such as DE or US."),
+            &tr!("Wi-Fi Country"),
+            Some(&tr!("The country whose radio rules Wi-Fi follows: a two-letter ISO 3166 code such as DE or US.")),
         );
         g.add(&info(
-            "In use",
-            st["country"]
+            &tr!("In use"),
+            &st["country"]
                 .as_str()
-                .unwrap_or("Unknown (iw is not installed)"),
+                .map(str::to_string)
+                .unwrap_or_else(|| tr!("Unknown (iw is not installed)")),
         ));
         let entry = adw::EntryRow::builder()
-            .title("Country code")
+            .title(tr!("Country code"))
             .text(st["configured"].as_str().unwrap_or(""))
             .show_apply_button(true)
             .build();
         g.add(&entry);
         let aic = st["aic8800"].as_bool() == Some(true);
         let follow = adw::SwitchRow::builder()
-            .title("Let the Wi-Fi driver follow it")
-            .subtitle("The aic8800 driver otherwise uses its own permissive rules. Not yet tried on a board.")
+            .title(tr!("Let the Wi-Fi driver follow it"))
+            .subtitle(tr!("The aic8800 driver otherwise uses its own permissive rules. Not yet tried on a board."))
             .active(st["aic8800_follows_country"].as_bool() == Some(true))
             .build();
         if aic {
@@ -2738,7 +2875,7 @@ fn devices_page(ctx: &Shared) {
                 c.args.push("--aic8800-follow-country".into());
             }
             c.names.push(code);
-            propose(&ctx2, "Set the Wi-Fi Country?", vec![c], false);
+            propose(&ctx2, &tr!("Set the Wi-Fi Country?"), vec![c], false);
         });
         for n in strings(&st["notes"]) {
             if !(aic && n.contains("aic8800")) {
@@ -2756,8 +2893,8 @@ fn devices_page(ctx: &Shared) {
 fn media_name(m: &Value) -> String {
     let dev = s(m, "device");
     match s(m, "kind") {
-        "spi" => format!("SPI flash ({dev})"),
-        k => format!("{} ({dev})", kind_name(k)),
+        "spi" => tr!("SPI flash ({device})", device = dev),
+        k => tr!("{kind} ({device})", kind = kind_name(k), device = dev),
     }
 }
 
@@ -2765,8 +2902,11 @@ fn media_name(m: &Value) -> String {
 fn version_rows(ctx: &Shared, g: &adw::PreferencesGroup, v: &Value) -> Vec<gtk::Widget> {
     let mut rows: Vec<gtk::Widget> = Vec::new();
     let r = info(
-        "In the U-Boot package",
-        v["package"].as_str().unwrap_or("no version found"),
+        &tr!("In the U-Boot package"),
+        &v["package"]
+            .as_str()
+            .map(str::to_string)
+            .unwrap_or_else(|| tr!("no version found")),
     );
     g.add(&r);
     rows.push(r.upcast());
@@ -2775,24 +2915,32 @@ fn version_rows(ctx: &Shared, g: &adw::PreferencesGroup, v: &Value) -> Vec<gtk::
         let state = s(&m, "state");
         let r = row(
             &media_name(&m),
-            m["version"]
+            &m["version"]
                 .as_str()
-                .unwrap_or(if state == "none" { "No U-Boot" } else { "" }),
+                .map(str::to_string)
+                .unwrap_or_else(|| {
+                    if state == "none" {
+                        tr!("No U-Boot")
+                    } else {
+                        String::new()
+                    }
+                }),
         );
         r.set_subtitle_lines(0);
         if s(&m, "device") == starts {
-            r.add_suffix(&tag("Starts here", ""));
+            r.add_suffix(&tag(&tr!("Starts here"), ""));
         }
+        // hwtool's state is a fixed English word; only the label is shown.
         let (label, kind) = match state {
-            "up to date" => ("Up to date", "success"),
-            "older" => ("Older", "warning"),
-            "newer" => ("Newer", ""),
-            "different" => ("Different", "warning"),
-            "none" => ("", ""),
-            _ => ("Needs administrator", ""),
+            "up to date" => (tr!("Up to date"), "success"),
+            "older" => (tr!("Older"), "warning"),
+            "newer" => (tr!("Newer"), ""),
+            "different" => (tr!("Different"), "warning"),
+            "none" => (String::new(), ""),
+            _ => (tr!("Needs administrator"), ""),
         };
         if !label.is_empty() {
-            r.add_suffix(&tag(label, kind));
+            r.add_suffix(&tag(&label, kind));
         }
         g.add(&r);
         rows.push(r.upcast());
@@ -2806,9 +2954,12 @@ fn version_rows(ctx: &Shared, g: &adw::PreferencesGroup, v: &Value) -> Vec<gtk::
     if let Some(m) = start {
         if matches!(s(&m, "state"), "older" | "newer" | "different") {
             let (r, b) = action_row(
-                "Update the bootloader",
-                &format!("Writes the package's U-Boot to {}", media_name(&m)),
-                "Update",
+                &tr!("Update the bootloader"),
+                &tr!(
+                    "Writes the package's U-Boot to {device}",
+                    device = media_name(&m)
+                ),
+                &tr!("Update"),
                 "destructive-action",
             );
             g.add(&r);
@@ -2827,7 +2978,7 @@ fn version_rows(ctx: &Shared, g: &adw::PreferencesGroup, v: &Value) -> Vec<gtk::
                     &target,
                     "--allow-booted-device",
                 ]);
-                propose(&ctx2, "Update the Bootloader?", vec![c], true);
+                propose(&ctx2, &tr!("Update the Bootloader?"), vec![c], true);
             });
         }
     }
@@ -2837,8 +2988,10 @@ fn version_rows(ctx: &Shared, g: &adw::PreferencesGroup, v: &Value) -> Vec<gtk::
 fn bootloader_groups(ctx: &Shared, page: &adw::PreferencesPage) {
     if let Ok(v) = json(ctx, &["boot", "version"]) {
         let g = group(
-            "Bootloader Version",
-            Some("The U-Boot on each boot device, compared with the installed U-Boot package."),
+            &tr!("Bootloader Version"),
+            Some(&tr!(
+                "The U-Boot on each boot device, compared with the installed U-Boot package."
+            )),
         );
         let rows = Rc::new(RefCell::new(version_rows(ctx, &g, &v)));
         let unreadable = v["media"]
@@ -2846,9 +2999,9 @@ fn bootloader_groups(ctx: &Shared, page: &adw::PreferencesPage) {
             .is_some_and(|a| a.iter().any(|m| s(m, "state").starts_with("unreadable")));
         if unreadable {
             let (r, b) = action_row(
-                "Read the boot devices",
-                "Reading them needs the administrator password",
-                "Check",
+                &tr!("Read the boot devices"),
+                &tr!("Reading them needs the administrator password"),
+                &tr!("Check"),
                 "",
             );
             g.add(&r);
@@ -2863,7 +3016,7 @@ fn bootloader_groups(ctx: &Shared, page: &adw::PreferencesPage) {
                         g3.remove(&r3);
                         *rows3.borrow_mut() = version_rows(&ctx3, &g3, &v);
                     }
-                    Err(e) => alert(&ctx3, "Cannot Read the Boot Devices", &e),
+                    Err(e) => alert(&ctx3, &tr!("Cannot Read the Boot Devices"), &e),
                 });
             });
         }
@@ -2874,34 +3027,35 @@ fn bootloader_groups(ctx: &Shared, page: &adw::PreferencesPage) {
         return;
     };
     let g = group(
-        "Boot Order",
-        Some("The order in which U-Boot looks for a system to start. In U-Boot's device tree mmc0 is the SD card; mmc1 is the eMMC."),
+        &tr!("Boot Order"),
+        Some(&tr!("The order in which U-Boot looks for a system to start. In U-Boot's device tree mmc0 is the SD card; mmc1 is the eMMC.")),
     );
     let default = strings(&o["default"]);
-    g.add(&info("Built in", &default.join(", ")));
+    g.add(&info(&tr!("Built in"), &default.join(", ")));
     match o["writable"].as_str() {
         None => {
             g.add(&note_row(
-                o["reason"]
+                &o["reason"]
                     .as_str()
-                    .unwrap_or("Not possible on this board."),
+                    .map(str::to_string)
+                    .unwrap_or_else(|| tr!("Not possible on this board.")),
             ));
         }
         Some(_) => {
             if let Some(saved) = o["saved"].as_array() {
                 let saved: Vec<&str> = saved.iter().filter_map(Value::as_str).collect();
-                g.add(&info("Saved", &saved.join(", ")));
+                g.add(&info(&tr!("Saved"), &saved.join(", ")));
             }
             let refs: Vec<&str> = default.iter().map(String::as_str).collect();
             let combo = adw::ComboRow::builder()
-                .title("Try first")
+                .title(tr!("Try first"))
                 .model(&gtk::StringList::new(&refs))
                 .build();
             g.add(&combo);
             let (r, b) = action_row(
-                "Save the boot order",
-                "Saved in U-Boot's environment in SPI flash",
-                "Save",
+                &tr!("Save the boot order"),
+                &tr!("Saved in U-Boot's environment in SPI flash"),
+                &tr!("Save"),
                 "",
             );
             g.add(&r);
@@ -2914,12 +3068,12 @@ fn bootloader_groups(ctx: &Shared, page: &adw::PreferencesPage) {
                 let mut c = Cmd::new(&["boot", "order", "set"]);
                 c.names.push(first.clone());
                 c.names.extend(d2.iter().filter(|t| *t != first).cloned());
-                propose(&ctx2, "Change the Boot Order?", vec![c], false);
+                propose(&ctx2, &tr!("Change the Boot Order?"), vec![c], false);
             });
             let (r, b) = action_row(
-                "Use the built-in order",
-                "Erases U-Boot's saved environment",
-                "Reset",
+                &tr!("Use the built-in order"),
+                &tr!("Erases U-Boot's saved environment"),
+                &tr!("Reset"),
                 "destructive-action",
             );
             g.add(&r);
@@ -2927,7 +3081,7 @@ fn bootloader_groups(ctx: &Shared, page: &adw::PreferencesPage) {
             b.connect_clicked(move |_| {
                 propose(
                     &ctx2,
-                    "Use the Built-In Boot Order?",
+                    &tr!("Use the Built-In Boot Order?"),
                     vec![Cmd::new(&["boot", "order", "reset"])],
                     true,
                 );
@@ -2940,12 +3094,12 @@ fn bootloader_groups(ctx: &Shared, page: &adw::PreferencesPage) {
 /// "bigcore-thermal" -> "Big CPU cores" (zone names of rk3576.dtsi).
 fn zone_name(kind: &str) -> String {
     match kind.trim_end_matches("-thermal") {
-        "package" => "SoC".into(),
-        "bigcore" => "Big CPU cores".into(),
-        "littlecore" => "Little CPU cores".into(),
-        "gpu" => "GPU".into(),
-        "npu" => "NPU".into(),
-        "ddr" => "Memory".into(),
+        "package" => tr!("SoC"),
+        "bigcore" => tr!("Big CPU cores"),
+        "littlecore" => tr!("Little CPU cores"),
+        "gpu" => tr!("GPU"),
+        "npu" => tr!("NPU"),
+        "ddr" => tr!("Memory"),
         other => other.to_string(),
     }
 }
@@ -2953,53 +3107,56 @@ fn zone_name(kind: &str) -> String {
 /// The firmware and the device tree of a UEFI image.
 fn uefi_group(page: &adw::PreferencesPage, u: &Value) {
     let g = group(
-        "UEFI Firmware",
-        Some("This system starts from the board's UEFI firmware and GRUB. The firmware gives the kernel its device tree; overlays, boot options, U-Boot and migration do not apply."),
+        &tr!("UEFI Firmware"),
+        Some(&tr!("This system starts from the board's UEFI firmware and GRUB. The firmware gives the kernel its device tree; overlays, boot options, U-Boot and migration do not apply.")),
     );
     let fw: Vec<&str> = ["firmware_vendor", "firmware_version", "firmware_date"]
         .iter()
         .filter_map(|k| u[*k].as_str())
         .collect();
     g.add(&info(
-        "Firmware",
+        &tr!("Firmware"),
         &if fw.is_empty() {
-            "Unknown".to_string()
+            tr!("Unknown")
         } else {
             fw.join(", ")
         },
     ));
     g.add(&info(
-        "Device tree",
+        &tr!("Device tree"),
         &match (s(u, "device_tree"), u["override_file"].as_str()) {
-            ("override", Some(f)) => format!("DTB override from the EFI system partition ({f})"),
-            ("firmware", _) => "The firmware's own".to_string(),
-            _ => "Unknown".to_string(),
+            ("override", Some(f)) => tr!(
+                "DTB override from the EFI system partition ({file})",
+                file = f
+            ),
+            ("firmware", _) => tr!("The firmware's own"),
+            _ => tr!("Unknown"),
         },
     ));
     if let Some(m) = u["model"].as_str() {
-        g.add(&info("Model", m));
+        g.add(&info(&tr!("Model"), m));
     }
     if let Some(soc) = u["soc"].as_str() {
-        g.add(&info("SoC", &soc.to_uppercase()));
+        g.add(&info(&tr!("SoC"), &soc.to_uppercase()));
     }
     page.add(&g);
 }
 
 /// The fan: speed now, kernel control with a curve, and a fixed test speed.
 fn fan_groups(ctx: &Shared, page: &adw::PreferencesPage, st: &Value) {
-    let g = group("Fan", None);
+    let g = group(&tr!("Fan"), None);
     let running = st["fan"].as_bool() == Some(true);
     g.add(&info(
-        "Speed now",
+        &tr!("Speed now"),
         &match st["fan_pwm"].as_u64() {
             Some(p) => format!("{}%", (p * 100 + 127) / 255),
-            None if running => "Unknown".into(),
-            None => "No fan driver running".into(),
+            None if running => tr!("Unknown"),
+            None => tr!("No fan driver running"),
         },
     ));
     for n in strings(&st["notes"])
         .iter()
-        .filter(|n| !n.starts_with("Trip"))
+        .filter(|n| !n.contains("CONFIG_THERMAL_WRITABLE_TRIPS"))
     {
         g.add(&note_row(n));
     }
@@ -3015,22 +3172,24 @@ fn fan_groups(ctx: &Shared, page: &adw::PreferencesPage, st: &Value) {
     if !sources.is_empty() {
         let conf = &st["configured"];
         let g = group(
-            "Fan Control",
-            Some("The kernel turns the fan up in steps as the SoC gets warmer, and down again 5 °C below each step. Changes take effect after a reboot."),
+            &tr!("Fan Control"),
+            Some(&tr!("The kernel turns the fan up in steps as the SoC gets warmer, and down again 5 °C below each step. Changes take effect after a reboot.")),
         );
         let labels: Vec<String> = sources
             .iter()
             .map(|(n, d)| {
                 if n == "fan" {
-                    "Fan connector".to_string()
+                    tr!("Fan connector")
                 } else {
+                    // hwtool's English description, shortened; a
+                    // translated one is shown as it is.
                     d.replace(" on header pin ", ", pin ")
                 }
             })
             .collect();
         let refs: Vec<&str> = labels.iter().map(String::as_str).collect();
         let combo = adw::ComboRow::builder()
-            .title("Fan on")
+            .title(tr!("Fan on"))
             .model(&gtk::StringList::new(&refs))
             .selected(
                 conf["pwm"]
@@ -3051,11 +3210,11 @@ fn fan_groups(ctx: &Shared, page: &adw::PreferencesPage, st: &Value) {
             .unwrap_or_else(|| vec![(50, 30), (60, 50), (70, 80), (80, 100)]);
         type Point = (adw::ActionRow, gtk::SpinButton, gtk::SpinButton);
         let points: Rc<RefCell<Vec<Point>>> = Rc::new(RefCell::new(Vec::new()));
-        let anchor = adw::ActionRow::builder().title("Add a step").build();
+        let anchor = adw::ActionRow::builder().title(tr!("Add a step")).build();
         let add = gtk::Button::from_icon_name("list-add-symbolic");
         add.set_valign(gtk::Align::Center);
         add.add_css_class("flat");
-        add.set_tooltip_text(Some("Add a step"));
+        add.set_tooltip_text(Some(&tr!("Add a step")));
         anchor.add_suffix(&add);
         anchor.set_activatable_widget(Some(&add));
         let add_point = {
@@ -3075,7 +3234,7 @@ fn fan_groups(ctx: &Shared, page: &adw::PreferencesPage, st: &Value) {
                 let del = gtk::Button::from_icon_name("list-remove-symbolic");
                 del.set_valign(gtk::Align::Center);
                 del.add_css_class("flat");
-                del.set_tooltip_text(Some("Remove this step"));
+                del.set_tooltip_text(Some(&tr!("Remove this step")));
                 r.add_suffix(&del);
                 g.add(&r);
                 points.borrow_mut().push((r.clone(), temp, duty));
@@ -3112,13 +3271,13 @@ fn fan_groups(ctx: &Shared, page: &adw::PreferencesPage, st: &Value) {
             });
         }
         let (r, b) = action_row(
-            if conf.is_object() {
-                "Apply the fan settings"
+            &if conf.is_object() {
+                tr!("Apply the fan settings")
             } else {
-                "Turn on fan control"
+                tr!("Turn on fan control")
             },
-            "Writes a device tree overlay; reboot afterwards",
-            "Apply",
+            &tr!("Writes a device tree overlay; reboot afterwards"),
+            &tr!("Apply"),
             "suggested-action",
         );
         g.add(&r);
@@ -3134,13 +3293,13 @@ fn fan_groups(ctx: &Shared, page: &adw::PreferencesPage, st: &Value) {
                 .map(|(_, t, d)| format!("{}:{}", t.value() as u32, d.value() as u32))
                 .collect();
             let c = Cmd::new(&["fan", "enable", "--pwm", name, "--curve", &curve.join(",")]);
-            propose(&ctx2, "Turn On Fan Control?", vec![c], false);
+            propose(&ctx2, &tr!("Turn On Fan Control?"), vec![c], false);
         });
         if conf.is_object() {
             let (r, b) = action_row(
-                "Turn off fan control",
-                "Removes the overlay; reboot afterwards",
-                "Turn Off",
+                &tr!("Turn off fan control"),
+                &tr!("Removes the overlay; reboot afterwards"),
+                &tr!("Turn Off"),
                 "destructive-action",
             );
             g.add(&r);
@@ -3148,7 +3307,7 @@ fn fan_groups(ctx: &Shared, page: &adw::PreferencesPage, st: &Value) {
             b.connect_clicked(move |_| {
                 propose(
                     &ctx2,
-                    "Turn Off Fan Control?",
+                    &tr!("Turn Off Fan Control?"),
                     vec![Cmd::new(&["fan", "disable"])],
                     true,
                 );
@@ -3159,30 +3318,30 @@ fn fan_groups(ctx: &Shared, page: &adw::PreferencesPage, st: &Value) {
 
     if st["fan_pwm"].is_u64() {
         let g = group(
-            "Test the Fan",
-            Some("A fixed speed until the next boot. The temperature no longer changes it until you choose Automatic."),
+            &tr!("Test the Fan"),
+            Some(&tr!("A fixed speed until the next boot. The temperature no longer changes it until you choose Automatic.")),
         );
         let spin = adw::SpinRow::with_range(0.0, 100.0, 10.0);
-        spin.set_title("Speed (%)");
+        spin.set_title(&tr!("Speed (%)"));
         spin.set_value(100.0);
         g.add(&spin);
-        let (r, b) = action_row("Run at this speed", "", "Set", "");
+        let (r, b) = action_row(&tr!("Run at this speed"), "", &tr!("Set"), "");
         g.add(&r);
         let ctx2 = ctx.clone();
         b.connect_clicked(move |_| {
             let v = format!("{}", spin.value() as u32);
             propose(
                 &ctx2,
-                "Run the Fan at a Fixed Speed?",
+                &tr!("Run the Fan at a Fixed Speed?"),
                 vec![Cmd::new(&["fan", "set", &v])],
                 false,
             );
         });
         if st["policy"].as_str() == Some("user_space") {
             let (r, b) = action_row(
-                "Automatic",
-                "Let the temperature drive the fan again",
-                "Automatic",
+                &tr!("Automatic"),
+                &tr!("Let the temperature drive the fan again"),
+                &tr!("Automatic"),
                 "",
             );
             g.add(&r);
@@ -3190,7 +3349,7 @@ fn fan_groups(ctx: &Shared, page: &adw::PreferencesPage, st: &Value) {
             b.connect_clicked(move |_| {
                 propose(
                     &ctx2,
-                    "Let the Temperature Drive the Fan?",
+                    &tr!("Let the Temperature Drive the Fan?"),
                     vec![Cmd::new(&["fan", "auto"])],
                     false,
                 );

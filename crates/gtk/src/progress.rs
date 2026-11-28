@@ -276,8 +276,8 @@ impl Model {
             .or(self.running());
         let error = v["error"]
             .as_str()
-            .unwrap_or("hwtool gave no reason")
-            .to_string();
+            .map(str::to_string)
+            .unwrap_or_else(|| tr!("hwtool gave no reason"));
         self.fail_step(step, &error);
         self.fail(step, error);
     }
@@ -315,9 +315,9 @@ impl Model {
         let mut error = self.errors.join("\n");
         if error.is_empty() {
             error = match code {
-                Some(0) => "hwtool ended without reporting a result".to_string(),
-                Some(c) => format!("hwtool ended with exit status {c}"),
-                None => "hwtool was stopped by a signal".to_string(),
+                Some(0) => tr!("hwtool ended without reporting a result"),
+                Some(c) => tr!("hwtool ended with exit status {c}", c),
+                None => tr!("hwtool was stopped by a signal"),
             };
         }
         self.fail_step(running, &error);
@@ -327,7 +327,7 @@ impl Model {
     /// The reader ended without an exit status (it should not).
     pub fn lost(&mut self) {
         let running = self.running();
-        self.fail(running, "lost contact with hwtool".to_string());
+        self.fail(running, tr!("lost contact with hwtool"));
     }
 
     pub fn finished(&self) -> bool {
@@ -370,30 +370,46 @@ impl Model {
         }
     }
 
+    /// The change failed before any step started: nothing was changed.
+    pub fn nothing_changed(&self) -> bool {
+        matches!(self.outcome, Outcome::Failed { step: None, .. })
+            && self.steps.iter().all(|s| s.state == StepState::Waiting)
+    }
+
     /// One line on where the change is.
     pub fn headline(&self) -> String {
         let total = self.steps.len();
         match &self.outcome {
-            Outcome::Done { .. } => "Done".to_string(),
+            Outcome::Done { .. } => tr!("Done"),
             Outcome::Failed { step: Some(i), .. } => match self.steps.get(*i) {
-                Some(s) => format!("Step {} of {total} failed: {}", i + 1, s.title),
-                None => "The change failed".to_string(),
+                Some(s) => tr!(
+                    "Step {n} of {total} failed: {step}",
+                    n = i + 1,
+                    total,
+                    step = s.title
+                ),
+                None => tr!("The change failed"),
             },
             Outcome::Failed { step: None, .. } => {
-                if self.steps.iter().any(|s| s.state != StepState::Waiting) {
-                    "The change failed".to_string()
+                if self.nothing_changed() {
+                    tr!("Nothing was changed")
                 } else {
-                    "Nothing was changed".to_string()
+                    tr!("The change failed")
                 }
             }
             Outcome::Running => match self.running() {
                 // The step's title is in the list, beside the spinner.
                 Some(i) => match self.steps[i].fraction {
-                    Some(f) => format!("Step {} of {total}, {:.0} %", i + 1, f * 100.0),
-                    None => format!("Step {} of {total}", i + 1),
+                    Some(f) => tr!(
+                        "Step {n} of {total}, {percent} %",
+                        n = i + 1,
+                        total,
+                        percent = format!("{:.0}", f * 100.0)
+                    ),
+                    None => tr!("Step {n} of {total}", n = i + 1, total),
                 },
-                None if !self.started => "Waiting for permission to make the change".to_string(),
-                None => "Working".to_string(),
+                None if !self.started => tr!("Waiting for permission to make the change"),
+                None => tr!("Working"),
             },
         }
     }
@@ -403,8 +419,8 @@ impl Model {
     pub fn status(&self) -> String {
         let logs = match self.log_files.as_slice() {
             [] => String::new(),
-            [one] => format!("Log: {one}"),
-            many => format!("Logs: {}", many.join(", ")),
+            [one] => tr!("Log: {file}", file = one),
+            many => tr!("Logs: {files}", files = many.join(", ")),
         };
         match &self.outcome {
             Outcome::Running => match self.running() {
@@ -414,7 +430,8 @@ impl Model {
             Outcome::Done { reboot } => {
                 let mut s = String::new();
                 if *reboot {
-                    s.push_str("Reboot for the change to take effect.\n");
+                    s.push_str(&tr!("Reboot for the change to take effect."));
+                    s.push('\n');
                 }
                 s.push_str(&logs);
                 s.trim_end().to_string()
@@ -428,12 +445,12 @@ impl Model {
                     .filter(|d| !d.is_empty())
                     .unwrap_or_else(|| error.clone());
                 for (title, state) in &self.cleanup {
-                    let how = match state {
-                        StepState::Done => "done",
-                        StepState::Failed => "FAILED",
-                        _ => "not finished",
-                    };
-                    s.push_str(&format!("\nCleanup {how}: {title}"));
+                    s.push('\n');
+                    s.push_str(&match state {
+                        StepState::Done => tr!("Cleanup done: {title}", title),
+                        StepState::Failed => tr!("Cleanup FAILED: {title}", title),
+                        _ => tr!("Cleanup not finished: {title}", title),
+                    });
                 }
                 if !logs.is_empty() {
                     s.push('\n');
