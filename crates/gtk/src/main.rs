@@ -753,16 +753,41 @@ fn follow(ctx: &Shared, mut model: Model, rx: mpsc::Receiver<Msg>) {
 /// the packages, or failed there and cleaned up.
 #[cfg(feature = "test-hooks")]
 fn demo_apply(ctx: &Shared, failed: bool) {
+    // hwtool's own messages, in the language hwtool would print them.
+    let hw = |msgid: &str, args: &[(&str, &dyn std::fmt::Display)]| {
+        i18n::fill(&i18n::cli_gettext(msgid), args)
+    };
+    let save = "Save {name} {version} for 'hwtool kernel revert'";
+    let version = "26.11.0-trunk";
+    let env = "/boot/armbianEnv.txt";
     let steps = [
-        "Refresh the package lists",
-        "Save linux-image-edge-rockchip64 26.11.0-trunk",
-        "Save linux-dtb-edge-rockchip64 26.11.0-trunk",
-        "Back up /boot/armbianEnv.txt",
-        "Install the vendor kernel, device tree and U-Boot packages",
-        "Check that /boot points at the vendor kernel",
-        "Write the new /boot/armbianEnv.txt",
-        "Remove the edge packages",
-        "Show what the board boots next",
+        hw("Refresh the package lists", &[]),
+        hw(
+            save,
+            &[
+                ("name", &"linux-image-edge-rockchip64"),
+                ("version", &version),
+            ],
+        ),
+        hw(
+            save,
+            &[
+                ("name", &"linux-dtb-edge-rockchip64"),
+                ("version", &version),
+            ],
+        ),
+        hw("Back up {path}", &[("path", &env)]),
+        hw(
+            "Install the {target} kernel, device tree and U-Boot packages",
+            &[("target", &"vendor")],
+        ),
+        hw(
+            "Check that the new kernel and its device tree are in place",
+            &[],
+        ),
+        hw("Write the new {path}", &[("path", &env)]),
+        hw("Remove the old kernel and device tree packages", &[]),
+        hw("Show where /boot points now", &[]),
     ];
     let of = steps.len();
     let (tx, rx) = mpsc::channel();
@@ -771,11 +796,15 @@ fn demo_apply(ctx: &Shared, failed: bool) {
     };
     let _ = tx.send(Msg::Begin(0));
     send(serde_json::json!({
-        "event": "plan", "title": "Switch the kernel branch from edge to vendor",
+        "event": "plan",
+        "title": hw(
+            "Switch {board} from kernel branch {from} to {target}",
+            &[("board", &"radxa-rock-4d"), ("from", &"edge"), ("target", &"vendor")],
+        ),
         "steps": steps, "reboot": true,
     }));
     let log = "/var/log/hwtool/20261115T093012Z.log";
-    send(serde_json::json!({"event": "log", "line": format!("Log: {log}")}));
+    send(serde_json::json!({"event": "log", "line": hw("Log: {log}", &[("log", &log)])}));
     for (i, title) in steps.iter().enumerate().take(5) {
         let step = |state: &str| {
             serde_json::json!({
@@ -804,8 +833,17 @@ fn demo_apply(ctx: &Shared, failed: bool) {
         "detail": "Unpacking linux-image-vendor-rk35xx (arm64)",
     }));
     if failed {
-        let why = "apt-get install -y linux-image-vendor-rk35xx linux-dtb-vendor-rk35xx \
-                   linux-u-boot-radxa-rock-4d-vendor exited with exit status: 100";
+        let why = hw(
+            "{command} exited with {status}",
+            &[
+                (
+                    "command",
+                    &"apt-get install -y linux-image-vendor-rk35xx linux-dtb-vendor-rk35xx \
+                      linux-u-boot-radxa-rock-4d-vendor",
+                ),
+                ("status", &"exit status: 100"),
+            ],
+        );
         send(serde_json::json!({
             "event": "log",
             "line": "dpkg: error processing package linux-dtb-vendor-rk35xx (--configure):",
@@ -815,24 +853,31 @@ fn demo_apply(ctx: &Shared, failed: bool) {
             "error": why,
         }));
         for title in [
-            "Put back /boot/armbianEnv.txt",
-            "Reinstall the old packages",
+            hw("Put back {path} from this run's backup", &[("path", &env)]),
+            hw(
+                "Reinstall the old packages so /boot points at the old kernel again",
+                &[],
+            ),
         ] {
             send(serde_json::json!({"event": "cleanup", "title": title, "state": "running"}));
-            send(serde_json::json!({"event": "log", "line": format!("Cleanup: {title}")}));
+            send(
+                serde_json::json!({"event": "log", "line": hw("Cleanup: {step}", &[("step", &title)])}),
+            );
             send(serde_json::json!({"event": "cleanup", "title": title, "state": "done"}));
         }
         send(serde_json::json!({
             "event": "done", "ok": false, "log": log, "reboot": false, "failed_step": 5,
-            "error": format!("step 5 failed: {}: {why}", steps[4]),
+            "error": format!(
+                "{}: {why}",
+                hw("step {n} failed: {step}", &[("n", &5), ("step", &steps[4])])
+            ),
         }));
         let _ = tx.send(Msg::Exit(Some(1), true));
     } else {
         // Stays in the middle of step 5: the sender is never dropped.
         std::mem::forget(tx);
     }
-    let plan: Vec<String> = steps.iter().map(|s| s.to_string()).collect();
-    follow(ctx, Model::new(&[plan]), rx);
+    follow(ctx, Model::new(&[steps.to_vec()]), rx);
 }
 
 /// One step in the list of the running change.
