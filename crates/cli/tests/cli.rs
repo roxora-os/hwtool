@@ -570,8 +570,10 @@ fn messages_follow_the_locale() {
     let o = zh(&["overlays", "enable", "uart1"]);
     assert!(!o.status.success());
     let t = text(&o);
+    // The plan, then the error with hwtool's prefix and the option name.
+    assert!(t.contains("启用叠加层：uart1"), "{t}");
     assert!(
-        t.starts_with("hwtool: ") && t.contains("--yes") && !t.contains("add --yes"),
+        t.contains("\nhwtool: 没有终端") && t.contains("--yes") && !t.contains("add --yes"),
         "{t}"
     );
 
