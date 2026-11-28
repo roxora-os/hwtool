@@ -140,6 +140,13 @@ gives its progress as one JSON object per line (see "Progress events" in
 [docs/how-it-works.md](docs/how-it-works.md)); the GTK app shows it as a
 list of steps and a progress bar.
 
+## Languages
+
+hwtool and the app are in English and Simplified Chinese and follow the
+locale: with `LANG=zh_CN.UTF-8` they are in Chinese. The log in
+/var/log/hwtool stays in English. See "Languages" in
+[docs/how-it-works.md](docs/how-it-works.md).
+
 ## Building
 
 The workspace has three crates: `crates/core` (all logic), `crates/cli`
@@ -149,12 +156,15 @@ The workspace has three crates: `crates/core` (all logic), `crates/cli`
 cargo test                            # core and CLI; no GTK needed
 cargo build --release -p roxora-hwtool-gtk   # needs libgtk-4-dev
 packaging/build-debs.sh target output        # both .deb files into output/
+tools/i18n.py update                         # messages into po/, after changing them
+tools/i18n.py check                          # every message translated
 ```
 
 CI on GitHub Actions (`ubuntu-24.04-arm`) runs the tests, checks every pin
 header overlay against the boards' DTBs (`tests/interfaces/check.py`: pin
-groups, `dtc -@`, `fdtoverlay`), builds and installs both packages, starts
-the GTK app under Xvfb and saves screenshots, and runs a kernel branch
+groups, `dtc -@`, `fdtoverlay`), checks the translations (`tools/i18n.py
+check`), builds and installs both packages, starts
+the GTK app under Xvfb and saves screenshots in English and Chinese, and runs a kernel branch
 switch with apt and dpkg and a swap file with `mkswap` and `swapon` in an
 Ubuntu 24.04 chroot (`tests/chroot/package-switch.sh`). Tags `v*` attach the packages to the
 release, with the notes from that version's section of [CHANGELOG.md](CHANGELOG.md).

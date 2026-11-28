@@ -674,3 +674,52 @@ window cannot be closed.
 The variables HWTOOL_CLI, HWTOOL_ROOT and HWTOOL_GTK_NO_PKEXEC exist only in
 builds with the `test-hooks` feature, which CI uses for screenshots and
 release packages do not.
+
+## Languages
+
+hwtool and the GTK app are in English and Simplified Chinese. They follow
+the locale (LANGUAGE, LC_ALL, LC_MESSAGES, LANG) with gettext, as GNOME
+apps written in Rust do (the `gettext-rs` crate, with the gettext that is
+part of glibc): `LANG=zh_CN.UTF-8` gives Chinese, any other locale or one
+that is not installed gives English. The translations are two gettext
+domains, each in its package:
+
+| Domain | Package | Messages |
+| --- | --- | --- |
+| `hwtool` | `roxora-hwtool` | the core library and the command line, including `--help` |
+| `hwtool-gtk` | `roxora-hwtool-gtk` | the app's own text |
+
+They are installed as `/usr/share/locale/zh_CN/LC_MESSAGES/<domain>.mo`
+and come from `po/<domain>/zh_CN.po`. The app shows plans, errors and notes
+as hwtool prints them, so hwtool translates those; pkexec passes the locale
+variables on to it.
+
+In the code a message is `t!("Back up {path}", path)` (core and command
+line) or `tr!(...)` (the app), with named placeholders. clap builds the
+help from the doc comments, and hwtool translates that help when it starts,
+together with clap's own words (Usage, Commands, Options, the help and
+version flags). `tools/i18n.py update` extracts the messages into
+`po/<domain>/<domain>.pot` and merges them into the `.po` files; CI runs
+`tools/i18n.py check`, which fails when a `.pot` file is out of date, a
+message has no translation (an empty or fuzzy msgstr) or its placeholders
+differ, or msgfmt cannot compile a `.po` file. To add a language, add
+`po/hwtool/<lang>.po` and `po/hwtool-gtk/<lang>.po` (msginit) and run
+`tools/i18n.py update`.
+
+What stays in English in every language:
+
+- the log in /var/log/hwtool: hwtool's own lines are written to it in
+  English while the terminal and the app show them translated, so a log
+  attached to a bug report reads the same for everyone. Programs hwtool
+  runs (apt, rsync, flashcp) write in whatever language they use;
+- the plan's fingerprint, taken of the English plan, so `--expect-plan`
+  does not depend on the language;
+- command, subcommand and option names, paths, device, package and
+  file names, the files hwtool writes, the JSON keys and the fixed values
+  of `--json` and `--progress-json` (kinds, states, event names), which
+  programs read;
+- the board data in `data/interfaces` (interface titles such as "I2C8
+  (M2)" and the pins the board uses itself), which names hardware;
+- clap's own error messages for a command line it cannot parse (clap has
+  no translations), and the lines hwtool-gtk prints to its standard error
+  for CI (a failed screenshot).

@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+- Simplified Chinese. hwtool (its output, plans, errors and `--help`) and
+  the GTK app follow the locale with gettext: with `LANG=zh_CN.UTF-8` they
+  are in Chinese, otherwise in English. The translations are installed as
+  `/usr/share/locale/zh_CN/LC_MESSAGES/hwtool.mo` (roxora-hwtool) and
+  `hwtool-gtk.mo` (roxora-hwtool-gtk); the desktop file, the AppStream
+  metainfo and the polkit action have Chinese entries. The log in
+  /var/log/hwtool, the plan's fingerprint, the JSON of `--json` and
+  `--progress-json`, command and option names stay in English. See
+  "Languages" in docs/how-it-works.md.
+- CI checks that every message is translated and that the `.po` files
+  compile, that both packages ship their `.mo` file, that hwtool prints
+  Chinese with `LANG=zh_CN.UTF-8` and English with `LANG=C.UTF-8`, and
+  saves the app's screenshots in Chinese too.
+
 ## 0.4.0
 
 From this version on the tag decides: vX.Y.Z publishes a normal release,
