@@ -17,6 +17,8 @@ repository = "https://github.com/roxora-os/hwtool"
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# gettext from glibc (gettext-system), as GNOME apps written in Rust use it.
+gettext-rs = { version = "0.7", features = ["gettext-system"] }
 
 [profile.release]
 lto = true

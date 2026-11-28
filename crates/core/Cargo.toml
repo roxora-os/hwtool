@@ -15,6 +15,7 @@ anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 libc = "0.2"
+gettext-rs.workspace = true
 
 [dev-dependencies]
 tempfile = "3"
