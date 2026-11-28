@@ -6,6 +6,9 @@
 #   roxora-hwtool      /usr/bin/hwtool and its overlays, no GUI dependencies
 #   roxora-hwtool-gtk  /usr/bin/hwtool-gtk, desktop file, polkit policy
 #
+# Each ships its translations, compiled from po/ with msgfmt:
+# /usr/share/locale/<lang>/LC_MESSAGES/hwtool.mo and hwtool-gtk.mo.
+#
 # Usage: packaging/build-debs.sh [target dir] [output dir]
 # The target dir holds release/hwtool and release/hwtool-gtk (default: target).
 set -euo pipefail
@@ -56,8 +59,22 @@ END
   dpkg-deb --root-owner-group -Zxz --build "$root" "$out/${pkg}_${version}_${arch}.deb"
 }
 
+# Translations (tools/i18n.py): <lang>/LC_MESSAGES/<domain>.mo.
+mo="$work/mo"
+python3 "$top/tools/i18n.py" mo "$mo" >/dev/null
+# install_mo <package root> <domain>
+install_mo() {
+  local f lang
+  for f in "$mo"/*/LC_MESSAGES/"$2.mo"; do
+    lang="${f#"$mo"/}"
+    lang="${lang%%/*}"
+    install -D -m 0644 "$f" "$1/usr/share/locale/$lang/LC_MESSAGES/$2.mo"
+  done
+}
+
 cli="$work/roxora-hwtool"
 install -D -m 0755 "$target/release/hwtool" "$cli/usr/bin/hwtool"
+install_mo "$cli" hwtool
 # Pin header interface overlays (data/interfaces, written by
 # tools/gen-interfaces.py and checked by tests/interfaces/check.py).
 for dir in "$top"/data/interfaces/*/; do
@@ -79,6 +96,7 @@ build_deb roxora-hwtool \
 if [[ -x "$target/release/hwtool-gtk" ]]; then
   gtk="$work/roxora-hwtool-gtk"
   install -D -m 0755 "$target/release/hwtool-gtk" "$gtk/usr/bin/hwtool-gtk"
+  install_mo "$gtk" hwtool-gtk
   data="$top/data"
   app=io.github.roxora_os.HwTool
   install -D -m 0644 "$data/$app.desktop" "$gtk/usr/share/applications/$app.desktop"

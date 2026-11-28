@@ -5,7 +5,9 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-2.0-only</project_license>
   <name>Hardware Tool</name>
+  <name xml:lang="zh-CN">硬件工具</name>
   <summary>Change the hardware settings of a Roxora board</summary>
+  <summary xml:lang="zh-CN">更改 Roxora 开发板的硬件设置</summary>
   <developer id="io.github.roxora_os">
     <name>Roxora Project</name>
   </developer>
@@ -19,6 +21,12 @@
     <p>
       Every change is shown in full before it runs, asks for the
       administrator password, backs up the files it changes and keeps a log.
+    </p>
+    <p xml:lang="zh-CN">
+      硬件工具显示并更改运行 Roxora 映像的开发板的硬件设置：设备树叠加层、内核分支及其头文件、启动选项、引导程序和系统所在的驱动器、CPU 频率，以及供 charsiu 使用的 NPU。
+    </p>
+    <p xml:lang="zh-CN">
+      每项更改在运行前都会完整显示，会询问管理员密码，备份它更改的文件并保留日志。
     </p>
   </description>
   <launchable type="desktop-id">io.github.roxora_os.HwTool.desktop</launchable>

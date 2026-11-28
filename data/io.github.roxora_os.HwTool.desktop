@@ -1,8 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Hardware Tool
+Name[zh_CN]=硬件工具
 GenericName=Board Settings
+GenericName[zh_CN]=开发板设置
 Comment=Device tree overlays, kernel branch, boot storage, CPU and NPU of the board
+Comment[zh_CN]=开发板的设备树叠加层、内核分支、启动存储、CPU 和 NPU
 Exec=hwtool-gtk
 Icon=io.github.roxora_os.HwTool
 Terminal=false
@@ -10,3 +13,4 @@ StartupNotify=true
 StartupWMClass=io.github.roxora_os.HwTool
 Categories=System;Settings;HardwareSettings;
 Keywords=overlay;device tree;kernel;bootloader;U-Boot;eMMC;NVMe;CPU;NPU;charsiu;
+Keywords[zh_CN]=叠加层;设备树;内核;引导程序;排针;硬件;开发板;U-Boot;eMMC;NVMe;CPU;NPU;charsiu;

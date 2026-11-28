@@ -8,7 +8,9 @@
   <vendor_url>https://github.com/roxora-os/hwtool</vendor_url>
   <action id="io.github.roxora_os.hwtool.run">
     <description>Change the board's overlays, kernel branch or boot storage</description>
+    <description xml:lang="zh_CN">更改开发板的叠加层、内核分支或启动存储</description>
     <message>Authentication is required to change the board's hardware configuration</message>
+    <message xml:lang="zh_CN">更改开发板的硬件配置需要认证</message>
     <icon_name>preferences-system</icon_name>
     <defaults>
       <allow_any>no</allow_any>
