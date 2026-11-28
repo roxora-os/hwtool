@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - Simplified Chinese. hwtool (its output, plans, errors and `--help`) and
   the GTK app follow the locale with gettext: with `LANG=zh_CN.UTF-8` they
