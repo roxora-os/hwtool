@@ -18,6 +18,7 @@ use serde::Serialize;
 use crate::exec::{argv, Executor};
 use crate::plan::{Action, Plan};
 use crate::root::Root;
+use crate::{t, tr};
 
 pub const MODPROBE: &str = "/etc/modprobe.d/hwtool-wifi.conf";
 pub const AIC_MODULE: &str = "aic8800_fdrv_usb";
@@ -109,16 +110,15 @@ pub fn status(root: &Root, exec: &mut dyn Executor) -> Result<Status> {
     let aic = aic8800(root);
     let mut notes = Vec::new();
     if !iw {
-        notes.push(
-            "iw is not installed (package iw); hwtool installs it when you set a country.".into(),
-        );
+        notes.push(tr!(
+            "iw is not installed (package iw); hwtool installs it when you set a country."
+        ));
     }
     if aic && !follows {
-        notes.push(
+        notes.push(tr!(
             "The aic8800 Wi-Fi driver uses its own permissive rules (country 00) and ignores this \
              setting unless it is told to follow it (--aic8800-follow-country)."
-                .into(),
-        );
+        ));
     }
     Ok(Status {
         country,
@@ -139,13 +139,18 @@ pub fn set_plan(
 ) -> Result<Plan> {
     let c = country.to_ascii_uppercase();
     if !valid_country(&c) {
-        bail!("{country} is not an ISO 3166 country code (two letters, for example DE, US, CN)");
+        bail!(t!(
+            "{country} is not an ISO 3166 country code (two letters, for example DE, US, CN)",
+            country
+        ));
     }
     let st = status(root, exec)?;
     if aic_follow && !st.aic8800 {
-        bail!("--aic8800-follow-country: the aic8800 driver is not on this system");
+        bail!(t!(
+            "--aic8800-follow-country: the aic8800 driver is not on this system"
+        ));
     }
-    let mut p = Plan::new(format!("Set the Wi-Fi country to {c}"));
+    let mut p = Plan::new(t!("Set the Wi-Fi country to {c}", c));
     if !st.iw {
         let sim = argv(&[
             "apt-get",
@@ -155,12 +160,12 @@ pub fn set_plan(
             "install",
             "iw",
         ]);
-        let out = exec.capture(&sim).context("apt cannot resolve iw")?;
+        let out = exec.capture(&sim).context(t!("apt cannot resolve iw"))?;
         if out.lines().any(|l| l.starts_with("Remv ")) {
-            bail!("installing iw would remove packages; hwtool stops here");
+            bail!(t!("installing iw would remove packages; hwtool stops here"));
         }
         p.run(
-            "Install iw",
+            t!("Install iw"),
             &["apt-get", "install", "-y", "--no-install-recommends", "iw"],
         );
     }
@@ -173,34 +178,35 @@ pub fn set_plan(
         ));
     }
     p.step(
-        format!("Back up {MODPROBE}"),
+        t!("Back up {path}", path = MODPROBE),
         Action::Backup {
             path: MODPROBE.into(),
         },
     );
     p.step(
-        format!("Write {MODPROBE}"),
+        t!("Write {path}", path = MODPROBE),
         Action::WriteFile {
             path: MODPROBE.into(),
             content: conf,
         },
     );
-    p.run(format!("Set {c} now"), &["iw", "reg", "set", &c]);
+    p.run(t!("Set {c} now", c), &["iw", "reg", "set", &c]);
     if st.aic8800_follows_country && !aic_follow {
-        p.warnings.push(format!(
-            "{AIC_MODULE} goes back to its own permissive rules after the next reboot \
-             (add --aic8800-follow-country to keep custregd=0)."
+        p.warnings.push(t!(
+            "{module} goes back to its own permissive rules after the next reboot \
+             (add --aic8800-follow-country to keep custregd=0).",
+            module = AIC_MODULE
         ));
     } else if st.aic8800 && !aic_follow {
-        p.warnings.push(
+        p.warnings.push(t!(
             "The aic8800 Wi-Fi (ROCK 4D) keeps its own permissive rules and does not follow this \
              country. Add --aic8800-follow-country to change that (not tried on hardware yet)."
-                .into(),
-        );
+        ));
     }
     if aic_follow {
-        p.notices.push(format!(
-            "{AIC_MODULE} uses the setting after the next reboot."
+        p.notices.push(t!(
+            "{module} uses the setting after the next reboot.",
+            module = AIC_MODULE
         ));
     }
     Ok(p)

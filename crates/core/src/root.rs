@@ -46,7 +46,8 @@ impl Root {
     }
 
     pub fn read(&self, abs: &str) -> Result<String> {
-        fs::read_to_string(self.path(abs)).with_context(|| format!("cannot read {abs}"))
+        fs::read_to_string(self.path(abs))
+            .with_context(|| crate::t!("cannot read {path}", path = abs))
     }
 
     pub fn read_opt(&self, abs: &str) -> Option<String> {

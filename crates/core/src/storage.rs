@@ -144,17 +144,20 @@ pub fn system(root: &Root) -> anyhow::Result<System> {
         .iter()
         .rev()
         .find(|m| m.mountpoint == "/")
-        .ok_or_else(|| anyhow::anyhow!("/proc/self/mountinfo has no entry for /"))?;
+        .ok_or_else(|| anyhow::anyhow!(crate::t!("/proc/self/mountinfo has no entry for /")))?;
     let root_device = devname(root, &rootm.majmin).ok_or_else(|| {
-        anyhow::anyhow!(
-            "cannot find the block device {} that / is mounted from (source {})",
-            rootm.majmin,
-            rootm.source
-        )
+        anyhow::anyhow!(crate::t!(
+            "cannot find the block device {dev} that / is mounted from (source {source})",
+            dev = rootm.majmin,
+            source = rootm.source
+        ))
     })?;
     let mut disks = disks_under(root, &root_device);
     if disks.is_empty() {
-        anyhow::bail!("cannot find the disk that holds / ({root_device})");
+        anyhow::bail!(crate::t!(
+            "cannot find the disk that holds / ({root_device})",
+            root_device
+        ));
     }
     if let Some(b) = ms.iter().rev().find(|m| m.mountpoint == "/boot") {
         if let Some(d) = devname(root, &b.majmin) {

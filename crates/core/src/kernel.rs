@@ -25,6 +25,7 @@ use crate::exec::{argv, Executor};
 use crate::plan::{self, Action, Plan};
 use crate::repack::{self, SavedPackage, PACKAGES_DIR};
 use crate::root::Root;
+use crate::t;
 use crate::ENV_FILE;
 
 pub const HISTORY_FILE: &str = "/var/lib/hwtool/kernel-history.json";
@@ -182,7 +183,7 @@ pub fn status(root: &Root) -> Result<Status> {
 fn policy(exec: &mut dyn Executor, pkg: &str) -> Result<dpkg::Policy> {
     let out = exec
         .capture(&argv(&["apt-cache", "policy", pkg]))
-        .with_context(|| format!("cannot ask apt about {pkg}"))?;
+        .with_context(|| t!("cannot ask apt about {pkg}", pkg))?;
     Ok(dpkg::parse_policy(&out))
 }
 
@@ -200,18 +201,19 @@ pub fn switch_plan(
     let st = status(root)?;
     let board = &st.board;
     if !board.supports(target) {
-        bail!(
-            "{} supports the kernel branches {}; {target} is not one of them",
-            board.board_name,
-            board.branches.join(", ")
-        );
+        bail!(t!(
+            "{board} supports the kernel branches {branches}; {target} is not one of them",
+            board = board.board_name,
+            branches = board.branches.join(", "),
+            target
+        ));
     }
     if !st.held.is_empty() {
-        bail!(
-            "the kernel packages are held ({}); release them first with 'hwtool kernel unhold', \
+        bail!(t!(
+            "the kernel packages are held ({held}); release them first with 'hwtool kernel unhold', \
              then switch",
-            st.held.join(", ")
-        );
+            held = st.held.join(", ")
+        ));
     }
     let installed = dpkg::installed(root);
     let mut new = branch_packages(board, target);
@@ -227,10 +229,11 @@ pub fn switch_plan(
     if st.current.as_deref() == Some(target)
         && new.iter().all(|n| installed.iter().any(|p| &p.name == n))
     {
-        bail!(
-            "this system already runs the {target} branch ({})",
-            st.kernel.unwrap_or_default()
-        );
+        bail!(t!(
+            "this system already runs the {target} branch ({kernel})",
+            target,
+            kernel = st.kernel.unwrap_or_default()
+        ));
     }
 
     let mut specs = Vec::new();
@@ -245,7 +248,7 @@ pub fn switch_plan(
         // A saved file is used only if dpkg-deb can read it.
         if let Some(f) = saved {
             if !repack::is_valid(root, exec, &f.file, &f.name) {
-                crate::out::say(&format!("{} is damaged; not using it", f.file));
+                crate::out::say(t!("{file} is damaged; not using it", file = f.file));
                 saved = None;
             }
         }
@@ -255,19 +258,24 @@ pub fn switch_plan(
             }
             (_, Some(f), _) => {
                 specs.push(f.file.clone());
-                from_saved.push(format!("{pkg} {} from {}", f.version, f.file));
+                from_saved.push(t!(
+                    "{pkg} {version} from {file}",
+                    pkg,
+                    version = f.version,
+                    file = f.file
+                ));
             }
             (_, None, Some(_)) => specs.push(pkg.clone()),
             (_, None, None) => missing.push(pkg.clone()),
         }
     }
     if !missing.is_empty() {
-        bail!(
-            "apt has no installable version of {}. The Armbian repository may not publish this \
-             branch for {}, or the package lists are out of date (run apt-get update)",
-            missing.join(", "),
-            board.board_name
-        );
+        bail!(t!(
+            "apt has no installable version of {packages}. The Armbian repository may not publish this \
+             branch for {board}, or the package lists are out of date (run apt-get update)",
+            packages = missing.join(", "),
+            board = board.board_name
+        ));
     }
 
     // Kernel, DTB and header packages of the other branches. Old U-Boot packages
@@ -317,9 +325,10 @@ pub fn switch_plan(
             file: sp.file.clone(),
         });
         save_steps.push(plan::Step::new(
-            format!(
-                "Save {} {} for 'hwtool kernel revert'",
-                pkg.name, pkg.version
+            t!(
+                "Save {name} {version} for 'hwtool kernel revert'",
+                name = pkg.name,
+                version = pkg.version
             ),
             Action::SavePackage {
                 name: pkg.name.clone(),
@@ -344,16 +353,17 @@ pub fn switch_plan(
         .filter(|r| !(r.starts_with("linux-u-boot-") && old.iter().any(|o| &&o.name == r)))
         .collect();
     if !unexpected.is_empty() {
-        bail!(
-            "installing the {target} packages would also remove {}; hwtool stops here. \
-             Check with: {}",
-            unexpected
+        bail!(t!(
+            "installing the {target} packages would also remove {packages}; hwtool stops here. \
+             Check with: {command}",
+            target,
+            packages = unexpected
                 .iter()
                 .map(|s| s.as_str())
                 .collect::<Vec<_>>()
                 .join(", "),
-            plan::shell_join(&install_sim)
-        );
+            command = plan::shell_join(&install_sim)
+        ));
     }
     let remove_sim = if !old_kernel.is_empty() && !keep_old {
         let mut a = argv(&["apt-get", "-s", "-y", "remove"]);
@@ -365,16 +375,16 @@ pub fn switch_plan(
             .filter(|x| !old_kernel.contains(x))
             .collect();
         if !extra.is_empty() {
-            bail!(
-                "removing the old kernel packages would also remove {}; hwtool stops here. \
-                 Use --keep-old, or check with: {}",
-                extra
+            bail!(t!(
+                "removing the old kernel packages would also remove {packages}; hwtool stops here. \
+                 Use --keep-old, or check with: {command}",
+                packages = extra
                     .iter()
                     .map(|s| s.as_str())
                     .collect::<Vec<_>>()
                     .join(", "),
-                plan::shell_join(&a)
-            );
+                command = plan::shell_join(&a)
+            ));
         }
         Some(r)
     } else {
@@ -387,19 +397,26 @@ pub fn switch_plan(
     let prefixes = board.overlay_prefix_for(target, &env.list("overlay_prefix"));
     new_env.set_list("overlay_prefix", &prefixes);
 
-    let from = st.current.clone().unwrap_or_else(|| "unknown".into());
-    let mut p = Plan::new(format!(
-        "Switch {} from kernel branch {from} to {target}",
-        board.board_name
+    // Shown in the plan; inside english() (the log, the fingerprint) in English.
+    let from = st
+        .current
+        .clone()
+        .map(crate::i18n::Text::plain)
+        .unwrap_or_else(|| t!("unknown"));
+    let mut p = Plan::new(t!(
+        "Switch {board} from kernel branch {from} to {target}",
+        board = board.board_name,
+        from,
+        target
     ));
     p.step(
-        format!("Back up {ENV_FILE}"),
+        t!("Back up {path}", path = ENV_FILE),
         Action::Backup {
             path: ENV_FILE.into(),
         },
     );
     p.steps.extend(save_steps);
-    p.run("Refresh the package lists", &["apt-get", "update"]);
+    p.run(t!("Refresh the package lists"), &["apt-get", "update"]);
 
     let mut history = read_history(root);
     let entry = HistoryEntry {
@@ -412,7 +429,10 @@ pub fn switch_plan(
     };
     history.push(entry.clone());
     p.step(
-        format!("Record the switch as pending in {HISTORY_FILE}"),
+        t!(
+            "Record the switch as pending in {path}",
+            path = HISTORY_FILE
+        ),
         Action::WriteFile {
             path: HISTORY_FILE.into(),
             content: serde_json::to_string_pretty(&history)? + "\n",
@@ -423,20 +443,26 @@ pub fn switch_plan(
     let mut install = vec!["apt-get", "install", "-y"];
     install.extend(specs.iter().map(String::as_str));
     p.run(
-        format!("Install the {target} kernel, device tree and U-Boot packages"),
+        t!(
+            "Install the {target} kernel, device tree and U-Boot packages",
+            target
+        ),
         &install,
     );
     p.steps[install_at].details = sim.lines;
     let suffix = format!("-{target}-{}", board.family_for(target));
     p.step(
-        "Check that the new kernel and its device tree are in place",
+        t!("Check that the new kernel and its device tree are in place"),
         Action::VerifyKernel {
             suffix: suffix.clone(),
         },
     );
     if new_env != env {
         p.step(
-            format!("Set overlay_prefix for the {target} device tree package"),
+            t!(
+                "Set overlay_prefix for the {target} device tree package",
+                target
+            ),
             Action::WriteFile {
                 path: ENV_FILE.into(),
                 content: new_env.render(),
@@ -446,7 +472,7 @@ pub fn switch_plan(
     if let Some(r) = remove_sim {
         let mut rm = vec!["apt-get", "remove", "-y"];
         rm.extend(old_kernel.iter().map(String::as_str));
-        p.run("Remove the old kernel and device tree packages", &rm);
+        p.run(t!("Remove the old kernel and device tree packages"), &rm);
         let last = p.steps.len() - 1;
         p.steps[last].details = r.lines;
     }
@@ -455,7 +481,10 @@ pub fn switch_plan(
         last.state = "done".into();
     }
     p.step(
-        format!("Record the finished switch in {HISTORY_FILE} for 'hwtool kernel revert'"),
+        t!(
+            "Record the finished switch in {path} for 'hwtool kernel revert'",
+            path = HISTORY_FILE
+        ),
         Action::WriteFile {
             path: HISTORY_FILE.into(),
             content: serde_json::to_string_pretty(&history)? + "\n",
@@ -463,7 +492,7 @@ pub fn switch_plan(
     );
     if !saved.is_empty() {
         p.step(
-            "Remove the packages saved by earlier switches",
+            t!("Remove the packages saved by earlier switches"),
             Action::PruneSaved {
                 keep: save_dir.clone(),
             },
@@ -476,7 +505,7 @@ pub fn switch_plan(
     p.on_failure(
         install_at,
         rollback_to,
-        format!("Put back {ENV_FILE} from this run's backup"),
+        t!("Put back {path} from this run's backup", path = ENV_FILE),
         Action::RestoreBackup {
             path: ENV_FILE.into(),
         },
@@ -492,7 +521,7 @@ pub fn switch_plan(
         p.on_failure(
             install_at,
             rollback_to,
-            format!("Purge the {target} packages this switch installed"),
+            t!("Purge the {target} packages this switch installed", target),
             Action::Run { argv: purge },
         );
     }
@@ -520,7 +549,7 @@ pub fn switch_plan(
         p.on_failure(
             install_at,
             rollback_to,
-            "Reinstall the old packages so /boot points at the old kernel again",
+            t!("Reinstall the old packages so /boot points at the old kernel again"),
             Action::Shell {
                 script,
                 shows: vec![format!(
@@ -533,38 +562,42 @@ pub fn switch_plan(
     p.on_failure(
         install_at,
         rollback_to,
-        "Show where /boot points now",
+        t!("Show where /boot points now"),
         Action::ReportBoot,
     );
 
     let overlays = env.list("overlays");
     if !overlays.is_empty() {
-        p.warnings.push(format!(
-            "overlays={} was set for the {from} device tree. Overlay names differ between branches; \
+        p.warnings.push(t!(
+            "overlays={overlays} was set for the {from} device tree. Overlay names differ between branches; \
              check them with 'hwtool overlays list' after the switch",
-            overlays.join(" ")
+            overlays = overlays.join(" "),
+            from
         ));
     }
     if target.starts_with("vendor") {
         if let Some(c) = installed.iter().find(|p| p.name == "charsiu") {
-            p.notices.push(format!(
-                "charsiu {} is installed. It needs the edge kernel's rocket driver and will not \
+            p.notices.push(t!(
+                "charsiu {version} is installed. It needs the edge kernel's rocket driver and will not \
                  work on the {target} branch until you go back ('hwtool kernel revert').",
-                c.version
+                version = c.version,
+                target
             ));
         }
     }
-    p.notices.push(format!(
-        "The U-Boot on the boot device is not rewritten. To write the new {} run 'hwtool boot write-bootloader'.",
-        board.uboot_package(target)
+    p.notices.push(t!(
+        "The U-Boot on the boot device is not rewritten. To write the new {package} run 'hwtool boot write-bootloader'.",
+        package = board.uboot_package(target)
     ));
     for f in &from_saved {
-        p.notices.push(format!(
-            "apt no longer offers this version; installing {f} (saved by the last switch)."
+        p.notices.push(t!(
+            "apt no longer offers this version; installing {f} (saved by the last switch).",
+            f
         ));
     }
-    p.notices.push(format!(
-        "To go back: 'hwtool kernel revert' (or 'hwtool kernel switch {from}')."
+    p.notices.push(t!(
+        "To go back: 'hwtool kernel revert' (or 'hwtool kernel switch {from}').",
+        from
     ));
     p.reboot_required = true;
     Ok(p)
@@ -577,9 +610,12 @@ struct AptSim {
 }
 
 fn apt_simulate(exec: &mut dyn Executor, args: &[String]) -> Result<AptSim> {
-    let out = exec
-        .capture(args)
-        .with_context(|| format!("apt cannot resolve: {}", plan::shell_join(args)))?;
+    let out = exec.capture(args).with_context(|| {
+        t!(
+            "apt cannot resolve: {command}",
+            command = plan::shell_join(args)
+        )
+    })?;
     let mut lines = vec![format!("apt resolves ({}):", plan::shell_join(args))];
     let mut removed = Vec::new();
     for l in out.lines() {
@@ -597,35 +633,41 @@ fn apt_simulate(exec: &mut dyn Executor, args: &[String]) -> Result<AptSim> {
 pub fn revert_plan(root: &Root, exec: &mut dyn Executor, keep_old: bool) -> Result<Plan> {
     crate::uefi::refuse(root, crate::uefi::NO_SWITCH)?;
     let history = read_history(root);
-    let last = history.last().context(
-        "hwtool has not switched the kernel branch on this system; there is nothing to revert",
-    )?;
+    let last = history.last().context(t!(
+        "hwtool has not switched the kernel branch on this system; there is nothing to revert"
+    ))?;
     let from = last
         .from_branch
         .clone()
-        .context("the branch before the last switch is not known")?;
+        .context(t!("the branch before the last switch is not known"))?;
     let st = status(root)?;
     if last.state == "pending" {
         if st.current.as_deref() == Some(from.as_str()) {
-            bail!(
-                "the last switch, from {from} to {}, did not finish and this system boots {from} \
+            bail!(t!(
+                "the last switch, from {from} to {to}, did not finish and this system boots {from} \
                  again; there is nothing to revert. 'hwtool kernel status' shows the packages",
-                last.to_branch
-            );
+                from,
+                to = last.to_branch
+            ));
         }
-        crate::out::say(&format!(
-            "The last switch, from {from} to {}, did not finish; going back to {from}.",
-            last.to_branch
+        crate::out::say(t!(
+            "The last switch, from {from} to {to}, did not finish; going back to {from}.",
+            from,
+            to = last.to_branch
         ));
     } else if st.current.as_deref() != Some(last.to_branch.as_str()) {
-        bail!(
-            "the last switch went from {from} to {}, but this system now boots {}; use 'hwtool kernel switch' instead",
-            last.to_branch,
-            st.current.unwrap_or_else(|| "an unknown branch".into())
-        );
+        bail!(t!(
+            "the last switch went from {from} to {to}, but this system now boots {now}; use 'hwtool kernel switch' instead",
+            from,
+            to = last.to_branch,
+            now = st
+                .current
+                .map(crate::i18n::Text::plain)
+                .unwrap_or_else(|| t!("an unknown branch"))
+        ));
     }
     let mut p = switch_plan(root, exec, &from, keep_old, Some(last))?;
-    p.title = format!("Revert to kernel branch {from}");
+    p.title = t!("Revert to kernel branch {from}", from);
     Ok(p)
 }
 
@@ -659,21 +701,34 @@ pub fn fdtfile(root: &Root) -> Option<String> {
 }
 
 pub fn verify_installed(root: &Root, suffix: &str) -> Result<()> {
-    let k = next_kernel(root).context("/boot/Image is missing or not a link")?;
+    let k = next_kernel(root).context(t!("/boot/Image is missing or not a link"))?;
     if !k.ends_with(suffix) {
-        bail!("/boot/Image points at {k}, not at a kernel ending in {suffix}");
+        bail!(t!(
+            "/boot/Image points at {k}, not at a kernel ending in {suffix}",
+            k,
+            suffix
+        ));
     }
     if !root.exists(&format!("/boot/vmlinuz-{k}")) {
-        bail!("/boot/Image points at vmlinuz-{k}, which does not exist");
+        bail!(t!(
+            "/boot/Image points at vmlinuz-{k}, which does not exist",
+            k
+        ));
     }
     let dtb = root.read_link("/boot/dtb").unwrap_or_default();
     if !dtb.ends_with(suffix) {
-        bail!("/boot/dtb points at {dtb:?}, not at the new device tree package");
+        bail!(t!(
+            "/boot/dtb points at {dtb}, not at the new device tree package",
+            dtb = format!("{dtb:?}")
+        ));
     }
     match fdtfile(root) {
         Some(f) if root.exists(&format!("/boot/dtb/{f}")) => Ok(()),
         Some(f) => {
-            bail!("U-Boot loads /boot/dtb/{f}, which the new device tree package does not contain")
+            bail!(t!(
+                "U-Boot loads /boot/dtb/{f}, which the new device tree package does not contain",
+                f
+            ))
         }
         None => Ok(()),
     }
@@ -693,15 +748,15 @@ pub fn hold_plan(root: &Root, hold: bool) -> Result<Plan> {
         st.held.clone()
     };
     let mut p = Plan::new(if hold {
-        "Hold the kernel, device tree, U-Boot and firmware packages".to_string()
+        t!("Hold the kernel, device tree, U-Boot and firmware packages")
     } else {
-        "Release the held kernel, device tree, U-Boot and firmware packages".to_string()
+        t!("Release the held kernel, device tree, U-Boot and firmware packages")
     });
     if targets.is_empty() {
         p.notices.push(if hold {
-            "They are already held.".into()
+            t!("They are already held.")
         } else {
-            "None of them is held.".into()
+            t!("None of them is held.")
         });
         return Ok(p);
     }
@@ -709,18 +764,17 @@ pub fn hold_plan(root: &Root, hold: bool) -> Result<Plan> {
     a.extend(targets.iter().map(String::as_str));
     p.run(
         if hold {
-            "Hold the packages (apt will not upgrade or remove them)"
+            t!("Hold the packages (apt will not upgrade or remove them)")
         } else {
-            "Release the packages (apt upgrades them again)"
+            t!("Release the packages (apt upgrades them again)")
         },
         &a,
     );
     if hold {
-        p.notices.push(
+        p.notices.push(t!(
             "Security fixes for the kernel arrive through these packages; while they are held \
              they do not reach this system. 'hwtool kernel switch' refuses until you release them."
-                .into(),
-        );
+        ));
     }
     Ok(p)
 }
@@ -732,63 +786,98 @@ pub fn headers_plan(root: &Root, exec: &mut dyn Executor, install: bool) -> Resu
     let branch = st
         .current
         .clone()
-        .context("cannot tell which kernel branch is in use")?;
+        .context(t!("cannot tell which kernel branch is in use"))?;
     let pkg = st.board.headers_package(&branch);
     let installed = dpkg::installed(root);
     let have = installed.iter().find(|p| p.name == pkg);
     if install && have.is_some() {
-        bail!("{pkg} is already installed");
+        bail!(t!("{pkg} is already installed", pkg));
     }
     if !install && have.is_none() {
-        bail!("{pkg} is not installed");
+        bail!(t!("{name} is not installed", name = pkg));
     }
     if st.held.contains(&pkg) {
-        bail!("{pkg} is held; release it first with 'hwtool kernel unhold'");
+        bail!(t!(
+            "{pkg} is held; release it first with 'hwtool kernel unhold'",
+            pkg
+        ));
     }
     if install && policy(exec, &pkg)?.candidate.is_none() {
-        bail!("apt has no installable version of {pkg}; check the Armbian repository and run apt-get update");
+        bail!(t!(
+            "apt has no installable version of {pkg}; check the Armbian repository and run apt-get update",
+            pkg
+        ));
     }
     let verb = if install { "install" } else { "remove" };
     let sim = argv(&["apt-get", "-s", "-y", "--no-install-recommends", verb, &pkg]);
     let r = apt_simulate(exec, &sim)?;
     if !r.removed.iter().all(|x| *x == pkg) {
         let extra: Vec<&String> = r.removed.iter().filter(|x| **x != pkg).collect();
-        bail!(
-            "{verb}ing {pkg} would also remove {}; hwtool stops here. Check with: {}",
-            extra
-                .iter()
-                .map(|s| s.as_str())
-                .collect::<Vec<_>>()
-                .join(", "),
-            plan::shell_join(&sim)
-        );
+        let packages = extra
+            .iter()
+            .map(|s| s.as_str())
+            .collect::<Vec<_>>()
+            .join(", ");
+        let command = plan::shell_join(&sim);
+        bail!(if install {
+            t!(
+                "installing {pkg} would also remove {packages}; hwtool stops here. Check with: {command}",
+                pkg,
+                packages,
+                command
+            )
+        } else {
+            t!(
+                "removing {pkg} would also remove {packages}; hwtool stops here. Check with: {command}",
+                pkg,
+                packages,
+                command
+            )
+        });
     }
-    let mut p = Plan::new(format!(
-        "{} the kernel headers for {} ({pkg})",
-        if install { "Install" } else { "Remove" },
-        st.kernel.as_deref().unwrap_or(&branch)
-    ));
+    let kernel = st.kernel.as_deref().unwrap_or(&branch);
+    let mut p = Plan::new(if install {
+        t!(
+            "Install the kernel headers for {kernel} ({pkg})",
+            kernel,
+            pkg
+        )
+    } else {
+        t!(
+            "Remove the kernel headers for {kernel} ({pkg})",
+            kernel,
+            pkg
+        )
+    });
     p.run(
-        format!("{} {pkg}", if install { "Install" } else { "Remove" }),
+        if install {
+            t!("Install {pkg}", pkg)
+        } else {
+            t!("Remove {pkg}", pkg)
+        },
         &["apt-get", verb, "-y", "--no-install-recommends", &pkg],
     );
     p.steps[0].details = r.lines;
     if install {
-        p.notices.push(
+        p.notices.push(t!(
             "With headers installed, DKMS builds its modules for each new kernel of this branch."
-                .into(),
-        );
-    } else if !st.dkms.is_empty() {
-        p.warnings.push(format!(
-            "DKMS modules are installed ({}). Without headers they cannot be rebuilt when the \
-             kernel is next updated, and will be missing from the new kernel{}.",
-            st.dkms.join(", "),
-            if st.dkms.iter().any(|d| d.contains("aic8800")) {
-                " (aic8800 is the ROCK 4D's Wi-Fi and Bluetooth driver)"
-            } else {
-                ""
-            }
         ));
+    } else if !st.dkms.is_empty() {
+        let modules = st.dkms.join(", ");
+        p.warnings.push(if st.dkms.iter().any(|d| d.contains("aic8800")) {
+            t!(
+                "DKMS modules are installed ({modules}). Without headers they cannot be rebuilt when the \
+                 kernel is next updated, and will be missing from the new kernel \
+                 (aic8800 is the ROCK 4D's Wi-Fi and Bluetooth driver).",
+                modules
+            )
+        } else {
+            t!(
+                "DKMS modules are installed ({modules}). Without headers they cannot be rebuilt when the \
+                 kernel is next updated, and will be missing from the new kernel.",
+                modules
+            )
+        });
     }
     Ok(p)
 }

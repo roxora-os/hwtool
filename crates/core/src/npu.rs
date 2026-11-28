@@ -17,8 +17,10 @@ use serde::Serialize;
 use crate::board::Board;
 use crate::dpkg;
 use crate::exec::{argv, Executor};
+use crate::i18n::Text;
 use crate::plan::{self, Action, Plan};
 use crate::root::Root;
+use crate::{t, tr};
 
 /// Device tree compatibles of NPU cores driven by `rocket` (mainline).
 pub const ROCKET_COMPATIBLES: &[&str] = &["rockchip,rk3576-rknn-core", "rockchip,rk3588-rknn-core"];
@@ -95,7 +97,8 @@ pub struct Status {
     /// charsiu can be installed: edge-type kernel with rocket and an
     /// enabled NPU node. It may still need a reboot or `modprobe rocket`.
     pub can_install: bool,
-    pub verdict: String,
+    /// What the NPU needs, or that it is ready (shown to the user).
+    pub verdict: Text,
 }
 
 fn branch_of(board: &Board, kver: &str) -> Option<String> {
@@ -341,36 +344,40 @@ pub fn status(root: &Root, exec: &mut dyn Executor) -> Result<Status> {
     let can_install = !vendor && rocket.available() && node_on && rk3576;
     let ready = can_install && rocket.loaded && !accel.is_empty();
     let verdict = if other_soc {
-        format!(
-            "charsiu supports only the RK3576 (this board is {})",
-            if board.soc.is_empty() {
-                "unknown"
-            } else {
-                board.soc.as_str()
-            }
+        let soc = if board.soc.is_empty() {
+            t!("unknown")
+        } else {
+            board.soc.as_str().into()
+        };
+        t!(
+            "charsiu supports only the RK3576 (this board is {soc})",
+            soc
         )
     } else if vendor {
-        "vendor kernel: charsiu needs the edge kernel's rocket driver (hwtool kernel switch edge)"
-            .to_string()
+        t!("vendor kernel: charsiu needs the edge kernel's rocket driver (hwtool kernel switch edge)")
     } else if !rocket.available() {
-        "the kernel has no NPU driver (no rocket module)".to_string()
+        t!("the kernel has no NPU driver (no rocket module)")
     } else if rocket_nodes.is_empty() {
-        "the device tree has no NPU node for the rocket driver".to_string()
+        t!("the device tree has no NPU node for the rocket driver")
     } else if !node_on {
-        "the NPU is disabled in the device tree".to_string()
+        t!("the NPU is disabled in the device tree")
     } else if !running_ours {
-        format!(
-            "the rocket driver is there for {}; reboot into it to use the NPU",
-            kernel.as_deref().unwrap_or("the next kernel")
+        let next = match kernel.as_deref() {
+            Some(k) => k.into(),
+            None => t!("the next kernel"),
+        };
+        t!(
+            "the rocket driver is there for {kernel}; reboot into it to use the NPU",
+            kernel = next
         )
     } else if !rocket.loaded {
-        "the rocket driver is not loaded (sudo modprobe rocket)".to_string()
+        t!("the rocket driver is not loaded (sudo modprobe rocket)")
     } else if accel.is_empty() {
-        "rocket is loaded but there is no /dev/accel device".to_string()
+        t!("rocket is loaded but there is no /dev/accel device")
     } else if let Some(v) = &charsiu.installed {
-        format!("NPU ready; charsiu {v} is installed")
+        t!("NPU ready; charsiu {v} is installed", v)
     } else {
-        "NPU ready for charsiu (sudo hwtool npu install-charsiu)".to_string()
+        t!("NPU ready for charsiu (sudo hwtool npu install-charsiu)")
     };
     Ok(Status {
         running_kernel: running.filter(|r| Some(r) != kernel.as_ref()),
@@ -393,7 +400,10 @@ type AptOps = Vec<(String, String)>;
 /// Lines apt prints for a simulated run, and its operations.
 fn simulate(exec: &mut dyn Executor, args: &[String]) -> Result<(Vec<String>, AptOps)> {
     let out = exec.capture(args)?;
-    let mut lines = vec![format!("apt resolves ({}):", plan::shell_join(args))];
+    let mut lines = vec![tr!(
+        "apt resolves ({command}):",
+        command = plan::shell_join(args)
+    )];
     let mut ops = Vec::new();
     for l in out.lines() {
         for op in ["Inst", "Remv", "Purg"] {
@@ -412,16 +422,16 @@ fn simulate(exec: &mut dyn Executor, args: &[String]) -> Result<(Vec<String>, Ap
 pub fn install_plan(root: &Root, exec: &mut dyn Executor) -> Result<Plan> {
     let st = status(root, exec)?;
     if !st.can_install {
-        bail!("not installing charsiu: {}", st.verdict);
+        bail!(t!("not installing charsiu: {why}", why = st.verdict));
     }
     if let Some(v) = &st.charsiu.installed {
-        bail!("charsiu {v} is already installed");
+        bail!(t!("charsiu {v} is already installed", v));
     }
     if st.charsiu.candidate.is_none() {
-        bail!(
+        bail!(t!(
             "apt has no charsiu package. It comes from the Armbian repository (noble-utils); \
              check that the repository is enabled and run apt-get update"
-        );
+        ));
     }
     // Only charsiu: its Recommends (curl or wget, whiptail) are named in a
     // notice instead of being pulled in.
@@ -440,22 +450,25 @@ pub fn install_plan(root: &Root, exec: &mut dyn Executor) -> Result<Plan> {
         .map(|(op, p)| format!("{op} {p}"))
         .collect();
     if !other.is_empty() {
-        bail!(
-            "installing charsiu would also do: {}; hwtool installs charsiu only. Check with: {}",
-            other.join(", "),
-            plan::shell_join(&sim)
-        );
+        bail!(t!(
+            "installing charsiu would also do: {other}; hwtool installs charsiu only. Check with: {command}",
+            other = other.join(", "),
+            command = plan::shell_join(&sim)
+        ));
     }
     if !ops.iter().any(|(op, p)| op == "Inst" && p == "charsiu") {
-        bail!("apt would not install charsiu: {}", lines.join(" "));
+        bail!(t!(
+            "apt would not install charsiu: {lines}",
+            lines = lines.join(" ")
+        ));
     }
-    let mut p = Plan::new(format!(
-        "Install charsiu {} from {}",
-        st.charsiu.candidate.as_deref().unwrap_or(""),
-        st.charsiu.origin.as_deref().unwrap_or("apt")
+    let mut p = Plan::new(t!(
+        "Install charsiu {version} from {origin}",
+        version = st.charsiu.candidate.as_deref().unwrap_or(""),
+        origin = st.charsiu.origin.as_deref().unwrap_or("apt")
     ));
     p.run(
-        "Install charsiu",
+        t!("Install charsiu"),
         &[
             "apt-get",
             "install",
@@ -465,19 +478,19 @@ pub fn install_plan(root: &Root, exec: &mut dyn Executor) -> Result<Plan> {
         ],
     );
     p.steps[0].details = lines;
-    p.step("Show the NPU status", Action::NpuStatus);
-    p.notices.push(
+    p.step(t!("Show the NPU status"), Action::NpuStatus);
+    p.notices.push(t!(
         "charsiu does not come with a model. Fetch one with 'charsiu pull' (no name opens a picker)."
-            .into(),
-    );
-    p.notices.push(
+    ));
+    p.notices.push(t!(
         "charsiu recommends curl or wget (to fetch models) and whiptail (for its menus); hwtool \
          installs charsiu alone. Install them with apt if they are missing."
-            .into(),
-    );
+    ));
     if !st.ready {
-        p.notices
-            .push(format!("Before charsiu can use the NPU: {}.", st.verdict));
+        p.notices.push(t!(
+            "Before charsiu can use the NPU: {why}.",
+            why = st.verdict
+        ));
     }
     Ok(p)
 }
@@ -485,7 +498,7 @@ pub fn install_plan(root: &Root, exec: &mut dyn Executor) -> Result<Plan> {
 pub fn remove_plan(root: &Root, exec: &mut dyn Executor) -> Result<Plan> {
     let st = status(root, exec)?;
     let Some(v) = &st.charsiu.installed else {
-        bail!("charsiu is not installed");
+        bail!(t!("charsiu is not installed"));
     };
     let sim = argv(&["apt-get", "-s", "-y", "remove", "charsiu"]);
     let (lines, ops) = simulate(exec, &sim)?;
@@ -495,21 +508,23 @@ pub fn remove_plan(root: &Root, exec: &mut dyn Executor) -> Result<Plan> {
         .map(|(op, p)| format!("{op} {p}"))
         .collect();
     if !other.is_empty() {
-        bail!(
-            "removing charsiu would also do: {}; hwtool removes charsiu only. Check with: {}",
-            other.join(", "),
-            plan::shell_join(&sim)
-        );
+        bail!(t!(
+            "removing charsiu would also do: {other}; hwtool removes charsiu only. Check with: {command}",
+            other = other.join(", "),
+            command = plan::shell_join(&sim)
+        ));
     }
-    let mut p = Plan::new(format!("Remove charsiu {v}"));
-    p.run("Remove charsiu", &["apt-get", "remove", "-y", "charsiu"]);
+    let mut p = Plan::new(t!("Remove charsiu {v}", v));
+    p.run(
+        t!("Remove charsiu"),
+        &["apt-get", "remove", "-y", "charsiu"],
+    );
     p.steps[0].details = lines;
-    p.step("Show the NPU status", Action::NpuStatus);
-    p.notices.push(
+    p.step(t!("Show the NPU status"), Action::NpuStatus);
+    p.notices.push(t!(
         "Models charsiu downloaded are not part of the package and stay where charsiu put \
          them (by default /opt/charsiu/models)."
-            .into(),
-    );
+    ));
     Ok(p)
 }
 
@@ -517,13 +532,14 @@ pub fn remove_plan(root: &Root, exec: &mut dyn Executor) -> Result<Plan> {
 pub fn report(root: &Root, exec: &mut dyn Executor) {
     match status(root, exec) {
         Ok(s) => {
-            crate::out::say(&format!(
-                "    charsiu: {}",
-                s.charsiu.installed.as_deref().unwrap_or("not installed")
-            ));
-            crate::out::say(&format!("    NPU: {}", s.verdict));
+            let installed = match s.charsiu.installed.as_deref() {
+                Some(v) => v.into(),
+                None => t!("not installed"),
+            };
+            crate::out::say(t!("    charsiu: {installed}", installed));
+            crate::out::say(t!("    NPU: {verdict}", verdict = s.verdict));
         }
-        Err(e) => crate::out::say(&format!("    NPU status: {e:#}")),
+        Err(e) => crate::out::say(t!("    NPU status: {e:#}", e)),
     }
 }
 

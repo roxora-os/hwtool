@@ -14,13 +14,17 @@ use std::collections::BTreeMap;
 use anyhow::{bail, Result};
 use serde::Serialize;
 
+use crate::i18n::Text;
 use crate::root::Root;
+use crate::{nt, t, tr};
 
 pub const ESP: &str = "/boot/efi";
 pub const ESP_DTB_DIR: &str = "/boot/efi/dtb/rockchip";
-pub const OVERLAYS: &str =
-    "UEFI image: device tree overlays are applied by the firmware, not by hwtool; \
-     see 'UEFI images' in hwtool's docs/how-it-works.md";
+/// The reasons below are shown after "UEFI image: " (see [`refuse`]).
+pub const OVERLAYS: &str = nt!(
+    "device tree overlays are applied by the firmware, not by hwtool; \
+     see 'UEFI images' in hwtool's docs/how-it-works.md"
+);
 
 /// True on a UEFI image: the board name says so, or there is no U-Boot
 /// package and the image boots GRUB from an EFI system partition.
@@ -49,21 +53,23 @@ pub fn is_uefi(root: &Root) -> bool {
 /// Refuse `what` on a UEFI image, with `why`.
 pub fn refuse(root: &Root, why: &str) -> Result<()> {
     if is_uefi(root) {
-        bail!("{why}");
+        bail!(t!("UEFI image: {why}", why = Text::later(why)));
     }
     Ok(())
 }
 
-pub const NO_UBOOT: &str =
-    "UEFI image: there is no U-Boot; the board starts from its UEFI firmware, which hwtool \
-     does not write";
-pub const NO_BOOTENV: &str =
-    "UEFI image: there is no boot.scr or armbianEnv.txt; kernel arguments are in \
-     /etc/default/grub.d/ (run update-grub after changing them)";
+pub const NO_UBOOT: &str = nt!(
+    "there is no U-Boot; the board starts from its UEFI firmware, which hwtool \
+     does not write"
+);
+pub const NO_BOOTENV: &str = nt!(
+    "there is no boot.scr or armbianEnv.txt; kernel arguments are in \
+     /etc/default/grub.d/ (run update-grub after changing them)"
+);
 pub const NO_MIGRATE: &str =
-    "UEFI image: moving the system to another drive is not supported on UEFI images yet";
+    nt!("moving the system to another drive is not supported on UEFI images yet");
 pub const NO_SWITCH: &str =
-    "UEFI image: only the edge kernel boots with UEFI here; the vendor branch has no UEFI support";
+    nt!("only the edge kernel boots with UEFI here; the vendor branch has no UEFI support");
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
 pub struct Status {
@@ -217,7 +223,9 @@ pub fn status(root: &Root) -> Status {
     let run = running(root);
     let (mut device_tree, mut override_file, mut sim) = ("unknown".to_string(), None, None);
     if run.is_empty() {
-        notes.push("/proc/device-tree is empty: the kernel got no device tree.".into());
+        notes.push(tr!(
+            "/proc/device-tree is empty: the kernel got no device tree."
+        ));
     } else {
         let mut best: Option<(f64, String)> = None;
         for f in &esp_dtbs {
@@ -245,8 +253,9 @@ pub fn status(root: &Root) -> Status {
             }
             None => {
                 device_tree = "firmware".into();
-                notes.push(format!(
-                    "No DTBs in {ESP_DTB_DIR} to compare with, so the device tree is taken to be the firmware's."
+                notes.push(tr!(
+                    "No DTBs in {dir} to compare with, so the device tree is taken to be the firmware's.",
+                    dir = ESP_DTB_DIR
                 ));
             }
         }

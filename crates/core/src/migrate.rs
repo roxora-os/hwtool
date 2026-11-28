@@ -32,6 +32,7 @@ use crate::plan::{Action, Plan};
 use crate::root::Root;
 use crate::storage::{self, part_dev};
 use crate::ENV_FILE;
+use crate::{t, tr};
 
 /// Where the new root is mounted while it is filled.
 pub const MOUNT: &str = "/mnt/hwtool-target";
@@ -55,13 +56,14 @@ const TOOLS: &[(&str, &str)] = &[
 /// installed U-Boot package: its SPI writer, its build configuration
 /// (u-boot-config-target-*) and the boot_targets in its SPI image.
 fn external_boot_supported(root: &Root, kind: &str, write_spi: bool) -> Result<()> {
-    let u = bootloader::detect(root).context("no U-Boot package is installed")?;
+    let u = bootloader::detect(root).context(t!("no U-Boot package is installed"))?;
     if !u.has("write_uboot_platform_mtd") {
-        bail!(
+        bail!(t!(
             "starting from a {kind} drive needs U-Boot in SPI flash, and this board's U-Boot \
              package has no SPI writer: its U-Boot lives on the SD card or eMMC, which it checks \
-             before {kind} and boots instead"
-        );
+             before {kind} and boots instead",
+            kind
+        ));
     }
     let config: String = u
         .files
@@ -78,13 +80,18 @@ fn external_boot_supported(root: &Root, kind: &str, write_spi: bool) -> Result<(
         )
     };
     if !needed.iter().any(|n| config.lines().any(|l| l == *n)) {
-        bail!(
-            "this board's U-Boot ({}) is built without {} support ({} not set), so it cannot \
+        bail!(t!(
+            "this board's U-Boot ({package}) is built without {bus} support ({options} not set), so it cannot \
              start from a {kind} drive",
-            u.package.as_deref().unwrap_or("the installed package"),
-            kind.to_uppercase(),
-            needed.join(" or ")
-        );
+            package = u
+                .package
+                .clone()
+                .map(crate::i18n::Text::plain)
+                .unwrap_or_else(|| t!("the installed package")),
+            bus = kind.to_uppercase(),
+            options = needed.join(tr!(" or ").as_str()),
+            kind
+        ));
     }
     let targets = u
         .files
@@ -94,14 +101,21 @@ fn external_boot_supported(root: &Root, kind: &str, write_spi: bool) -> Result<(
         .find_map(|b| boot_targets(&b));
     match targets {
         Some(t) if t.split_whitespace().any(|x| x == scan) => {}
-        Some(t) => bail!("this board's SPI U-Boot scans {t}, not {scan}"),
-        None => bail!("cannot find boot_targets in this board's SPI U-Boot image"),
+        Some(targets) => bail!(t!(
+            "this board's SPI U-Boot scans {targets}, not {scan}",
+            targets,
+            scan
+        )),
+        None => bail!(t!(
+            "cannot find boot_targets in this board's SPI U-Boot image"
+        )),
     }
     if !write_spi {
-        bail!(
+        bail!(t!(
             "a {kind} drive starts only from the U-Boot in SPI flash; add --write-spi so it is \
-             the installed package's U-Boot, which hwtool has checked"
-        );
+             the installed package's U-Boot, which hwtool has checked",
+            kind
+        ));
     }
     Ok(())
 }
@@ -131,25 +145,35 @@ fn start_mib(kind: &str) -> u32 {
 fn df_used(exec: &mut dyn Executor, path: &str) -> Result<u64> {
     let out = exec
         .capture(&argv(&["df", "-B1", "--output=used", path]))
-        .with_context(|| format!("cannot tell how much of {path} is used"))?;
+        .with_context(|| t!("cannot tell how much of {path} is used", path))?;
     out.lines()
         .filter_map(|l| l.trim().parse::<u64>().ok())
         .find(|&n| n > 0)
-        .with_context(|| format!("cannot tell how much of {path} is used: {}", out.trim()))
+        .with_context(|| {
+            t!(
+                "cannot tell how much of {path} is used: {out}",
+                path,
+                out = out.trim()
+            )
+        })
 }
 
 pub fn plan(root: &Root, exec: &mut dyn Executor, target: &str, write_spi: bool) -> Result<Plan> {
     crate::uefi::refuse(root, crate::uefi::NO_MIGRATE)?;
     let disk = storage::find_disk(root, target)
-        .with_context(|| format!("{target} is not a disk on this system"))?;
+        .with_context(|| t!("{dev} is not a disk on this system", dev = target))?;
     if disk.holds_root {
-        bail!("{target} holds the running system; choose another disk to move it to");
+        bail!(t!(
+            "{target} holds the running system; choose another disk to move it to",
+            target
+        ));
     }
     if !disk.mounted.is_empty() {
-        bail!(
-            "{target} is in use ({} mounted or used as swap); unmount it first",
-            disk.mounted.join(", ")
-        );
+        bail!(t!(
+            "{target} is in use ({mounted} mounted or used as swap); unmount it first",
+            target,
+            mounted = disk.mounted.join(", ")
+        ));
     }
     let mode = match disk.kind.as_str() {
         "emmc" => "emmc",
@@ -158,7 +182,11 @@ pub fn plan(root: &Root, exec: &mut dyn Executor, target: &str, write_spi: bool)
             external_boot_supported(root, k, write_spi)?;
             k
         }
-        k => bail!("{target} is a {k} device; hwtool moves the system to eMMC, NVMe or USB only"),
+        k => bail!(t!(
+            "{target} is a {kind} device; hwtool moves the system to eMMC, NVMe or USB only",
+            target,
+            kind = k
+        )),
     };
     let missing: Vec<String> = TOOLS
         .iter()
@@ -166,12 +194,16 @@ pub fn plan(root: &Root, exec: &mut dyn Executor, target: &str, write_spi: bool)
         .map(|(prog, pkg)| format!("{prog} ({pkg})"))
         .collect();
     if !missing.is_empty() {
-        bail!("missing programs: {}", missing.join(", "));
+        bail!(t!(
+            "missing programs: {programs}",
+            programs = missing.join(", ")
+        ));
     }
     if !root.exists(ENV_FILE) || !root.exists("/boot/boot.scr") {
-        bail!(
-            "this system does not boot with /boot/boot.scr and {ENV_FILE}; hwtool cannot move it"
-        );
+        bail!(t!(
+            "this system does not boot with /boot/boot.scr and {path}; hwtool cannot move it",
+            path = ENV_FILE
+        ));
     }
     let uboot = bootloader::detect(root);
     if mode == "emmc"
@@ -179,11 +211,11 @@ pub fn plan(root: &Root, exec: &mut dyn Executor, target: &str, write_spi: bool)
             .as_ref()
             .is_some_and(|u| u.has("write_uboot_platform"))
     {
-        bail!(
-            "the U-Boot package's write_uboot_platform is missing ({}), so the eMMC could not be made \
+        bail!(t!(
+            "the U-Boot package's write_uboot_platform is missing ({path}), so the eMMC could not be made \
              bootable; nothing was changed",
-            bootloader::PLATFORM_INSTALL
-        );
+            path = bootloader::PLATFORM_INSTALL
+        ));
     }
     // Plan the bootloader write now, so an impossible write stops us before the disk is wiped.
     let boot_write = match mode {
@@ -200,16 +232,16 @@ pub fn plan(root: &Root, exec: &mut dyn Executor, target: &str, write_spi: bool)
 
     let sys = storage::system(root)?;
     if sys.root_fstype != "ext4" {
-        bail!(
-            "/ is {}, not ext4; hwtool copies ext4 systems only",
-            sys.root_fstype
-        );
+        bail!(t!(
+            "/ is {fstype}, not ext4; hwtool copies ext4 systems only",
+            fstype = sys.root_fstype
+        ));
     }
     let root_part = sys.root_device.clone();
     let root_disk = storage::disks(root)
         .into_iter()
         .find(|d| d.holds_root && storage::disks_under(root, &root_part).contains(&d.name))
-        .context("cannot find the disk that holds /")?;
+        .context(t!("cannot find the disk that holds /"))?;
     // Bytes used on / and, if it is a separate file system, /boot. Fails
     // closed: no number, no migration.
     let mut used = df_used(exec, "/")?;
@@ -221,11 +253,14 @@ pub fn plan(root: &Root, exec: &mut dyn Executor, target: &str, write_spi: bool)
     }
     let need = used + (u64::from(start_mib(&disk.kind)) << 20) + (256 << 20);
     if disk.size_bytes < need {
-        bail!(
-            "{target} has {} bytes; the copy needs {need} ({used} bytes in use, the space \
+        bail!(t!(
+            "{target} has {size} bytes; the copy needs {need} ({used} bytes in use, the space \
              before the first partition and 256 MiB to spare)",
-            disk.size_bytes
-        );
+            target,
+            size = disk.size_bytes,
+            need,
+            used
+        ));
     }
     // Same partition table as the disk the board boots from
     // (install_source_table_type): Rockchip U-Boot reads GPT.
@@ -241,22 +276,28 @@ pub fn plan(root: &Root, exec: &mut dyn Executor, target: &str, write_spi: bool)
     let part = part_dev(&disk.path, 1);
     let t = disk.path.as_str();
 
-    let mut p = Plan::new(format!(
-        "Move the running system from /dev/{root_part} to {t} ({mode}); everything on {t} is erased"
+    let mut p = Plan::new(t!(
+        "Move the running system from /dev/{root_part} to {t} ({mode}); everything on {t} is erased",
+        root_part,
+        t,
+        mode
     ));
     p.step(
-        "Write the rsync exclude list",
+        t!("Write the rsync exclude list"),
         Action::WriteFile {
             path: EXCLUDE_FILE.into(),
             content: EXCLUDE.into(),
         },
     );
     p.run(
-        format!("Erase the file system signatures on {t}"),
+        t!("Erase the file system signatures on {t}", t),
         &["wipefs", "-a", t],
     );
     p.step(
-        format!("Zero the start of {t}, keeping the Rockchip vendor storage (sectors 7168-16383) if it is there"),
+        t!(
+            "Zero the start of {t}, keeping the Rockchip vendor storage (sectors 7168-16383) if it is there",
+            t
+        ),
         Action::Shell {
             script: format!(
                 "set -e\nd={t}\nkeep=no\n\
@@ -273,12 +314,15 @@ pub fn plan(root: &Root, exec: &mut dyn Executor, target: &str, write_spi: bool)
         },
     );
     p.run(
-        format!("Create a {table} partition table"),
+        t!("Create a {table} partition table", table),
         &["parted", "-s", t, "mklabel", table],
     );
     let start_s = format!("{start}MiB");
     p.run(
-        format!("Create one ext4 partition from {start} MiB to the end"),
+        t!(
+            "Create one ext4 partition from {start} MiB to the end",
+            start
+        ),
         &[
             "parted", "-s", "-a", "optimal", t, "mkpart", "primary", "ext4", &start_s, "100%",
         ],
@@ -289,33 +333,36 @@ pub fn plan(root: &Root, exec: &mut dyn Executor, target: &str, write_spi: bool)
         "boot"
     };
     p.run(
-        "Mark it bootable",
+        t!("Mark it bootable"),
         &["parted", "-s", t, "set", "1", flag, "on"],
     );
-    p.run("Reread the partition table", &["partprobe", t]);
-    p.run("Wait for the partition device", &["udevadm", "settle"]);
+    p.run(t!("Reread the partition table"), &["partprobe", t]);
+    p.run(t!("Wait for the partition device"), &["udevadm", "settle"]);
     p.run(
-        format!("Create the ext4 file system on {part}"),
+        t!("Create the ext4 file system on {part}", part),
         &["mkfs.ext4", "-qF", &part],
     );
-    p.run("Create the mount point", &["mkdir", "-p", MOUNT]);
-    p.run(format!("Mount {part} on {MOUNT}"), &["mount", &part, MOUNT]);
+    p.run(t!("Create the mount point"), &["mkdir", "-p", MOUNT]);
+    p.run(
+        t!("Mount {part} on {mount}", part, mount = MOUNT),
+        &["mount", &part, MOUNT],
+    );
     let ex = format!("--exclude-from={EXCLUDE_FILE}");
     p.run(
-        "Copy the running system",
+        t!("Copy the running system"),
         &["rsync", "-ax", "--delete", &ex, "/", MOUNT],
     );
     p.run(
-        "Copy again to catch files that changed during the first copy",
+        t!("Copy again to catch files that changed during the first copy"),
         &["rsync", "-ax", "--delete", &ex, "/", MOUNT],
     );
     let mboot = format!("{MOUNT}/boot/");
     p.run(
-        "Copy /boot",
+        t!("Copy /boot"),
         &["rsync", "-aq", "--exclude", "efi/**", "/boot/", &mboot],
     );
     p.step(
-        format!("Point the copy's fstab and armbianEnv.txt at {part}"),
+        t!("Point the copy's fstab and armbianEnv.txt at {part}", part),
         Action::PointAtNewRoot {
             partition: part.clone(),
             mount: MOUNT.into(),
@@ -324,15 +371,15 @@ pub fn plan(root: &Root, exec: &mut dyn Executor, target: &str, write_spi: bool)
     let mount_at = p
         .steps
         .iter()
-        .position(|s| s.description.starts_with("Mount "))
+        .position(|s| matches!(&s.action, Action::Run { argv } if argv.first().is_some_and(|a| a == "mount")))
         .unwrap_or(0);
     p.step(
-        "Check the copy can boot",
+        t!("Check the copy can boot"),
         Action::VerifyTarget {
             mount: MOUNT.into(),
         },
     );
-    p.run("Flush the writes", &["sync"]);
+    p.run(t!("Flush the writes"), &["sync"]);
     // The bootloader goes on only after the copy has been checked.
     if let Some(bw) = &boot_write {
         let first = p.steps.len();
@@ -348,7 +395,7 @@ pub fn plan(root: &Root, exec: &mut dyn Executor, target: &str, write_spi: bool)
             p.on_failure(
                 first,
                 last,
-                format!("Zero the U-Boot area of {t}"),
+                t!("Zero the U-Boot area of {t}", t),
                 Action::Shell {
                     shows: zero.1,
                     script: zero.0,
@@ -356,44 +403,44 @@ pub fn plan(root: &Root, exec: &mut dyn Executor, target: &str, write_spi: bool)
             );
         }
     }
-    p.run(format!("Unmount {MOUNT}"), &["umount", MOUNT]);
+    p.run(t!("Unmount {mount}", mount = MOUNT), &["umount", MOUNT]);
     let end = p.steps.len() - 1;
     p.on_failure(
         mount_at,
         end,
-        "Unmount the target",
+        t!("Unmount the target"),
         Action::Run {
             argv: argv(&["umount", "-R", MOUNT]),
         },
     );
 
-    p.warnings.push(format!("Everything on {t} is erased."));
+    p.warnings.push(t!("Everything on {t} is erased.", t));
     if mode == "usb" || mode == "sata" {
-        p.notices.push(
+        p.notices.push(t!(
             "U-Boot in SPI flash checks the SD card, the eMMC, then SCSI and NVMe drives before \
              USB (boot_targets in its image). Remove the SD card, and make sure the eMMC and any \
              NVMe drive hold no bootable system, or the board starts that instead."
-                .into(),
-        );
+        ));
     }
     match mode {
-        "emmc" => p.notices.push(
+        "emmc" => p.notices.push(t!(
             "Power off, remove the SD card, then start the board from the eMMC. Keep the SD \
              card until the eMMC copy has booted: it still holds the old system. Leave it out \
              while testing: on boards whose U-Boot looks at the SD card first (the ROCK 4D \
              with U-Boot in SPI flash) it would start the old system again."
-                .to_string(),
-        ),
+        )),
         _ => p.notices.push(if write_spi {
-            "U-Boot is written to SPI flash. Power off, remove the SD card and start the board: \
-             U-Boot in SPI flash looks for /boot on the new drive."
-                .to_string()
+            t!(
+                "U-Boot is written to SPI flash. Power off, remove the SD card and start the board: \
+                 U-Boot in SPI flash looks for /boot on the new drive."
+            )
         } else {
-            "No bootloader is written. The board needs a U-Boot that looks for /boot on NVMe, \
-             in SPI flash ('hwtool boot write-bootloader --target spi', or add --write-spi) or on \
-             the SD card or eMMC it boots from now. While the SD card is inserted and its U-Boot \
-             boots first, the SD copy may still be the one that starts."
-                .to_string()
+            t!(
+                "No bootloader is written. The board needs a U-Boot that looks for /boot on NVMe, \
+                 in SPI flash ('hwtool boot write-bootloader --target spi', or add --write-spi) or on \
+                 the SD card or eMMC it boots from now. While the SD card is inserted and its U-Boot \
+                 boots first, the SD copy may still be the one that starts."
+            )
         }),
     }
     p.reboot_required = true;

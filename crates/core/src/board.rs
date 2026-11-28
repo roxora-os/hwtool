@@ -114,10 +114,11 @@ impl Board {
                 }
             }
         }
-        bail!(
-            "cannot tell which board this is: /etc/armbian-release is missing and no known \
-             linux-u-boot-<board>-<branch> package is installed"
-        )
+        bail!(crate::t!(
+            "{what}: /etc/armbian-release is missing and no known \
+             linux-u-boot-<board>-<branch> package is installed",
+            what = crate::t!("cannot tell which board this is")
+        ))
     }
 
     /// LINUXFAMILY of a branch, which is part of the kernel package names.

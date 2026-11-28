@@ -12,6 +12,7 @@ use serde::Serialize;
 
 use crate::plan::{Action, Plan};
 use crate::root::Root;
+use crate::t;
 
 pub const CPUFREQ: &str = "/sys/devices/system/cpu/cpufreq";
 pub const CONF: &str = "/etc/hwtool/cpufreq.conf";
@@ -182,7 +183,10 @@ pub fn status(root: &Root) -> Result<Status> {
         });
     }
     if policies.is_empty() {
-        bail!("{CPUFREQ} has no policies: this kernel does not scale the CPU frequency");
+        bail!(t!(
+            "{path} has no policies: this kernel does not scale the CPU frequency",
+            path = CPUFREQ
+        ));
     }
     Ok(Status {
         policies,
@@ -212,15 +216,18 @@ pub fn ensure_boot_unit(root: &Root, p: &mut Plan) {
         return;
     }
     p.step(
-        format!("Write {UNIT}, which applies hwtool's settings at boot"),
+        t!(
+            "Write {unit}, which applies hwtool's settings at boot",
+            unit = UNIT
+        ),
         Action::WriteFile {
             path: UNIT.into(),
             content: unit(),
         },
     );
-    p.run("Reload systemd", &["systemctl", "daemon-reload"]);
+    p.run(t!("Reload systemd"), &["systemctl", "daemon-reload"]);
     p.run(
-        format!("Enable {UNIT_NAME}"),
+        t!("Enable {unit}", unit = UNIT_NAME),
         &["systemctl", "enable", UNIT_NAME],
     );
 }
@@ -231,7 +238,7 @@ fn apply_steps(p: &mut Plan, pol: &Policy, s: &Setting) {
     let b = format!("{CPUFREQ}/{}", pol.name);
     if let Some(g) = &s.governor {
         p.step(
-            format!("Set the {} governor to {g}", pol.name),
+            t!("Set the {policy} governor to {g}", policy = pol.name, g),
             Action::SysfsWrite {
                 path: format!("{b}/scaling_governor"),
                 value: g.clone(),
@@ -253,11 +260,11 @@ fn apply_steps(p: &mut Plan, pol: &Policy, s: &Setting) {
     }
     for (f, v) in writes {
         p.step(
-            format!(
-                "Set {} {} to {} MHz",
-                pol.name,
-                f.trim_start_matches("scaling_"),
-                v / 1000
+            t!(
+                "Set {policy} {what} to {mhz} MHz",
+                policy = pol.name,
+                what = f.trim_start_matches("scaling_"),
+                mhz = v / 1000
             ),
             Action::SysfsWrite {
                 path: format!("{b}/{f}"),
@@ -280,9 +287,11 @@ pub fn set_plan(
         .iter()
         .find(|p| p.name == policy)
         .with_context(|| {
-            format!(
-                "no cpufreq policy {policy}; there are {}",
-                st.policies
+            t!(
+                "no cpufreq policy {policy}; there are {list}",
+                policy,
+                list = st
+                    .policies
                     .iter()
                     .map(|p| p.name.as_str())
                     .collect::<Vec<_>>()
@@ -290,26 +299,31 @@ pub fn set_plan(
             )
         })?;
     if governor.is_none() && min_khz.is_none() && max_khz.is_none() {
-        bail!("give --governor, --min or --max");
+        bail!(t!("give --governor, --min or --max"));
     }
     if let Some(g) = governor {
         if !pol.governors.iter().any(|x| x == g) {
-            bail!(
-                "{policy} offers the governors {}, not {g}",
-                pol.governors.join(", ")
-            );
+            bail!(t!(
+                "{policy} offers the governors {list}, not {g}",
+                policy,
+                list = pol.governors.join(", "),
+                g
+            ));
         }
     }
     for f in [min_khz, max_khz].into_iter().flatten() {
         if !pol.frequencies_khz.is_empty() && !pol.frequencies_khz.contains(&f) {
-            bail!(
-                "{policy} offers {} kHz, not {f}",
-                pol.frequencies_khz
+            bail!(t!(
+                "{policy} offers {list} kHz, not {f}",
+                policy,
+                list = pol
+                    .frequencies_khz
                     .iter()
                     .map(u64::to_string)
                     .collect::<Vec<_>>()
-                    .join(", ")
-            );
+                    .join(", "),
+                f
+            ));
         }
     }
     let mut saved = pol.saved.clone().unwrap_or_default();
@@ -325,36 +339,39 @@ pub fn set_plan(
     let lo = saved.min_khz.unwrap_or(pol.min_khz);
     let hi = saved.max_khz.unwrap_or(pol.max_khz);
     if lo > hi {
-        bail!(
-            "the minimum ({} MHz) would be above the maximum ({} MHz)",
-            lo / 1000,
-            hi / 1000
-        );
+        bail!(t!(
+            "the minimum ({lo} MHz) would be above the maximum ({hi} MHz)",
+            lo = lo / 1000,
+            hi = hi / 1000
+        ));
     }
     let mut conf = parse_conf(&root.read_opt(CONF).unwrap_or_default());
     match conf.iter_mut().find(|(n, _)| n == policy) {
         Some(e) => e.1 = saved.clone(),
         None => conf.push((policy.to_string(), saved.clone())),
     }
-    let mut p = Plan::new(format!(
-        "Set CPU frequency for {policy} ({} CPUs {})",
-        if pol.core.is_empty() {
-            "cores"
-        } else {
-            &pol.core
-        },
-        pol.cpus
+    let core = if pol.core.is_empty() {
+        t!("cores")
+    } else {
+        pol.core.as_str().into()
+    };
+    let mut p = Plan::new(t!(
+        "Set CPU frequency for {policy} ({core} CPUs {cpus})",
+        policy,
+        core,
+        cpus = pol
+            .cpus
             .iter()
             .map(u32::to_string)
             .collect::<Vec<_>>()
             .join(",")
     ));
     p.step(
-        format!("Back up {CONF}"),
+        t!("Back up {path}", path = CONF),
         Action::Backup { path: CONF.into() },
     );
     p.step(
-        format!("Write {CONF}"),
+        t!("Write {path}", path = CONF),
         Action::WriteFile {
             path: CONF.into(),
             content: render_conf(&conf),
@@ -362,15 +379,15 @@ pub fn set_plan(
     );
     if !st.persistent {
         p.step(
-            format!("Write {UNIT}, which applies it at boot"),
+            t!("Write {unit}, which applies it at boot", unit = UNIT),
             Action::WriteFile {
                 path: UNIT.into(),
                 content: unit(),
             },
         );
-        p.run("Reload systemd", &["systemctl", "daemon-reload"]);
+        p.run(t!("Reload systemd"), &["systemctl", "daemon-reload"]);
         p.run(
-            format!("Enable {UNIT_NAME}"),
+            t!("Enable {unit}", unit = UNIT_NAME),
             &["systemctl", "enable", UNIT_NAME],
         );
     }
@@ -380,53 +397,55 @@ pub fn set_plan(
             .min_khz
             .is_some_and(|m| pol.frequencies_khz.last().is_some_and(|top| m >= *top))
     {
-        p.warnings.push(
+        p.warnings.push(t!(
             "The cores will run at their top frequency all the time. That makes the board \
              hotter; without a heatsink or fan it may throttle or become unstable."
-                .into(),
-        );
+        ));
     }
     Ok(p)
 }
 
 /// Remove hwtool's CPU settings. The current values stay until a reboot.
 pub fn reset_plan(root: &Root) -> Result<Plan> {
-    let mut p = Plan::new("Remove hwtool's CPU frequency settings");
+    let mut p = Plan::new(t!("Remove hwtool's CPU frequency settings"));
     if !root.exists(CONF) {
         p.notices
-            .push("hwtool has no CPU frequency settings on this system.".into());
+            .push(t!("hwtool has no CPU frequency settings on this system."));
         return Ok(p);
     }
     p.step(
-        format!("Back up {CONF}"),
+        t!("Back up {path}", path = CONF),
         Action::Backup { path: CONF.into() },
     );
-    p.run(format!("Remove {CONF}"), &["rm", "-f", CONF]);
+    p.run(t!("Remove {path}", path = CONF), &["rm", "-f", CONF]);
     // The unit stays while it still has something to apply (LEDs).
     if root.exists(UNIT) && !root.exists(crate::leds::CONF) {
         p.run(
-            format!("Disable {UNIT_NAME}"),
+            t!("Disable {unit}", unit = UNIT_NAME),
             &["systemctl", "disable", UNIT_NAME],
         );
-        p.run(format!("Remove {UNIT}"), &["rm", "-f", UNIT]);
-        p.run("Reload systemd", &["systemctl", "daemon-reload"]);
+        p.run(t!("Remove {path}", path = UNIT), &["rm", "-f", UNIT]);
+        p.run(t!("Reload systemd"), &["systemctl", "daemon-reload"]);
     }
-    p.notices
-        .push("The kernel's defaults apply again after the next reboot.".into());
+    p.notices.push(t!(
+        "The kernel's defaults apply again after the next reboot."
+    ));
     Ok(p)
 }
 
 /// Write the saved CPU and LED settings to sysfs (run at boot by the unit).
 pub fn apply_plan(root: &Root) -> Result<Plan> {
-    let mut p = Plan::new("Apply hwtool's saved CPU and LED settings");
+    let mut p = Plan::new(t!("Apply hwtool's saved CPU and LED settings"));
     let conf = parse_conf(&root.read_opt(CONF).unwrap_or_default());
     if !conf.is_empty() {
         let st = status(root)?;
         for (name, s) in conf {
             match st.policies.iter().find(|x| x.name == name) {
                 Some(pol) => apply_steps(&mut p, pol, &s),
-                None => p.warnings.push(format!(
-                    "{CONF} names {name}, which this system does not have"
+                None => p.warnings.push(t!(
+                    "{path} names {name}, which this system does not have",
+                    path = CONF,
+                    name
                 )),
             }
         }

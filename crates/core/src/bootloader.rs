@@ -18,6 +18,7 @@ use crate::dpkg;
 use crate::plan::{Action, Plan};
 use crate::root::Root;
 use crate::storage::{self, Disk, Mtd};
+use crate::{t, tr};
 
 pub const PLATFORM_INSTALL: &str = "/usr/lib/u-boot/platform_install.sh";
 
@@ -97,21 +98,22 @@ pub fn status(root: &Root) -> Status {
     let uboot = detect(root);
     let mut missing = Vec::new();
     match &uboot {
-        None => missing.push(format!(
-            "{PLATFORM_INSTALL} is missing: no linux-u-boot-* package is installed, so the bootloader cannot be written"
+        None => missing.push(tr!(
+            "{path} is missing: no linux-u-boot-* package is installed, so the bootloader cannot be written",
+            path = PLATFORM_INSTALL
         )),
         Some(u) => {
             if !u.has("write_uboot_platform") {
-                missing.push("the U-Boot package has no write_uboot_platform function: it cannot write SD or eMMC".into());
+                missing.push(tr!("the U-Boot package has no write_uboot_platform function: it cannot write SD or eMMC"));
             }
             if !u.has("write_uboot_platform_mtd") {
-                missing.push("the U-Boot package has no write_uboot_platform_mtd function: this board's U-Boot is not built for SPI flash".into());
+                missing.push(tr!("the U-Boot package has no write_uboot_platform_mtd function: this board's U-Boot is not built for SPI flash"));
             }
         }
     }
     let spi = storage::mtds(root);
     if spi.is_empty() {
-        missing.push("no SPI flash (MTD device) is visible to the kernel".into());
+        missing.push(tr!("no SPI flash (MTD device) is visible to the kernel"));
     }
     Status {
         uboot,
@@ -133,7 +135,9 @@ impl Target {
         match s {
             "spi" | "mtd" => Ok(Target::Spi),
             d if d.starts_with("/dev/") => Ok(Target::Disk(d.to_string())),
-            _ => bail!("target must be 'spi' or a whole SD/eMMC device such as /dev/mmcblk0"),
+            _ => bail!(t!(
+                "target must be 'spi' or a whole SD/eMMC device such as /dev/mmcblk0"
+            )),
         }
     }
 }
@@ -169,7 +173,7 @@ fn shim_dir() -> Result<std::path::PathBuf> {
         N.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
     ));
     let _ = std::fs::remove_dir_all(&d);
-    std::fs::create_dir(&d).with_context(|| format!("cannot create {}", d.display()))?;
+    std::fs::create_dir(&d).with_context(|| t!("cannot create {path}", path = d.display()))?;
     std::fs::set_permissions(&d, std::fs::Permissions::from_mode(0o755))?;
     let put = |name: &str, body: &str| -> Result<()> {
         let f = d.join(name);
@@ -260,7 +264,7 @@ pub fn expand(root: &Root, func_call: &str, allowed: &[String]) -> Result<Vec<Wr
     }
     let out = cmd.output();
     let _ = std::fs::remove_dir_all(&shims);
-    let out = out.context("cannot run bash")?;
+    let out = out.context(t!("cannot run {prog}", prog = "bash"))?;
     let stdout = String::from_utf8_lossy(&out.stdout).replace(&prefix_or_none(&prefix), "");
     let stderr = String::from_utf8_lossy(&out.stderr).to_string();
     let unknown: Vec<&str> = stdout
@@ -268,50 +272,50 @@ pub fn expand(root: &Root, func_call: &str, allowed: &[String]) -> Result<Vec<Wr
         .filter_map(|l| l.strip_prefix("HWTOOL-UNKNOWN "))
         .collect();
     if !unknown.is_empty() {
-        bail!(
-            "the U-Boot package's writer runs {}, which hwtool cannot show before it runs; refusing",
-            unknown.join(", ")
-        );
+        bail!(t!(
+            "the U-Boot package's writer runs {programs}, which hwtool cannot show before it runs; refusing",
+            programs = unknown.join(", ")
+        ));
     }
     // Restricted bash reports absolute command paths, output redirection,
     // exec and PATH changes on standard error. Any error output means the
     // writer did something hwtool cannot show: refuse.
     if !stderr.trim().is_empty() {
-        bail!(
+        bail!(t!(
             "the U-Boot package's writer does something hwtool cannot show before it runs \
-             (an absolute command path, an output redirection, exec or an error): {}",
-            stderr.trim()
-        );
+             (an absolute command path, an output redirection, exec or an error): {stderr}",
+            stderr = stderr.trim()
+        ));
     }
     if !out.status.success() {
-        bail!(
-            "the U-Boot package's writer refused: {} {}",
-            stdout.trim(),
-            stderr.trim()
-        );
+        bail!(t!(
+            "the U-Boot package's writer refused: {stdout} {stderr}",
+            stdout = stdout.trim(),
+            stderr = stderr.trim()
+        ));
     }
     let mut writes = Vec::new();
     for l in stdout.lines() {
         if l.starts_with("dd ") || l.starts_with("flashcp ") {
             writes.push(parse_write(root, l)?);
         } else if !l.trim().is_empty() {
-            crate::out::say(&format!("    writer says: {l}"));
+            crate::out::say(t!("    writer says: {l}", l));
         }
     }
     if writes.is_empty() {
-        bail!(
-            "the U-Boot package's writer does not write anything: {}",
-            stdout.trim()
-        );
+        bail!(t!(
+            "the U-Boot package's writer does not write anything: {stdout}",
+            stdout = stdout.trim()
+        ));
     }
     for w in &writes {
         if !allowed.contains(&w.device) {
-            bail!(
-                "'{}' writes to {}, not to {}; refusing",
-                w.line,
-                w.device,
-                allowed.join(" or ")
-            );
+            bail!(t!(
+                "'{line}' writes to {device}, not to {allowed}; refusing",
+                line = w.line,
+                device = w.device,
+                allowed = allowed.join(tr!(" or ").as_str())
+            ));
         }
     }
     Ok(writes)
@@ -353,7 +357,7 @@ pub fn parse_write(root: &Root, line: &str) -> Result<Write> {
     let args: Vec<&str> = words.collect();
     let file_len = |f: &str| -> Result<u64> {
         Ok(std::fs::metadata(root.path(f))
-            .with_context(|| format!("'{line}': {f} does not exist"))?
+            .with_context(|| t!("'{line}': {f} does not exist", line, f))?
             .len())
     };
     match tool {
@@ -366,9 +370,10 @@ pub fn parse_write(root: &Root, line: &str) -> Result<Write> {
             for a in &args {
                 let (k, v) = a
                     .split_once('=')
-                    .with_context(|| format!("'{line}': cannot read '{a}'"))?;
-                let size =
-                    || parse_size(v).with_context(|| format!("'{line}': cannot read size '{v}'"));
+                    .with_context(|| t!("'{line}': cannot read '{a}'", line, a))?;
+                let size = || {
+                    parse_size(v).with_context(|| t!("'{line}': cannot read size '{v}'", line, v))
+                };
                 match k {
                     "if" => input = Some(v.to_string()),
                     "of" => output = Some(v.to_string()),
@@ -384,7 +389,7 @@ pub fn parse_write(root: &Root, line: &str) -> Result<Write> {
                             match c {
                                 "notrunc" | "fsync" | "fdatasync" | "noerror" => {}
                                 "sync" => pad = true,
-                                _ => bail!("'{line}': conv={c} is not supported"),
+                                _ => bail!(t!("'{line}': conv={c} is not supported", line, c)),
                             }
                         }
                     }
@@ -395,11 +400,11 @@ pub fn parse_write(root: &Root, line: &str) -> Result<Write> {
                                 ("iflag", "skip_bytes") => skip_bytes = true,
                                 ("iflag", "count_bytes") => count_bytes = true,
                                 (_, "sync" | "dsync" | "direct" | "fullblock") => {}
-                                _ => bail!("'{line}': {k}={f} is not supported"),
+                                _ => bail!(t!("'{line}': {k}={f} is not supported", line, k, f)),
                             }
                         }
                     }
-                    _ => bail!("'{line}': {k}= is not supported"),
+                    _ => bail!(t!("'{line}': {k}= is not supported", line, k)),
                 }
             }
             if let Some(b) = bs {
@@ -407,10 +412,10 @@ pub fn parse_write(root: &Root, line: &str) -> Result<Write> {
                 obs = b;
             }
             if ibs == 0 || obs == 0 {
-                bail!("'{line}': block size 0");
+                bail!(t!("'{line}': block size 0", line));
             }
-            let file = input.with_context(|| format!("'{line}': no if="))?;
-            let device = output.with_context(|| format!("'{line}': no of="))?;
+            let file = input.with_context(|| t!("'{line}': no if=", line))?;
+            let device = output.with_context(|| t!("'{line}': no of=", line))?;
             let total = file_len(&file)?;
             let start_in = if skip_bytes { skip } else { skip * ibs };
             let mut len = total.saturating_sub(start_in);
@@ -434,12 +439,14 @@ pub fn parse_write(root: &Root, line: &str) -> Result<Write> {
             for a in &args {
                 match *a {
                     "-v" | "--verbose" | "-p" | "--partition" | "-A" | "--erase-all" => {}
-                    o if o.starts_with('-') => bail!("'{line}': option {o} is not supported"),
+                    o if o.starts_with('-') => {
+                        bail!(t!("'{line}': option {o} is not supported", line, o))
+                    }
                     x => pos.push(x),
                 }
             }
             if pos.len() != 2 {
-                bail!("'{line}': expected a file and a device");
+                bail!(t!("'{line}': expected a file and a device", line));
             }
             let len = file_len(pos[0])?;
             Ok(Write {
@@ -450,7 +457,7 @@ pub fn parse_write(root: &Root, line: &str) -> Result<Write> {
                 len,
             })
         }
-        _ => bail!("cannot read '{line}'"),
+        _ => bail!(t!("cannot read '{line}'", line)),
     }
 }
 
@@ -498,21 +505,25 @@ pub fn write_plan_with(
     planned_start: Option<u64>,
 ) -> Result<WritePlan> {
     let u = detect(root).with_context(|| {
-        format!("{PLATFORM_INSTALL} is missing: install the board's linux-u-boot-<board>-<branch> package first")
+        t!(
+            "{path} is missing: install the board's linux-u-boot-<board>-<branch> package first",
+            path = PLATFORM_INSTALL
+        )
     })?;
     let pkg = u
         .package
         .clone()
-        .unwrap_or_else(|| "the U-Boot package".into());
+        .map(crate::i18n::Text::plain)
+        .unwrap_or_else(|| t!("the U-Boot package"));
     match target {
         Target::Spi => {
             if !u.has("write_uboot_platform_mtd") {
-                bail!("{pkg} has no write_uboot_platform_mtd function: this board's U-Boot is not built for SPI flash");
+                bail!(t!("{pkg} has no write_uboot_platform_mtd function: this board's U-Boot is not built for SPI flash", pkg));
             }
             let spi = storage::mtds(root);
-            let first = spi
-                .first()
-                .context("no SPI flash is visible to the kernel (no /sys/class/mtd/mtd0)")?;
+            let first = spi.first().context(t!(
+                "no SPI flash is visible to the kernel (no /sys/class/mtd/mtd0)"
+            ))?;
             let block = format!("/dev/{}", first.name.replace("mtd", "mtdblock"));
             let list: Vec<String> = spi
                 .iter()
@@ -530,17 +541,20 @@ pub fn write_plan_with(
             let writes = expand(root, &call, &[first.path.clone(), block.clone()])?;
             if writes.iter().any(|w| w.line.starts_with("flashcp")) && !root.has_program("flashcp")
             {
-                bail!("flashcp is not installed; install the mtd-utils package");
+                bail!(t!(
+                    "{program} is not installed; install the mtd-utils package",
+                    program = "flashcp"
+                ));
             }
             for w in &writes {
                 if first.size_bytes > 0 && w.offset + w.len > first.size_bytes {
-                    bail!(
-                        "'{}' writes {} bytes, more than the {} bytes of {}",
-                        w.line,
-                        w.offset + w.len,
-                        first.size_bytes,
-                        first.path
-                    );
+                    bail!(t!(
+                        "'{line}' writes {n} bytes, more than the {size} bytes of {dev}",
+                        line = w.line,
+                        n = w.offset + w.len,
+                        size = first.size_bytes,
+                        dev = first.path
+                    ));
                 }
             }
             let devices: Vec<&str> = {
@@ -548,50 +562,53 @@ pub fn write_plan_with(
                 d.dedup();
                 d
             };
-            let mut plan = Plan::new(format!(
-                "Write U-Boot from {pkg} to SPI flash {} ({}, {} bytes)",
-                devices.join(" "),
-                first.label,
-                first.size_bytes
+            let mut plan = Plan::new(t!(
+                "Write U-Boot from {pkg} to SPI flash {devices} ({label}, {size} bytes)",
+                pkg,
+                devices = devices.join(" "),
+                label = first.label,
+                size = first.size_bytes
             ));
             plan.step(
-                format!(
-                    "Write U-Boot to {} with {pkg}'s write_uboot_platform_mtd",
-                    devices.join(" ")
+                t!(
+                    "Write U-Boot to {devices} with {pkg}'s write_uboot_platform_mtd",
+                    devices = devices.join(" "),
+                    pkg
                 ),
                 Action::Shell {
                     script: writer_script(&call),
                     shows: writes.iter().map(|w| w.line.clone()).collect(),
                 },
             );
-            plan.warnings.push(
+            plan.warnings.push(t!(
                 "If this write is interrupted, the board may not start from SPI flash any more and may need recovery in maskrom mode."
-                    .into(),
-            );
+            ));
             plan.reboot_required = true;
             Ok(WritePlan { plan, writes })
         }
         Target::Disk(dev) => {
             if !u.has("write_uboot_platform") {
-                bail!("{pkg} has no write_uboot_platform function");
+                bail!(t!("{pkg} has no write_uboot_platform function", pkg));
             }
             // Fail closed: without knowing which disk the system runs from,
             // hwtool cannot tell whether this write hits it.
-            storage::system(root).context("cannot tell which disk the running system uses")?;
+            storage::system(root).context(t!("cannot tell which disk the running system uses"))?;
             let disk = storage::find_disk(root, dev)
-                .with_context(|| format!("{dev} is not a disk on this system"))?;
+                .with_context(|| t!("{dev} is not a disk on this system", dev))?;
             if !disk.name.starts_with("mmcblk") {
-                bail!(
-                    "{dev} is a {} device; U-Boot is written only to whole SD or eMMC devices \
+                bail!(t!(
+                    "{dev} is a {kind} device; U-Boot is written only to whole SD or eMMC devices \
                      (/dev/mmcblkN). The boot ROM does not load U-Boot from NVMe, USB or SATA",
-                    disk.kind
-                );
+                    dev,
+                    kind = disk.kind
+                ));
             }
             if disk.holds_root && !allow_booted {
-                bail!(
+                bail!(t!(
                     "{dev} is the device the running system booted from. Writing U-Boot there replaces \
-                     the bootloader this system starts with. If that is what you want, add --allow-booted-device"
-                );
+                     the bootloader this system starts with. If that is what you want, add --allow-booted-device",
+                    dev
+                ));
             }
             let call = format!("write_uboot_platform \"$DIR\" {dev}");
             let writes = expand(root, &call, std::slice::from_ref(&disk.path))?;
@@ -600,33 +617,50 @@ pub fn write_plan_with(
                 let end = w.offset + w.len;
                 if let Some(start) = first {
                     if end > start {
-                        bail!(
-                            "'{}' would write up to byte {end}, past the start of the first partition \
+                        bail!(t!(
+                            "'{line}' would write up to byte {end}, past the start of the first partition \
                              at byte {start}; refusing to overwrite partition data",
-                            w.line
-                        );
+                            line = w.line,
+                            end,
+                            start
+                        ));
                     }
                 }
                 if disk.size_bytes > 0 && end > disk.size_bytes {
-                    bail!("'{}' would write past the end of {dev}", w.line);
+                    bail!(t!(
+                        "'{line}' would write past the end of {dev}",
+                        line = w.line,
+                        dev
+                    ));
                 }
             }
-            let mut plan = Plan::new(format!("Write U-Boot from {pkg} to {dev} ({})", disk.kind));
+            let mut plan = Plan::new(t!(
+                "Write U-Boot from {pkg} to {dev} ({kind})",
+                pkg,
+                dev,
+                kind = disk.kind
+            ));
             plan.step(
-                format!("Write U-Boot to {dev} with {pkg}'s write_uboot_platform"),
+                t!(
+                    "Write U-Boot to {dev} with {pkg}'s write_uboot_platform",
+                    dev,
+                    pkg
+                ),
                 Action::Shell {
                     script: writer_script(&call),
                     shows: writes.iter().map(|w| w.line.clone()).collect(),
                 },
             );
             if disk.partitions.is_empty() && planned_start.is_none() {
-                plan.warnings.push(format!(
-                    "{dev} has no partitions; U-Boot alone does not make it bootable"
+                plan.warnings.push(t!(
+                    "{dev} has no partitions; U-Boot alone does not make it bootable",
+                    dev
                 ));
             }
             if disk.holds_root {
-                plan.warnings.push(format!(
-                    "{dev} is the device the running system booted from"
+                plan.warnings.push(t!(
+                    "{dev} is the device the running system booted from",
+                    dev
                 ));
             }
             plan.reboot_required = true;

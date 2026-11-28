@@ -13,9 +13,11 @@ use serde::Serialize;
 
 use crate::env::BootEnv;
 use crate::exec::Executor;
+use crate::i18n::{english, Lazy, Text};
 use crate::out::say;
 use crate::progress::{self, Event, State};
 use crate::root::Root;
+use crate::{t, tr};
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -60,7 +62,7 @@ pub enum Action {
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
 pub struct Step {
-    pub description: String,
+    pub description: Text,
     #[serde(flatten)]
     pub action: Action,
     /// Extra lines shown under the step, for example what apt resolved.
@@ -69,7 +71,7 @@ pub struct Step {
 }
 
 impl Step {
-    pub fn new(description: impl Into<String>, action: Action) -> Self {
+    pub fn new(description: impl Into<Text>, action: Action) -> Self {
         Step {
             description: description.into(),
             action,
@@ -90,18 +92,18 @@ pub struct Cleanup {
 
 #[derive(Debug, Clone, Serialize, Default)]
 pub struct Plan {
-    pub title: String,
+    pub title: Text,
     pub steps: Vec<Step>,
     /// Steps run after a failure (for example unmounting), in order. Each
     /// runs even if an earlier one failed; their results are reported.
     pub cleanup: Vec<Cleanup>,
-    pub warnings: Vec<String>,
-    pub notices: Vec<String>,
+    pub warnings: Vec<Text>,
+    pub notices: Vec<Text>,
     pub reboot_required: bool,
 }
 
 impl Plan {
-    pub fn new(title: impl Into<String>) -> Self {
+    pub fn new(title: impl Into<Text>) -> Self {
         Plan {
             title: title.into(),
             ..Default::default()
@@ -117,7 +119,7 @@ impl Plan {
         &mut self,
         from: usize,
         to: usize,
-        description: impl Into<String>,
+        description: impl Into<Text>,
         action: Action,
     ) {
         self.cleanup.push(Cleanup {
@@ -127,7 +129,7 @@ impl Plan {
         });
     }
 
-    pub fn run(&mut self, description: impl Into<String>, argv: &[&str]) {
+    pub fn run(&mut self, description: impl Into<Text>, argv: &[&str]) {
         self.step(
             description,
             Action::Run {
@@ -141,11 +143,12 @@ impl Plan {
     }
 
     /// The plan as text: exactly what is run and what is written where.
+    /// In the locale's language; inside [`english`] in English.
     pub fn render(&self) -> String {
         let mut out = String::new();
         let _ = writeln!(out, "{}", self.title);
         if self.steps.is_empty() {
-            let _ = writeln!(out, "Nothing to change.");
+            let _ = writeln!(out, "{}", t!("Nothing to change."));
         }
         for (i, step) in self.steps.iter().enumerate() {
             let _ = writeln!(out, "\n{:>2}. {}", i + 1, step.description);
@@ -155,27 +158,35 @@ impl Plan {
             }
         }
         if !self.cleanup.is_empty() {
-            let _ = writeln!(out, "\nIf a step fails or hwtool is interrupted:");
+            let _ = writeln!(out, "\n{}", t!("If a step fails or hwtool is interrupted:"));
             for c in &self.cleanup {
                 let range = if c.from == c.to {
-                    format!("step {}", c.from + 1)
+                    t!("after step {n}", n = c.from + 1)
                 } else if c.to >= self.steps.len().saturating_sub(1) {
-                    format!("steps {} and later", c.from + 1)
+                    t!("after steps {n} and later", n = c.from + 1)
                 } else {
-                    format!("steps {} to {}", c.from + 1, c.to + 1)
+                    t!(
+                        "after steps {from} to {to}",
+                        from = c.from + 1,
+                        to = c.to + 1
+                    )
                 };
-                let _ = writeln!(out, "  after {range}: {}", c.step.description);
+                let _ = writeln!(out, "  {range}: {}", c.step.description);
                 render_action(&mut out, &c.step.action);
             }
         }
         for w in &self.warnings {
-            let _ = writeln!(out, "\nWarning: {w}");
+            let _ = writeln!(out, "\n{}", t!("Warning: {w}", w));
         }
         for n in &self.notices {
-            let _ = writeln!(out, "\nNote: {n}");
+            let _ = writeln!(out, "\n{}", t!("Note: {n}", n));
         }
         if self.reboot_required {
-            let _ = writeln!(out, "\nA reboot is needed for the change to take effect.");
+            let _ = writeln!(
+                out,
+                "\n{}",
+                t!("A reboot is needed for the change to take effect.")
+            );
         }
         out
     }
@@ -183,8 +194,9 @@ impl Plan {
     /// A short fingerprint of what the plan does, with time stamps left
     /// out. The GTK app shows a dry run as the user and passes its
     /// fingerprint to the root run, which refuses if its own plan differs.
+    /// It is taken of the English plan, so the language does not change it.
     pub fn fingerprint(&self) -> String {
-        let text = mask_stamps(&self.render());
+        let text = mask_stamps(&english(|| self.render()));
         // FNV-1a, 64 bit: stable across builds and enough to tell plans apart.
         let mut h: u64 = 0xcbf2_9ce4_8422_2325;
         for b in text.bytes() {
@@ -211,18 +223,22 @@ impl Plan {
         let stamp = stamp.as_str();
         crate::signals::install();
         progress::emit(&Event::Plan {
-            title: self.title.clone(),
-            steps: self.steps.iter().map(|s| s.description.clone()).collect(),
+            title: self.title.to_string(),
+            steps: self
+                .steps
+                .iter()
+                .map(|s| s.description.to_string())
+                .collect(),
             reboot: self.reboot_required,
         });
         let log = crate::out::open_log(root, stamp)?;
-        say(&format!("Log: {log}"));
+        say(t!("Log: {log}", log));
         let mut failed_step = None;
         let result = self.run_steps(root, exec, stamp, &mut failed_step);
         if let Err(e) = &result {
-            say(&format!("Failed: {e:#}"));
+            say(t!("Failed: {e:#}", e));
         }
-        say(&format!("Log: {log}"));
+        say(t!("Log: {log}", log));
         crate::out::close_log();
         progress::emit(&Event::Done {
             ok: result.is_ok(),
@@ -247,21 +263,24 @@ impl Plan {
         let mut failure: Option<anyhow::Error> = None;
         for (i, step) in self.steps.iter().enumerate() {
             if crate::signals::interrupted() {
-                failure = Some(anyhow!("interrupted by a signal before step {}", i + 1));
+                failure = Some(anyhow!(t!(
+                    "interrupted by a signal before step {n}",
+                    n = i + 1
+                )));
                 break;
             }
             let event = |state: State, error: Option<String>| {
                 progress::emit(&Event::Step {
                     step: i + 1,
                     of,
-                    title: step.description.clone(),
+                    title: step.description.to_string(),
                     state,
                     error,
                 });
             };
             progress::set_step(i + 1);
             event(State::Running, None);
-            say(&format!("[{}/{}] {}", i + 1, of, step.description));
+            say(Lazy(|| format!("[{}/{}] {}", i + 1, of, step.description)));
             last_started = Some(i);
             let result = apply(root, exec, stamp, &step.action);
             crate::out::end_line();
@@ -269,7 +288,11 @@ impl Plan {
             if let Err(e) = result {
                 event(State::Failed, Some(format!("{e:#}")));
                 *failed_step = Some(i + 1);
-                failure = Some(e.context(format!("step {} failed: {}", i + 1, step.description)));
+                failure = Some(e.context(t!(
+                    "step {n} failed: {step}",
+                    n = i + 1,
+                    step = step.description
+                )));
                 break;
             }
             event(State::Done, None);
@@ -282,24 +305,24 @@ impl Plan {
             for c in self.cleanup.iter().filter(|c| c.from <= at && at <= c.to) {
                 let event = |state: State, error: Option<String>| {
                     progress::emit(&Event::Cleanup {
-                        title: c.step.description.clone(),
+                        title: c.step.description.to_string(),
                         state,
                         error,
                     });
                 };
                 event(State::Running, None);
-                say(&format!("Cleanup: {}", c.step.description));
+                say(t!("Cleanup: {step}", step = c.step.description));
                 let result = apply(root, exec, stamp, &c.step.action);
                 crate::out::end_line();
                 match result {
                     Ok(()) => {
                         event(State::Done, None);
-                        report.push(format!("done: {}", c.step.description));
+                        report.push(t!("done: {step}", step = c.step.description));
                     }
                     Err(e) => {
-                        say(&format!("Cleanup failed: {e:#}"));
+                        say(t!("Cleanup failed: {e:#}", e));
                         event(State::Failed, Some(format!("{e:#}")));
-                        report.push(format!("FAILED: {}: {e:#}", c.step.description));
+                        report.push(t!("FAILED: {step}: {e:#}", step = c.step.description, e));
                     }
                 }
             }
@@ -307,8 +330,24 @@ impl Plan {
         if report.is_empty() {
             Err(err)
         } else {
-            Err(err.context(format!("cleanup:\n  {}", report.join("\n  "))))
+            let lines = Lazy(move || {
+                report
+                    .iter()
+                    .map(|r| r.to_string())
+                    .collect::<Vec<_>>()
+                    .join("\n  ")
+            });
+            Err(err.context(t!("cleanup:\n  {lines}", lines)))
         }
+    }
+}
+
+/// "yes" or "no", translated.
+pub fn yes_no(b: bool) -> Text {
+    if b {
+        t!("yes")
+    } else {
+        t!("no")
     }
 }
 
@@ -344,10 +383,11 @@ pub fn mask_stamps(text: &str) -> String {
 fn render_action(out: &mut String, action: &Action) {
     match action {
         Action::Backup { path } => {
-            let _ = writeln!(out, "    copy {path} to {}/<time>{path}", crate::BACKUP_DIR);
+            let copy = format!("{}/<time>{path}", crate::BACKUP_DIR);
+            let _ = writeln!(out, "    {}", t!("copy {path} to {copy}", path, copy));
         }
         Action::WriteFile { path, content } => {
-            let _ = writeln!(out, "    write {path}:");
+            let _ = writeln!(out, "    {}", t!("write {path}:", path));
             for line in content.lines() {
                 let _ = writeln!(out, "    | {line}");
             }
@@ -363,15 +403,24 @@ fn render_action(out: &mut String, action: &Action) {
         Action::PointAtNewRoot { partition, mount } => {
             let _ = writeln!(
                 out,
-                "    read the UUID of {partition}; set it as the / entry of {mount}/etc/fstab \
-                 and as rootdev=UUID=... in {mount}/boot/armbianEnv.txt"
+                "    {}",
+                t!(
+                    "read the UUID of {partition}; set it as the / entry of {mount}/etc/fstab \
+                     and as rootdev=UUID=... in {mount}/boot/armbianEnv.txt",
+                    partition,
+                    mount
+                )
             );
         }
         Action::VerifyTarget { mount } => {
             let _ = writeln!(
                 out,
-                "    check {mount}/boot holds a kernel and boot.scr, and every UUID in \
-                 {mount}/etc/fstab exists"
+                "    {}",
+                t!(
+                    "check {mount}/boot holds a kernel and boot.scr, and every UUID in \
+                     {mount}/etc/fstab exists",
+                    mount
+                )
             );
         }
         Action::SavePackage {
@@ -381,48 +430,66 @@ fn render_action(out: &mut String, action: &Action) {
             ..
         } => match from_cache {
             Some(c) => {
-                let _ = writeln!(out, "    copy {c} to {file}");
+                let _ = writeln!(
+                    out,
+                    "    {}",
+                    t!("copy {path} to {copy}", path = c, copy = file)
+                );
             }
             None => {
                 let _ = writeln!(
                     out,
-                    "    rebuild the package from the dpkg database and its installed files \
-                     ({} MiB installed) into {file}",
-                    installed_kib.div_ceil(1024)
+                    "    {}",
+                    t!(
+                        "rebuild the package from the dpkg database and its installed files \
+                         ({mib} MiB installed) into {file}",
+                        mib = installed_kib.div_ceil(1024),
+                        file
+                    )
                 );
             }
         },
         Action::PruneSaved { keep } => {
             let _ = writeln!(
                 out,
-                "    remove the other package sets in {}, keep {keep}",
-                crate::repack::PACKAGES_DIR
+                "    {}",
+                t!(
+                    "remove the other package sets in {dir}, keep {keep}",
+                    dir = crate::repack::PACKAGES_DIR,
+                    keep
+                )
             );
         }
         Action::VerifyKernel { suffix } => {
             let _ = writeln!(
                 out,
-                "    check /boot/Image points at a kernel ending in {suffix} and /boot/dtb/<fdtfile> exists"
+                "    {}",
+                t!(
+                    "check /boot/Image points at a kernel ending in {suffix} and /boot/dtb/<fdtfile> exists",
+                    suffix
+                )
             );
         }
         Action::RestoreBackup { path } => {
-            let _ = writeln!(
-                out,
-                "    copy {}/<time>{path} back to {path}",
-                crate::BACKUP_DIR
-            );
+            let copy = format!("{}/<time>{path}", crate::BACKUP_DIR);
+            let _ = writeln!(out, "    {}", t!("copy {copy} back to {path}", copy, path));
         }
         Action::ReportBoot => {
             let _ = writeln!(
                 out,
-                "    show where /boot/Image, /boot/dtb and /boot/uInitrd point"
+                "    {}",
+                t!("show where /boot/Image, /boot/dtb and /boot/uInitrd point")
             );
         }
         Action::NpuStatus => {
-            let _ = writeln!(out, "    show the rocket driver, /dev/accel and charsiu");
+            let _ = writeln!(
+                out,
+                "    {}",
+                t!("show the rocket driver, /dev/accel and charsiu")
+            );
         }
         Action::SysfsWrite { path, value } => {
-            let _ = writeln!(out, "    write {value} to {path}");
+            let _ = writeln!(out, "    {}", t!("write {value} to {path}", value, path));
         }
     }
 }
@@ -463,7 +530,7 @@ fn apply(root: &Root, exec: &mut dyn Executor, stamp: &str, action: &Action) -> 
             ])?;
             let uuid = out.trim();
             if uuid.is_empty() {
-                bail!("{partition} has no filesystem UUID");
+                bail!(t!("{partition} has no filesystem UUID", partition));
             }
             let fstab_path = format!("{mount}/etc/fstab");
             let fstab = root.read(&fstab_path)?;
@@ -480,7 +547,7 @@ fn apply(root: &Root, exec: &mut dyn Executor, stamp: &str, action: &Action) -> 
             name, version, dir, ..
         } => {
             let f = crate::repack::save(root, exec, name, version, dir)?;
-            say(&format!("    saved: {f}"));
+            say(t!("    saved: {f}", f));
             Ok(())
         }
         Action::PruneSaved { keep } => crate::repack::prune(root, keep),
@@ -488,9 +555,9 @@ fn apply(root: &Root, exec: &mut dyn Executor, stamp: &str, action: &Action) -> 
             let copy = format!("{}/{stamp}{path}", crate::BACKUP_DIR);
             let content = root
                 .read(&copy)
-                .with_context(|| format!("no backup of {path} from this run"))?;
+                .with_context(|| t!("no backup of {path} from this run", path))?;
             write_file(root, path, &content)?;
-            say(&format!("    restored {path} from {copy}"));
+            say(t!("    restored {path} from {copy}", path, copy));
             Ok(())
         }
         Action::NpuStatus => {
@@ -498,12 +565,12 @@ fn apply(root: &Root, exec: &mut dyn Executor, stamp: &str, action: &Action) -> 
             Ok(())
         }
         Action::SysfsWrite { path, value } => fs::write(root.path(path), value)
-            .with_context(|| format!("cannot write {value} to {path}")),
+            .with_context(|| t!("cannot write {value} to {path}", value, path)),
         Action::ReportBoot => {
             for l in ["/boot/Image", "/boot/dtb", "/boot/uInitrd"] {
                 let t = root
                     .read_link(l)
-                    .unwrap_or_else(|| "(missing or not a link)".into());
+                    .unwrap_or_else(|| tr!("(missing or not a link)"));
                 say(&format!("    {l} -> {t}"));
             }
             Ok(())
@@ -520,15 +587,16 @@ fn backup(root: &Root, stamp: &str, path: &str) -> Result<()> {
     let dst = root.path(&copy);
     let parent = dst
         .parent()
-        .ok_or_else(|| anyhow!("{copy} has no parent directory"))?;
-    fs::create_dir_all(parent).with_context(|| format!("cannot create {}", parent.display()))?;
-    let content = fs::read(&src).with_context(|| format!("cannot read {path}"))?;
-    let mut f = new_file(&dst, 0o600).with_context(|| format!("cannot create {copy}"))?;
+        .ok_or_else(|| anyhow!(t!("{path} has no parent directory", path = copy)))?;
+    fs::create_dir_all(parent)
+        .with_context(|| t!("cannot create {path}", path = parent.display()))?;
+    let content = fs::read(&src).with_context(|| t!("cannot read {path}", path))?;
+    let mut f = new_file(&dst, 0o600).with_context(|| t!("cannot create {path}", path = copy))?;
     f.write_all(&content)
         .and_then(|_| f.sync_all())
-        .with_context(|| format!("cannot write {copy}"))?;
+        .with_context(|| t!("cannot write {path}", path = copy))?;
     sync_dir(parent);
-    say(&format!("    backup: {copy}"));
+    say(t!("    backup: {copy}", copy));
     Ok(())
 }
 
@@ -551,8 +619,9 @@ pub fn write_file(root: &Root, path: &str, content: &str) -> Result<()> {
     let dst = root.path(path);
     let parent = dst
         .parent()
-        .ok_or_else(|| anyhow!("{path} has no parent directory"))?;
-    fs::create_dir_all(parent).with_context(|| format!("cannot create {}", parent.display()))?;
+        .ok_or_else(|| anyhow!(t!("{path} has no parent directory", path)))?;
+    fs::create_dir_all(parent)
+        .with_context(|| t!("cannot create {path}", path = parent.display()))?;
     let tmp = parent.join(format!(
         ".{}.hwtool-new",
         dst.file_name().unwrap_or_default().to_string_lossy()
@@ -564,13 +633,14 @@ pub fn write_file(root: &Root, path: &str, content: &str) -> Result<()> {
         .filter(|m| m.is_file())
         .map(|m| m.permissions().mode() & 0o7777)
         .unwrap_or(0o644);
-    let mut f = new_file(&tmp, mode).with_context(|| format!("cannot create {}", tmp.display()))?;
+    let mut f =
+        new_file(&tmp, mode).with_context(|| t!("cannot create {path}", path = tmp.display()))?;
     f.write_all(content.as_bytes())
         .and_then(|_| f.sync_all())
-        .with_context(|| format!("cannot write {}", tmp.display()))?;
+        .with_context(|| t!("cannot write {path}", path = tmp.display()))?;
     let _ = fs::set_permissions(&tmp, fs::Permissions::from_mode(mode));
     drop(f);
-    fs::rename(&tmp, &dst).with_context(|| format!("cannot replace {path}"))?;
+    fs::rename(&tmp, &dst).with_context(|| t!("cannot replace {path}", path))?;
     sync_dir(parent);
     Ok(())
 }
@@ -610,7 +680,12 @@ fn verify_target(root: &Root, exec: &mut dyn Executor, mount: &str) -> Result<()
         .any(|n| n == "Image" || n.starts_with("vmlinuz-") || n.starts_with("Image-"));
     let script = names.iter().any(|n| n == "boot.scr");
     if !kernel || !script {
-        bail!("{boot} cannot boot: kernel image found: {kernel}, boot.scr found: {script}");
+        bail!(t!(
+            "{boot} cannot boot: kernel image found: {kernel}, boot.scr found: {script}",
+            boot,
+            kernel = yes_no(kernel),
+            script = yes_no(script)
+        ));
     }
     let fstab = root.read(&format!("{mount}/etc/fstab"))?;
     for line in fstab.lines() {
@@ -623,7 +698,7 @@ fn verify_target(root: &Root, exec: &mut dyn Executor, mount: &str) -> Result<()
             .and_then(|f| f.strip_prefix("UUID="))
         {
             exec.capture(&["blkid".into(), "-U".into(), uuid.to_string()])
-                .with_context(|| format!("fstab names UUID={uuid}, which no device has"))?;
+                .with_context(|| t!("fstab names UUID={uuid}, which no device has", uuid))?;
         }
     }
     Ok(())

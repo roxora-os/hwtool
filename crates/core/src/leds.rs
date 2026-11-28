@@ -13,6 +13,7 @@ use serde::Serialize;
 
 use crate::plan::{Action, Plan};
 use crate::root::Root;
+use crate::t;
 
 pub const LEDS: &str = "/sys/class/leds";
 pub const ARMBIAN_STATE: &str = "/etc/armbian-leds.conf";
@@ -78,7 +79,7 @@ pub fn status(root: &Root) -> Result<Status> {
         });
     }
     if leds.is_empty() {
-        bail!("{LEDS} has no LEDs");
+        bail!(t!("{path} has no LEDs", path = LEDS));
     }
     Ok(Status {
         leds,
@@ -129,9 +130,11 @@ pub fn set_in_state(text: &str, led_path: &str, trigger: &str) -> String {
 pub fn set_plan(root: &Root, name: &str, trigger: &str) -> Result<Plan> {
     let st = status(root)?;
     let led = st.leds.iter().find(|l| l.name == name).with_context(|| {
-        format!(
-            "no LED {name}; there are {}",
-            st.leds
+        t!(
+            "no LED {name}; there are {list}",
+            name,
+            list = st
+                .leds
                 .iter()
                 .map(|l| l.name.as_str())
                 .collect::<Vec<_>>()
@@ -139,15 +142,17 @@ pub fn set_plan(root: &Root, name: &str, trigger: &str) -> Result<Plan> {
         )
     })?;
     if !led.triggers.iter().any(|t| t == trigger) {
-        bail!(
-            "{name} offers the triggers {}, not {trigger}",
-            led.triggers.join(" ")
-        );
+        bail!(t!(
+            "{name} offers the triggers {list}, not {trigger}",
+            name,
+            list = led.triggers.join(" "),
+            trigger
+        ));
     }
     let path = format!("{LEDS}/{name}");
-    let mut p = Plan::new(format!("Set the {name} LED to {trigger}"));
+    let mut p = Plan::new(t!("Set the {name} LED to {trigger}", name, trigger));
     p.step(
-        format!("Set its trigger to {trigger}"),
+        t!("Set its trigger to {trigger}", trigger),
         Action::SysfsWrite {
             path: format!("{path}/trigger"),
             value: trigger.into(),
@@ -156,13 +161,16 @@ pub fn set_plan(root: &Root, name: &str, trigger: &str) -> Result<Plan> {
     if st.armbian_led_state {
         let text = root.read_opt(ARMBIAN_STATE).unwrap_or_default();
         p.step(
-            format!("Back up {ARMBIAN_STATE}"),
+            t!("Back up {path}", path = ARMBIAN_STATE),
             Action::Backup {
                 path: ARMBIAN_STATE.into(),
             },
         );
         p.step(
-            format!("Keep it in {ARMBIAN_STATE}, which armbian-led-state.service restores at boot"),
+            t!(
+                "Keep it in {path}, which armbian-led-state.service restores at boot",
+                path = ARMBIAN_STATE
+            ),
             Action::WriteFile {
                 path: ARMBIAN_STATE.into(),
                 content: set_in_state(&text, &path, trigger),
@@ -171,11 +179,11 @@ pub fn set_plan(root: &Root, name: &str, trigger: &str) -> Result<Plan> {
     } else {
         let text = root.read_opt(CONF).unwrap_or_default();
         p.step(
-            format!("Back up {CONF}"),
+            t!("Back up {path}", path = CONF),
             Action::Backup { path: CONF.into() },
         );
         p.step(
-            format!("Keep it in {CONF}"),
+            t!("Keep it in {path}", path = CONF),
             Action::WriteFile {
                 path: CONF.into(),
                 content: set_in_state(&text, &path, trigger),
@@ -197,7 +205,7 @@ pub fn apply_steps(root: &Root, p: &mut Plan) {
         } else if let (Some(l), Some(v)) = (&led, t.strip_prefix("trigger=")) {
             if root.exists(&format!("{l}/trigger")) {
                 p.step(
-                    format!("Set {l} to {v}"),
+                    t!("Set {led} to {trigger}", led = l, trigger = v),
                     Action::SysfsWrite {
                         path: format!("{l}/trigger"),
                         value: v.into(),

@@ -22,6 +22,7 @@ use serde::Serialize;
 use crate::plan::{Action, Plan};
 use crate::root::Root;
 use crate::storage;
+use crate::t;
 
 pub const FILE: &str = "/swap.img";
 pub const FSTAB: &str = "/etc/fstab";
@@ -192,7 +193,7 @@ pub fn parse_size(s: &str) -> Result<u64> {
         .parse()
         .ok()
         .filter(|n: &f64| n.is_finite() && *n > 0.0)
-        .with_context(|| format!("{s} is not a size (for example 2G or 512M)"))?;
+        .with_context(|| t!("{s} is not a size (for example 2G or 512M)", s))?;
     // Whole MiB, as fallocate and mkswap like it.
     Ok(((n * mul as f64) as u64 / MIB) * MIB)
 }
@@ -213,10 +214,11 @@ fn fs_space(root: &Root, dir: &str) -> Result<(u64, u64)> {
     let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
     // SAFETY: p is a valid C string and st a valid statvfs to fill.
     if unsafe { libc::statvfs(p.as_ptr(), &mut st) } != 0 {
-        bail!(
-            "cannot read the free space of {dir}: {}",
-            std::io::Error::last_os_error()
-        );
+        bail!(t!(
+            "cannot read the free space of {dir}: {e}",
+            dir,
+            e = std::io::Error::last_os_error()
+        ));
     }
     let f = st.f_frsize as u64;
     Ok((st.f_blocks as u64 * f, st.f_bavail as u64 * f))
@@ -225,7 +227,10 @@ fn fs_space(root: &Root, dir: &str) -> Result<(u64, u64)> {
 fn allow_cloud_init_swap(root: &Root, p: &mut Plan) {
     if root.exists(CLOUD_CFG) {
         p.run(
-            format!("Let cloud-init make a swap file again ({CLOUD_CFG})"),
+            t!(
+                "Let cloud-init make a swap file again ({path})",
+                path = CLOUD_CFG
+            ),
             &["rm", "-f", CLOUD_CFG],
         );
     }
@@ -237,17 +242,19 @@ fn swapoff_step(st: &Status, file: &str, p: &mut Plan) -> Result<()> {
         // Keep 256 MiB of memory free after moving the swapped pages back.
         let need = a.used_bytes + 256 * MIB;
         if st.mem_available_bytes < need {
-            bail!(
-                "{file} holds {} of swapped-out memory and only {} of memory is available, \
+            bail!(t!(
+                "{file} holds {used} of swapped-out memory and only {avail} of memory is available, \
                  so it cannot be switched off now. Close some programs (or reboot) and try again",
-                human(a.used_bytes),
-                human(st.mem_available_bytes)
-            );
+                file,
+                used = human(a.used_bytes),
+                avail = human(st.mem_available_bytes)
+            ));
         }
         p.run(
-            format!(
-                "Stop swapping to {file} ({} in use moves back to memory)",
-                human(a.used_bytes)
+            t!(
+                "Stop swapping to {file} ({used} in use moves back to memory)",
+                file,
+                used = human(a.used_bytes)
             ),
             &["swapoff", file],
         );
@@ -276,98 +283,119 @@ pub fn set_plan_with_space(
     let file = st.file.clone();
     let bytes = parse_size(size)?;
     if bytes < 16 * MIB {
-        bail!("a swap file needs at least 16 MiB");
+        bail!(t!("a swap file needs at least 16 MiB"));
     }
     match st.root_fstype.as_str() {
         "ext4" | "xfs" => {}
-        "btrfs" => bail!("the root file system is btrfs; hwtool makes swap files only on ext4"),
-        "" => bail!("cannot tell the root file system's type from /proc/self/mountinfo"),
-        o => bail!("the root file system is {o}; hwtool makes swap files only on ext4"),
+        "btrfs" => bail!(t!(
+            "the root file system is btrfs; hwtool makes swap files only on ext4"
+        )),
+        "" => bail!(t!(
+            "cannot tell the root file system's type from /proc/self/mountinfo"
+        )),
+        o => bail!(t!(
+            "the root file system is {o}; hwtool makes swap files only on ext4",
+            o
+        )),
     }
     let existing = st.file_bytes.unwrap_or(0);
     if st.file_bytes == Some(bytes) && st.active.iter().any(|a| a.name == file) {
-        let mut p = Plan::new(format!("Swap file {file}: {}", human(bytes)));
+        let mut p = Plan::new(t!("Swap file {file}: {size}", file, size = human(bytes)));
         if st.fstab_line.is_none() {
             let fstab = root.read_opt(FSTAB).unwrap_or_default();
             p.step(
-                format!("Back up {FSTAB}"),
+                t!("Back up {path}", path = FSTAB),
                 Action::Backup { path: FSTAB.into() },
             );
             p.step(
-                format!("Add {file} to {FSTAB}"),
+                t!("Add {file} to {fstab}", file, fstab = FSTAB),
                 Action::WriteFile {
                     path: FSTAB.into(),
                     content: edit_fstab(&fstab, &file, true),
                 },
             );
         } else if !root.exists(CLOUD_CFG) {
-            p.notices
-                .push(format!("{file} is already {} and in use.", human(bytes)));
+            p.notices.push(t!(
+                "{file} is already {size} and in use.",
+                file,
+                size = human(bytes)
+            ));
         }
         allow_cloud_init_swap(root, &mut p);
         return Ok(p);
     }
     let after = (avail + existing).saturating_sub(bytes);
     if bytes + 64 * MIB > avail + existing {
-        bail!(
-            "{} does not fit: the file system has {} free{}",
-            human(bytes),
-            human(avail),
-            if existing > 0 {
-                format!(" plus the {} of the current swap file", human(existing))
-            } else {
-                String::new()
-            }
-        );
+        if existing > 0 {
+            bail!(t!(
+                "{size} does not fit: the file system has {free} free plus the {current} of the current swap file",
+                size = human(bytes),
+                free = human(avail),
+                current = human(existing)
+            ));
+        }
+        bail!(t!(
+            "{size} does not fit: the file system has {free} free",
+            size = human(bytes),
+            free = human(avail)
+        ));
     }
     if !force && after < total / 4 {
-        bail!(
-            "a {} swap file would leave {} free, less than a quarter of the file system ({}). \
+        bail!(t!(
+            "a {size} swap file would leave {free} free, less than a quarter of the file system ({total}). \
              Add --force to make it anyway",
-            human(bytes),
-            human(after),
-            human(total)
-        );
+            size = human(bytes),
+            free = human(after),
+            total = human(total)
+        ));
     }
     if !force && st.mem_total_bytes > 0 && bytes > 2 * st.mem_total_bytes {
-        bail!(
-            "{} is more than twice the memory ({}); add --force to make it anyway",
-            human(bytes),
-            human(st.mem_total_bytes)
-        );
+        bail!(t!(
+            "{size} is more than twice the memory ({mem}); add --force to make it anyway",
+            size = human(bytes),
+            mem = human(st.mem_total_bytes)
+        ));
     }
-    let mut p = Plan::new(format!(
-        "{} the swap file {file} {}",
-        if existing > 0 { "Resize" } else { "Make" },
-        if existing > 0 {
-            format!("from {} to {}", human(existing), human(bytes))
-        } else {
-            format!("of {}", human(bytes))
-        }
-    ));
+    let mut p = Plan::new(if existing > 0 {
+        t!(
+            "Resize the swap file {file} from {old} to {new}",
+            file,
+            old = human(existing),
+            new = human(bytes)
+        )
+    } else {
+        t!(
+            "Make the swap file {file} of {size}",
+            file,
+            size = human(bytes)
+        )
+    });
     swapoff_step(&st, &file, &mut p)?;
     if existing > 0 || root.exists(&file) {
-        p.run(format!("Delete the old {file}"), &["rm", "-f", &file]);
+        p.run(t!("Delete the old {file}", file), &["rm", "-f", &file]);
     }
     let first = p.steps.len();
     p.run(
-        format!("Create {file}, readable only by root"),
+        t!("Create {file}, readable only by root", file),
         &["install", "-m", "0600", "/dev/null", &file],
     );
     p.run(
-        format!("Reserve {} for it", human(bytes)),
+        t!("Reserve {size} for it", size = human(bytes)),
         &["fallocate", "-l", &format!("{}M", bytes / MIB), &file],
     );
-    p.run("Make it swap space", &["mkswap", &file]);
-    p.run("Start swapping to it", &["swapon", &file]);
+    p.run(t!("Make it swap space"), &["mkswap", &file]);
+    p.run(t!("Start swapping to it"), &["swapon", &file]);
     let last = p.steps.len() - 1;
     let fstab = root.read_opt(FSTAB).unwrap_or_default();
     p.step(
-        format!("Back up {FSTAB}"),
+        t!("Back up {path}", path = FSTAB),
         Action::Backup { path: FSTAB.into() },
     );
     p.step(
-        format!("Use it at every boot ({FSTAB}, in cloud-init's format)"),
+        t!(
+            "Use it at every boot ({fstab}, in cloud-init's format)",
+            fstab = FSTAB
+        ),
         Action::WriteFile {
             path: FSTAB.into(),
             content: edit_fstab(&fstab, &file, true),
@@ -379,7 +407,7 @@ pub fn set_plan_with_space(
     p.on_failure(
         first,
         last,
-        format!("Delete the unfinished {file}"),
+        t!("Delete the unfinished {file}", file),
         Action::Run {
             argv: vec!["rm".into(), "-f".into(), file.clone()],
         },
@@ -388,7 +416,7 @@ pub fn set_plan_with_space(
         p.on_failure(
             first,
             last,
-            format!("Remove {file} from {FSTAB}"),
+            t!("Remove {file} from {fstab}", file, fstab = FSTAB),
             Action::WriteFile {
                 path: FSTAB.into(),
                 content: edit_fstab(&fstab, &file, false),
@@ -396,10 +424,9 @@ pub fn set_plan_with_space(
         );
     }
     if st.zram {
-        p.notices.push(
+        p.notices.push(t!(
             "zram swap (armbian-zram-config) stays and is used first; the file takes what does not fit there."
-                .into(),
-        );
+        ));
     }
     Ok(p)
 }
@@ -407,29 +434,29 @@ pub fn set_plan_with_space(
 pub fn off_plan(root: &Root) -> Result<Plan> {
     let st = status(root)?;
     let file = st.file.clone();
-    let mut p = Plan::new(format!("Remove the swap file {file}"));
+    let mut p = Plan::new(t!("Remove the swap file {file}", file));
     if st.file_bytes.is_none() && st.fstab_line.is_none() && root.exists(CLOUD_CFG) {
-        p.notices.push(format!("There is no swap file {file}."));
+        p.notices.push(t!("There is no swap file {file}.", file));
         return Ok(p);
     }
     swapoff_step(&st, &file, &mut p)?;
     if st.fstab_line.is_some() {
         let fstab = root.read(FSTAB)?;
         p.step(
-            format!("Back up {FSTAB}"),
+            t!("Back up {path}", path = FSTAB),
             Action::Backup { path: FSTAB.into() },
         );
         p.step(
-            format!("Remove {file} from {FSTAB}"),
+            t!("Remove {file} from {fstab}", file, fstab = FSTAB),
             Action::WriteFile {
                 path: FSTAB.into(),
                 content: edit_fstab(&fstab, &file, false),
             },
         );
     }
-    p.run(format!("Delete {file}"), &["rm", "-f", &file]);
+    p.run(t!("Delete {path}", path = file), &["rm", "-f", &file]);
     p.step(
-        "Stop cloud-init from making a swap file again",
+        t!("Stop cloud-init from making a swap file again"),
         Action::WriteFile {
             path: CLOUD_CFG.into(),
             content:
@@ -439,35 +466,34 @@ pub fn off_plan(root: &Root) -> Result<Plan> {
         },
     );
     if st.zram {
-        p.notices
-            .push("zram swap (armbian-zram-config) stays.".into());
+        p.notices.push(t!("zram swap (armbian-zram-config) stays."));
     }
     Ok(p)
 }
 
 pub fn swappiness_plan(root: &Root, value: u32) -> Result<Plan> {
     if value > 200 {
-        bail!("swappiness is 0 to 200");
+        bail!(t!("swappiness is 0 to 200"));
     }
     if !root.exists(SWAPPINESS) {
-        bail!("{SWAPPINESS} is missing");
+        bail!(t!("{path} is missing", path = SWAPPINESS));
     }
-    let mut p = Plan::new(format!("Set vm.swappiness to {value}"));
+    let mut p = Plan::new(t!("Set vm.swappiness to {value}", value));
     p.step(
-        format!("Set it now ({SWAPPINESS})"),
+        t!("Set it now ({path})", path = SWAPPINESS),
         Action::SysfsWrite {
             path: SWAPPINESS.into(),
             value: value.to_string(),
         },
     );
     p.step(
-        format!("Back up {SYSCTL}"),
+        t!("Back up {path}", path = SYSCTL),
         Action::Backup {
             path: SYSCTL.into(),
         },
     );
     p.step(
-        format!("Keep it at every boot ({SYSCTL})"),
+        t!("Keep it at every boot ({path})", path = SYSCTL),
         Action::WriteFile {
             path: SYSCTL.into(),
             content: format!("# Written by hwtool swap swappiness.\nvm.swappiness = {value}\n"),

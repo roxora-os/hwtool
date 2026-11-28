@@ -90,16 +90,16 @@ impl Executor for SystemExecutor {
                 },
             };
             if !added.is_empty() {
-                crate::out::say(&format!(
-                    "    for progress, run with: {}",
-                    crate::plan::shell_join(&added)
+                crate::out::say(crate::t!(
+                    "    for progress, run with: {options}",
+                    options = crate::plan::shell_join(&added)
                 ));
                 with_progress.splice(1..1, added);
             }
         }
         let argv_shown = argv;
         let argv = with_progress.as_slice();
-        let (prog, args) = argv.split_first().context("empty command")?;
+        let (prog, args) = argv.split_first().context(crate::t!("empty command"))?;
         // Own process group: a Ctrl-C or a closed terminal does not reach it.
         // Its output goes through hwtool, whose writes cannot fail, so it
         // never gets SIGPIPE when the terminal or the GTK app goes away.
@@ -126,7 +126,7 @@ impl Executor for SystemExecutor {
         }
         let mut child = command
             .spawn()
-            .with_context(|| format!("cannot run {prog}"))?;
+            .with_context(|| crate::t!("cannot run {prog}", prog))?;
         let live = Arc::new(AtomicBool::new(true));
         if let Some((r, w, kind)) = status {
             // Only the program holds the write end now.
@@ -137,38 +137,38 @@ impl Executor for SystemExecutor {
         let b = child.stderr.take().map(copy_out);
         let status = child
             .wait()
-            .with_context(|| format!("waiting for {prog}"))?;
+            .with_context(|| crate::t!("waiting for {prog}", prog))?;
         for h in [a, b].into_iter().flatten() {
             let _ = h.join();
         }
         live.store(false, Ordering::SeqCst);
         crate::out::end_line();
         if !status.success() {
-            bail!(
-                "{} exited with {}",
-                crate::plan::shell_join(argv_shown),
+            bail!(crate::t!(
+                "{command} exited with {status}",
+                command = crate::plan::shell_join(argv_shown),
                 status
-            );
+            ));
         }
         Ok(())
     }
 
     fn capture(&mut self, argv: &[String]) -> Result<String> {
-        let (prog, args) = argv.split_first().context("empty command")?;
+        let (prog, args) = argv.split_first().context(crate::t!("empty command"))?;
         let out = Command::new(prog)
             .args(args)
             .stdin(Stdio::null())
             .stderr(Stdio::piped())
             .process_group(0)
             .output()
-            .with_context(|| format!("cannot run {prog}"))?;
+            .with_context(|| crate::t!("cannot run {prog}", prog))?;
         if !out.status.success() {
-            bail!(
-                "{} exited with {}: {}",
-                crate::plan::shell_join(argv),
-                out.status,
-                String::from_utf8_lossy(&out.stderr).trim()
-            );
+            bail!(crate::t!(
+                "{command} exited with {status}: {stderr}",
+                command = crate::plan::shell_join(argv),
+                status = out.status,
+                stderr = String::from_utf8_lossy(&out.stderr).trim()
+            ));
         }
         Ok(String::from_utf8_lossy(&out.stdout).into_owned())
     }

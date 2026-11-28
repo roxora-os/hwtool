@@ -41,8 +41,18 @@ fn fake() -> TempDir {
     d
 }
 
+/// hwtool in English, whatever the locale of the test run.
+fn english() -> Command {
+    let mut c = Command::new(env!("CARGO_BIN_EXE_hwtool"));
+    c.env_remove("LANGUAGE")
+        .env_remove("LC_ALL")
+        .env_remove("LC_MESSAGES")
+        .env("LANG", "C.UTF-8");
+    c
+}
+
 fn hwtool(root: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_hwtool"))
+    english()
         .arg("--root")
         .arg(root)
         .args(args)
@@ -174,7 +184,7 @@ fn kernel_status() {
 }
 
 fn hwtool_env(root: &Path, env: &[(&str, &str)], args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_hwtool"))
+    english()
         .arg("--root")
         .arg(root)
         .args(args)
@@ -461,4 +471,117 @@ fn without_progress_json_the_output_is_text() {
         assert!(err.contains(want), "{err}");
     }
     assert!(!err.contains("{\"event\""), "{err}");
+}
+
+/// The .po files compiled into a temporary locale directory, which a
+/// debug build of hwtool reads through HWTOOL_LOCALEDIR. None (and the
+/// test is skipped) when msgfmt or the zh_CN.UTF-8 locale is missing,
+/// except in CI, which has both.
+fn chinese_locale() -> Option<TempDir> {
+    let ci = std::env::var_os("CI").is_some();
+    let have_locale = Command::new("locale")
+        .arg("-a")
+        .output()
+        .map(|o| {
+            String::from_utf8_lossy(&o.stdout)
+                .lines()
+                .any(|l| l.eq_ignore_ascii_case("zh_CN.utf8") || l == "zh_CN.UTF-8")
+        })
+        .unwrap_or(false);
+    if !have_locale {
+        assert!(
+            !ci,
+            "CI needs the zh_CN.UTF-8 locale (locale-gen zh_CN.UTF-8)"
+        );
+        eprintln!("skipped: the zh_CN.UTF-8 locale is not installed");
+        return None;
+    }
+    let d = TempDir::new().unwrap();
+    let mo = d.path().join("zh_CN/LC_MESSAGES");
+    fs::create_dir_all(&mo).unwrap();
+    let po = concat!(env!("CARGO_MANIFEST_DIR"), "/../../po/hwtool/zh_CN.po");
+    let ok = Command::new("msgfmt")
+        .arg("-o")
+        .arg(mo.join("hwtool.mo"))
+        .arg(po)
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false);
+    if !ok {
+        assert!(!ci, "CI needs msgfmt (gettext)");
+        eprintln!("skipped: msgfmt is not installed");
+        return None;
+    }
+    Some(d)
+}
+
+fn in_locale(dir: &Path, lang: &str, root: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_hwtool"))
+        .env_remove("LANGUAGE")
+        .env_remove("LC_ALL")
+        .env_remove("LC_MESSAGES")
+        .env("LANG", lang)
+        .env("HWTOOL_LOCALEDIR", dir)
+        .arg("--root")
+        .arg(root)
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn messages_follow_the_locale() {
+    let Some(locale) = chinese_locale() else {
+        return;
+    };
+    let d = fake();
+    let zh = |args: &[&str]| in_locale(locale.path(), "zh_CN.UTF-8", d.path(), args);
+    let en = |args: &[&str]| in_locale(locale.path(), "C.UTF-8", d.path(), args);
+
+    // The help, from clap's doc comments and clap's own words.
+    let o = zh(&["--help"]);
+    let t = text(&o);
+    assert!(o.status.success(), "{t}");
+    assert!(
+        t.contains("用法:") && t.contains("命令:") && t.contains("选项:"),
+        "{t}"
+    );
+    assert!(t.contains("--dry-run") && t.contains("overlays"), "{t}");
+    assert!(!t.contains("Usage:") && !t.contains("Print help"), "{t}");
+    let o = en(&["--help"]);
+    let t = text(&o);
+    assert!(t.contains("Usage:") && t.contains("Print help"), "{t}");
+
+    // Output, a plan and an error.
+    let t = text(&zh(&["kernel", "status"]));
+    assert!(t.contains("下次启动的内核：7.3.4-edge-rockchip64"), "{t}");
+    let t = text(&en(&["kernel", "status"]));
+    assert!(
+        t.contains("Kernel for the next boot: 7.3.4-edge-rockchip64 (branch edge)"),
+        "{t}"
+    );
+    let o = zh(&["overlays", "enable", "uart1", "--dry-run"]);
+    let t = text(&o);
+    assert!(o.status.success(), "{t}");
+    assert!(
+        t.contains("试运行") && t.contains("| overlays=uart1"),
+        "{t}"
+    );
+    let o = zh(&["overlays", "enable", "uart1"]);
+    assert!(!o.status.success());
+    let t = text(&o);
+    assert!(
+        t.starts_with("hwtool: ") && t.contains("--yes") && !t.contains("add --yes"),
+        "{t}"
+    );
+
+    // JSON keys and values the GTK app reads stay as they are; the
+    // fingerprint is the same in both languages.
+    let fp = |o: Output| {
+        let v: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
+        assert_eq!(v["plan"]["steps"][1]["kind"], "write_file");
+        v["fingerprint"].as_str().unwrap().to_string()
+    };
+    let args = ["--json", "overlays", "enable", "uart1", "--dry-run"];
+    assert_eq!(fp(zh(&args)), fp(en(&args)));
 }

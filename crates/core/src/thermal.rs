@@ -11,6 +11,7 @@ use anyhow::Result;
 use serde::Serialize;
 
 use crate::root::Root;
+use crate::tr;
 
 pub const THERMAL: &str = "/sys/class/thermal";
 
@@ -138,25 +139,23 @@ pub fn status(root: &Root) -> Result<Status> {
         .and_then(|z| read(root, &format!("{THERMAL}/{}/policy", z.name)));
     let configured = crate::fan::configured(root);
     if configured.is_some() && !fan {
-        notes.push(
-            "A fan is set up with 'hwtool fan enable'; it works after the next reboot.".into(),
-        );
+        notes.push(tr!(
+            "A fan is set up with 'hwtool fan enable'; it works after the next reboot."
+        ));
     } else if !fan {
-        notes.push(
+        notes.push(tr!(
             "No fan: the device tree has no pwm-fan node, so cooling is by lowering the CPU and GPU clocks. \
              'hwtool fan enable' adds one."
-                .into(),
-        );
+        ));
     }
     if policy.as_deref() == Some("user_space") {
-        notes.push("The fan runs at a fixed speed from 'hwtool fan set'; 'hwtool fan auto' gives it back to the governor.".into());
+        notes.push(tr!("The fan runs at a fixed speed from 'hwtool fan set'; 'hwtool fan auto' gives it back to the governor."));
     }
     if !writable_trips && !zones.is_empty() {
-        notes.push(
+        notes.push(tr!(
             "Trip temperatures cannot be changed while running: the kernel is built without \
              CONFIG_THERMAL_WRITABLE_TRIPS. They come from the device tree."
-                .into(),
-        );
+        ));
     }
     Ok(Status {
         zones,

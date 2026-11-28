@@ -10,9 +10,11 @@ use anyhow::{bail, Result};
 use serde::Serialize;
 
 use crate::env::BootEnv;
+use crate::i18n::Text;
 use crate::plan::{Action, Plan};
 use crate::root::Root;
 use crate::ENV_FILE;
+use crate::{nt, t};
 
 pub const BOOT_CMD: &str = "/boot/boot.cmd";
 
@@ -26,44 +28,44 @@ fn one_of(v: &str, allowed: &[&str]) -> Result<()> {
     if allowed.contains(&v) {
         Ok(())
     } else {
-        bail!("must be one of {}", allowed.join(", "))
+        bail!(t!("must be one of {allowed}", allowed = allowed.join(", ")))
     }
 }
 
 const KEYS: &[Key] = &[
     Key {
         name: "verbosity",
-        help: "kernel log level on the console, 0 (quiet) to 7 (everything)",
+        help: nt!("kernel log level on the console, 0 (quiet) to 7 (everything)"),
         check: |v| one_of(v, &["0", "1", "2", "3", "4", "5", "6", "7"]),
     },
     Key {
         name: "console",
-        help: "where the kernel console goes: serial, display or both",
+        help: nt!("where the kernel console goes: serial, display or both"),
         check: |v| one_of(v, &["serial", "display", "both"]),
     },
     Key {
         name: "bootlogo",
-        help: "boot splash: true or false",
+        help: nt!("boot splash: true or false"),
         check: |v| one_of(v, &["true", "false"]),
     },
     Key {
         name: "earlycon",
-        help: "early console output: on or off",
+        help: nt!("early console output: on or off"),
         check: |v| one_of(v, &["on", "off"]),
     },
     Key {
         name: "docker_optimizations",
-        help: "cgroup memory and cpuset options on the command line: on or off",
+        help: nt!("cgroup memory and cpuset options on the command line: on or off"),
         check: |v| one_of(v, &["on", "off"]),
     },
     Key {
         name: "extraargs",
-        help: "extra kernel command line arguments",
+        help: nt!("extra kernel command line arguments"),
         check: check_extraargs,
     },
     Key {
         name: "usbstoragequirks",
-        help: "usb-storage quirks, VID:PID:FLAGS separated by commas",
+        help: nt!("usb-storage quirks, VID:PID:FLAGS separated by commas"),
         check: check_quirks,
     },
 ];
@@ -71,7 +73,7 @@ const KEYS: &[Key] = &[
 const OWNED: &[(&str, &str)] = &[
     ("rootdev", "hwtool boot migrate"),
     ("rootfstype", "hwtool boot migrate"),
-    ("fdtfile", "the U-Boot and device tree packages"),
+    ("fdtfile", nt!("the U-Boot and device tree packages")),
     ("overlays", "hwtool overlays"),
     ("user_overlays", "hwtool overlays"),
     ("overlay_prefix", "hwtool kernel switch"),
@@ -79,12 +81,15 @@ const OWNED: &[(&str, &str)] = &[
 
 fn check_extraargs(v: &str) -> Result<()> {
     if v.len() > 512 {
-        bail!("is longer than 512 characters");
+        bail!(t!("is longer than 512 characters"));
     }
     if let Some(c) = v.chars().find(|c| {
         (!c.is_ascii_graphic() && *c != ' ') || matches!(c, '"' | '\'' | '\\' | ';' | '$' | '`')
     }) {
-        bail!("may not contain {c:?} (quotes, backslashes, ';', '$', '`' and control characters are refused)");
+        bail!(t!(
+            "may not contain {c} (quotes, backslashes, ';', '$', '`' and control characters are refused)",
+            c = format!("{c:?}")
+        ));
     }
     Ok(())
 }
@@ -99,7 +104,10 @@ fn check_quirks(v: &str) -> Result<()> {
             || f[2].is_empty()
             || !f[2].chars().all(|c| c.is_ascii_alphabetic())
         {
-            bail!("'{q}' is not VID:PID:FLAGS (for example 0bda:9210:u)");
+            bail!(t!(
+                "'{q}' is not VID:PID:FLAGS (for example 0bda:9210:u)",
+                q
+            ));
         }
     }
     Ok(())
@@ -124,7 +132,10 @@ pub struct Status {
 
 fn boot_cmd(root: &Root) -> Result<String> {
     root.read_opt(BOOT_CMD).ok_or_else(|| {
-        anyhow::anyhow!("{BOOT_CMD} is missing; the boot options cannot be checked against it")
+        anyhow::anyhow!(t!(
+            "{path} is missing; the boot options cannot be checked against it",
+            path = BOOT_CMD
+        ))
     })
 }
 
@@ -159,7 +170,7 @@ pub fn status(root: &Root) -> Result<Status> {
         .filter(|k| uses(&cmd, k.name))
         .map(|k| BootOption {
             key: k.name.into(),
-            help: k.help.into(),
+            help: Text::later(k.help).into_string(),
             value: env.get(k.name),
             default: defs.get(k.name).cloned(),
         })
@@ -237,31 +248,40 @@ pub fn cmdline(cmd: &str, env: &BootEnv) -> Option<String> {
 
 fn check_key(cmd: &str, key: &str) -> Result<&'static Key> {
     if let Some((_, owner)) = OWNED.iter().find(|(k, _)| *k == key) {
-        bail!("{key} is changed by {owner}, not by hwtool bootenv");
+        bail!(t!(
+            "{key} is changed by {owner}, not by hwtool bootenv",
+            key,
+            owner = Text::later(owner)
+        ));
     }
     let k = KEYS.iter().find(|k| k.name == key).ok_or_else(|| {
-        anyhow::anyhow!(
-            "hwtool bootenv does not set {key}; it sets {}",
-            KEYS.iter().map(|k| k.name).collect::<Vec<_>>().join(", ")
-        )
+        anyhow::anyhow!(t!(
+            "hwtool bootenv does not set {key}; it sets {keys}",
+            key,
+            keys = KEYS.iter().map(|k| k.name).collect::<Vec<_>>().join(", ")
+        ))
     })?;
     if !uses(cmd, key) {
-        bail!("this board's {BOOT_CMD} does not read {key}");
+        bail!(t!(
+            "this board's {path} does not read {key}",
+            path = BOOT_CMD,
+            key
+        ));
     }
     Ok(k)
 }
 
-fn env_plan(title: String, before: &BootEnv, after: &BootEnv, cmd: &str) -> Plan {
+fn env_plan(title: Text, before: &BootEnv, after: &BootEnv, cmd: &str) -> Plan {
     let mut p = Plan::new(title);
     if before != after {
         p.step(
-            format!("Back up {ENV_FILE}"),
+            t!("Back up {path}", path = ENV_FILE),
             Action::Backup {
                 path: ENV_FILE.into(),
             },
         );
         p.step(
-            format!("Write the new {ENV_FILE}"),
+            t!("Write the new {path}", path = ENV_FILE),
             Action::WriteFile {
                 path: ENV_FILE.into(),
                 content: after.render(),
@@ -269,29 +289,32 @@ fn env_plan(title: String, before: &BootEnv, after: &BootEnv, cmd: &str) -> Plan
         );
         if let Some(c) = cmdline(cmd, after) {
             p.notices
-                .push(format!("Kernel command line after the reboot: {c}"));
+                .push(t!("Kernel command line after the reboot: {c}", c));
         }
         p.reboot_required = true;
     } else {
         p.notices
-            .push("The value is already set; nothing to change.".into());
+            .push(t!("The value is already set; nothing to change."));
     }
     p
 }
 
 pub fn set_plan(root: &Root, assignment: &str) -> Result<Plan> {
     crate::uefi::refuse(root, crate::uefi::NO_BOOTENV)?;
-    let (key, value) = assignment
-        .split_once('=')
-        .ok_or_else(|| anyhow::anyhow!("expected KEY=VALUE, got {assignment:?}"))?;
+    let (key, value) = assignment.split_once('=').ok_or_else(|| {
+        anyhow::anyhow!(t!(
+            "expected KEY=VALUE, got {assignment}",
+            assignment = format!("{assignment:?}")
+        ))
+    })?;
     let cmd = boot_cmd(root)?;
     let k = check_key(&cmd, key)?;
-    (k.check)(value).map_err(|e| anyhow::anyhow!("{key}: {e}"))?;
+    (k.check)(value).map_err(|e| anyhow::anyhow!(t!("{key}: {e}", key, e)))?;
     let before = BootEnv::parse(&root.read(ENV_FILE)?);
     let mut after = before.clone();
     after.set(key, value);
     Ok(env_plan(
-        format!("Set {key}={value} in {ENV_FILE}"),
+        t!("Set {key}={value} in {path}", key, value, path = ENV_FILE),
         &before,
         &after,
         &cmd,
@@ -304,19 +327,19 @@ pub fn unset_plan(root: &Root, key: &str) -> Result<Plan> {
     check_key(&cmd, key)?;
     let before = BootEnv::parse(&root.read(ENV_FILE)?);
     if before.get(key).is_none() {
-        bail!("{key} is not set in {ENV_FILE}");
+        bail!(t!("{key} is not set in {path}", key, path = ENV_FILE));
     }
     let mut after = before.clone();
     after.remove(key);
     let mut p = env_plan(
-        format!("Remove {key} from {ENV_FILE}"),
+        t!("Remove {key} from {path}", key, path = ENV_FILE),
         &before,
         &after,
         &cmd,
     );
     if let Some(d) = defaults(&cmd).get(key) {
         p.notices
-            .push(format!("boot.scr then uses its default, {key}={d}."));
+            .push(t!("boot.scr then uses its default, {key}={d}.", key, d));
     }
     Ok(p)
 }

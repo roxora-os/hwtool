@@ -305,7 +305,7 @@ fn rsync_line(line: &str) -> Option<Found> {
         percent,
         bytes: Some(bytes),
         total: None,
-        detail: format!("{} copied, {speed}", human(bytes)),
+        detail: crate::tr!("{size} copied, {speed}", size = human(bytes), speed),
         keep: false,
     })
 }

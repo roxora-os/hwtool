@@ -7,6 +7,11 @@
 //! With `--progress-json` (see progress.rs) the output goes line by line to
 //! standard output as `log` events and to the log file, and not to standard
 //! error. Lines that are a program's progress become `progress` events.
+//!
+//! hwtool's own lines ([`say`]) are shown in the locale's language and
+//! written to the log file in English (see i18n.rs), so that a log attached
+//! to a bug report reads the same whatever the language. The output of the
+//! programs hwtool runs is written as they print it.
 
 use std::fs::{self, File, OpenOptions};
 use std::io::Write;
@@ -106,18 +111,36 @@ pub fn bytes(b: &[u8]) {
     }
 }
 
-/// One line of output.
-pub fn say(msg: &str) {
-    let mut s = msg.to_string();
-    s.push('\n');
-    bytes(s.as_bytes());
+/// One line (or a few) of hwtool's own output: shown in the locale's
+/// language, written to the log in English.
+pub fn say(msg: impl std::fmt::Display) {
+    let shown = msg.to_string();
+    let en = crate::i18n::english(|| msg.to_string());
+    if crate::progress::enabled() {
+        // A line a program left unfinished comes first, on its own.
+        end_line();
+        to_log(en.as_bytes());
+        to_log(b"\n");
+        for line in shown.lines() {
+            let line = line.trim_end();
+            if !line.is_empty() {
+                crate::progress::emit(&crate::progress::Event::Log {
+                    line: line.to_string(),
+                });
+            }
+        }
+        return;
+    }
+    let _ = std::io::stderr().write_all(format!("{shown}\n").as_bytes());
+    to_log(en.as_bytes());
+    to_log(b"\n");
 }
 
 /// Start the log of one change: /var/log/hwtool/<stamp>.log, created new
 /// (never through an existing file or link). Returns its path.
 pub fn open_log(root: &Root, stamp: &str) -> Result<String> {
     let dir = root.path(LOG_DIR);
-    fs::create_dir_all(&dir).with_context(|| format!("cannot create {LOG_DIR}"))?;
+    fs::create_dir_all(&dir).with_context(|| crate::t!("cannot create {path}", path = LOG_DIR))?;
     let path = format!("{LOG_DIR}/{stamp}.log");
     let f = OpenOptions::new()
         .write(true)
@@ -125,7 +148,7 @@ pub fn open_log(root: &Root, stamp: &str) -> Result<String> {
         .mode(0o640)
         .custom_flags(libc::O_NOFOLLOW)
         .open(root.path(&path))
-        .with_context(|| format!("cannot create {path}"))?;
+        .with_context(|| crate::t!("cannot create {path}", path))?;
     if let Ok(mut g) = LOG.lock() {
         *g = Some(f);
     }

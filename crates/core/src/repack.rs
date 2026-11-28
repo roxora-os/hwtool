@@ -20,6 +20,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::exec::Executor;
 use crate::root::Root;
+use crate::t;
 
 pub const PACKAGES_DIR: &str = "/var/lib/hwtool/packages";
 const APT_CACHE: &str = "/var/cache/apt/archives";
@@ -65,7 +66,7 @@ pub struct SavePlan {
 
 pub fn plan_save(root: &Root, name: &str, version: &str, dir: &str) -> Result<SavePlan> {
     let para = status_paragraph(root, name)
-        .with_context(|| format!("{name} is not installed, so it cannot be saved"))?;
+        .with_context(|| t!("{name} is not installed, so it cannot be saved", name))?;
     let arch = field(&para, "Architecture").unwrap_or_else(|| "all".into());
     let deb = deb_name(name, version, &arch);
     let cache = format!("{APT_CACHE}/{deb}");
@@ -113,13 +114,17 @@ pub fn save(
     version: &str,
     dir: &str,
 ) -> Result<String> {
-    let para = status_paragraph(root, name).with_context(|| format!("{name} is not installed"))?;
+    let para = status_paragraph(root, name).with_context(|| t!("{name} is not installed", name))?;
     if field(&para, "Version").as_deref() != Some(version) {
-        bail!("{name} {version} is no longer the installed version");
+        bail!(t!(
+            "{name} {version} is no longer the installed version",
+            name,
+            version
+        ));
     }
     let arch = field(&para, "Architecture").unwrap_or_else(|| "all".into());
     let plan = plan_save(root, name, version, dir)?;
-    fs::create_dir_all(root.path(dir)).with_context(|| format!("cannot create {dir}"))?;
+    fs::create_dir_all(root.path(dir)).with_context(|| t!("cannot create {path}", path = dir))?;
     // Build or copy into <file>.partial, check it with dpkg-deb, then rename:
     // a half-written or broken file never has the final name.
     let partial = format!("{}.partial", plan.file);
@@ -131,10 +136,10 @@ pub fn save(
             None => build(root, exec, &para, name, &arch, &staging, &partial)?,
         }
         if !is_valid(root, exec, &partial, name) {
-            bail!("the saved file for {name} is not a valid package");
+            bail!(t!("the saved file for {name} is not a valid package", name));
         }
         fs::rename(root.path(&partial), root.path(&plan.file))
-            .with_context(|| format!("cannot rename {partial}"))?;
+            .with_context(|| t!("cannot rename {path}", path = partial))?;
         if let Ok(d) = fs::File::open(root.path(dir)) {
             let _ = d.sync_all();
         }
@@ -159,15 +164,16 @@ pub fn is_valid(root: &Root, exec: &mut dyn Executor, file: &str, name: &str) ->
 }
 
 fn copy_new(root: &Root, from: &str, to: &str) -> Result<()> {
-    let mut src = fs::File::open(root.path(from)).with_context(|| format!("cannot read {from}"))?;
+    let mut src =
+        fs::File::open(root.path(from)).with_context(|| t!("cannot read {path}", path = from))?;
     let mut dst = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
         .mode(0o644)
         .custom_flags(libc::O_NOFOLLOW)
         .open(root.path(to))
-        .with_context(|| format!("cannot create {to}"))?;
-    std::io::copy(&mut src, &mut dst).with_context(|| format!("cannot copy {from}"))?;
+        .with_context(|| t!("cannot create {path}", path = to))?;
+    std::io::copy(&mut src, &mut dst).with_context(|| t!("cannot copy {path}", path = from))?;
     dst.sync_all()?;
     Ok(())
 }
@@ -188,17 +194,21 @@ pub fn check_space(root: &Root, dir: &str, kib: u64) -> Result<()> {
     // SAFETY: statvfs writes into the zeroed struct we pass.
     let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
     if unsafe { libc::statvfs(c.as_ptr(), &mut st) } != 0 {
-        bail!("cannot read the free space of {}", probe.display());
+        bail!(t!(
+            "cannot read the free space of {path}",
+            path = probe.display()
+        ));
     }
     let free = st.f_bavail as u64 * st.f_frsize as u64;
     let need = 2 * kib * 1024;
     if free < need {
-        bail!(
-            "saving the replaced packages needs about {} MiB free in {dir}, only {} MiB are free. \
+        bail!(t!(
+            "saving the replaced packages needs about {need} MiB free in {dir}, only {free} MiB are free. \
              Free some space or use --keep-old",
-            need >> 20,
-            free >> 20
-        );
+            need = need >> 20,
+            dir,
+            free = free >> 20
+        ));
     }
     Ok(())
 }
@@ -247,7 +257,7 @@ fn build(
     }
 
     let list_file = info_file(root, name, arch, "list")
-        .with_context(|| format!("dpkg has no file list for {name}"))?;
+        .with_context(|| t!("dpkg has no file list for {name}", name))?;
     let mut missing = Vec::new();
     let list = root.read(&list_file)?;
     let paths: Vec<&str> = list
@@ -281,14 +291,15 @@ fn build(
             fs::create_dir_all(&dst)?;
             fs::set_permissions(&dst, fs::Permissions::from_mode(mode))?;
         } else {
-            fs::copy(&src, &dst).with_context(|| format!("cannot copy {path}"))?;
+            fs::copy(&src, &dst).with_context(|| t!("cannot copy {path}", path))?;
         }
     }
     if !missing.is_empty() {
-        crate::out::say(&format!(
-            "    {name}: {} packaged file(s) no longer exist and are left out: {}",
-            missing.len(),
-            missing.join(" ")
+        crate::out::say(t!(
+            "    {name}: {n} packaged file(s) no longer exist and are left out: {files}",
+            name,
+            n = missing.len(),
+            files = missing.join(" ")
         ));
     }
     exec.run(&[
@@ -307,7 +318,8 @@ pub fn prune(root: &Root, keep: &str) -> Result<()> {
     for d in root.list_dir(PACKAGES_DIR) {
         let p = format!("{PACKAGES_DIR}/{d}");
         if p != keep {
-            fs::remove_dir_all(root.path(&p)).with_context(|| format!("cannot remove {p}"))?;
+            fs::remove_dir_all(root.path(&p))
+                .with_context(|| t!("cannot remove {path}", path = p))?;
         }
     }
     Ok(())

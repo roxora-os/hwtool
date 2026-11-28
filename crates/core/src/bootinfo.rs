@@ -14,9 +14,11 @@ use serde::Serialize;
 
 use crate::bootloader::{self, Target};
 use crate::exec::{argv, Executor};
+use crate::i18n::Text;
 use crate::plan::{Action, Plan};
 use crate::root::Root;
 use crate::storage;
+use crate::{t, tr};
 
 /// The first U-Boot proper version string (not the SPL one) in `data`.
 pub fn version_in(data: &[u8]) -> Option<String> {
@@ -90,7 +92,7 @@ fn compare(found: &Option<String>, want: &Option<String>) -> String {
 
 pub fn versions(root: &Root) -> Result<Versions> {
     crate::uefi::refuse(root, crate::uefi::NO_UBOOT)?;
-    let u = bootloader::detect(root).context("no U-Boot package is installed")?;
+    let u = bootloader::detect(root).context(t!("no U-Boot package is installed"))?;
     let file_version = |pred: &dyn Fn(&str) -> bool| {
         u.files
             .iter()
@@ -172,17 +174,18 @@ pub fn update_plan(root: &Root) -> Result<Plan> {
     crate::uefi::refuse(root, crate::uefi::NO_UBOOT)?;
     let v = versions(root)?;
     if v.media.iter().any(|m| m.state.starts_with("unreadable")) {
-        bail!("hwtool cannot read the boot media; run it as root");
+        bail!(t!("hwtool cannot read the boot media; run it as root"));
     }
-    let dev = v.starts_from.clone().context(
-        "no U-Boot found on SPI flash, eMMC or SD; use 'hwtool boot write-bootloader --target ...'",
-    )?;
+    let dev = v.starts_from.clone().context(t!(
+        "no U-Boot found on SPI flash, eMMC or SD; use 'hwtool boot write-bootloader --target ...'"
+    ))?;
     let m = v.media.iter().find(|m| m.device == dev).expect("listed");
     if m.state == "up to date" {
-        bail!(
-            "{dev} already has the installed U-Boot ({})",
-            m.version.as_deref().unwrap_or("")
-        );
+        bail!(t!(
+            "{dev} already has the installed U-Boot ({version})",
+            dev,
+            version = m.version.as_deref().unwrap_or("")
+        ));
     }
     let target = if m.kind == "spi" {
         Target::Spi
@@ -190,10 +193,15 @@ pub fn update_plan(root: &Root) -> Result<Plan> {
         Target::Disk(dev.clone())
     };
     let mut p = bootloader::write_plan(root, &target, true)?;
-    p.title = format!(
-        "Update U-Boot on {dev}: {} is there, the package has {}",
-        m.version.as_deref().unwrap_or("none"),
-        if m.kind == "spi" {
+    p.title = t!(
+        "Update U-Boot on {dev}: {found} is there, the package has {package}",
+        dev,
+        found = m
+            .version
+            .clone()
+            .map(Text::plain)
+            .unwrap_or_else(|| t!("none")),
+        package = if m.kind == "spi" {
             v.package_spi.or(v.package)
         } else {
             v.package
@@ -215,7 +223,7 @@ pub struct EnvLocation {
 }
 
 fn config(root: &Root) -> Result<(bootloader::UbootPackage, String)> {
-    let u = bootloader::detect(root).context("no U-Boot package is installed")?;
+    let u = bootloader::detect(root).context(t!("no U-Boot package is installed"))?;
     let c: String = u
         .files
         .iter()
@@ -234,28 +242,37 @@ fn hex(c: &str, key: &str) -> Option<u64> {
 pub fn env_location(root: &Root) -> Result<EnvLocation> {
     let (u, c) = config(root)?;
     if c.is_empty() {
-        bail!("the U-Boot package has no build configuration, so hwtool cannot tell where its environment is");
+        bail!(t!("the U-Boot package has no build configuration, so hwtool cannot tell where its environment is"));
     }
     if !c.lines().any(|l| l == "CONFIG_ENV_IS_IN_SPI_FLASH=y") {
         let other = c
             .lines()
             .find(|l| l.starts_with("CONFIG_ENV_IS_IN_") && l.ends_with("=y"))
             .unwrap_or("none (CONFIG_ENV_IS_NOWHERE)");
-        bail!(
-            "this board's U-Boot ({}) keeps no environment hwtool can write: it is built with \
+        bail!(t!(
+            "this board's U-Boot ({package}) keeps no environment hwtool can write: it is built with \
              {other}, so U-Boot always uses its built-in boot order",
-            u.package.as_deref().unwrap_or("installed package")
-        );
+            package = u
+                .package
+                .clone()
+                .map(Text::plain)
+                .unwrap_or_else(|| t!("installed package")),
+            other
+        ));
     }
     if c.lines().any(|l| l == "CONFIG_SYS_REDUNDAND_ENVIRONMENT=y") {
-        bail!("this board's U-Boot uses a redundant environment, which hwtool does not write");
+        bail!(t!(
+            "this board's U-Boot uses a redundant environment, which hwtool does not write"
+        ));
     }
-    let offset = hex(&c, "CONFIG_ENV_OFFSET").context("CONFIG_ENV_OFFSET is missing")?;
-    let size = hex(&c, "CONFIG_ENV_SIZE").context("CONFIG_ENV_SIZE is missing")?;
+    let offset =
+        hex(&c, "CONFIG_ENV_OFFSET").context(t!("{key} is missing", key = "CONFIG_ENV_OFFSET"))?;
+    let size =
+        hex(&c, "CONFIG_ENV_SIZE").context(t!("{key} is missing", key = "CONFIG_ENV_SIZE"))?;
     let m = storage::mtds(root)
         .into_iter()
         .next()
-        .context("no SPI flash is visible")?;
+        .context(t!("no SPI flash is visible"))?;
     Ok(EnvLocation {
         device: m.path,
         offset,
@@ -270,13 +287,13 @@ pub fn default_env(root: &Root) -> Result<Vec<(String, String)>> {
         .files
         .iter()
         .find(|f| f.contains("spi"))
-        .context("the U-Boot package has no SPI image")?;
+        .context(t!("the U-Boot package has no SPI image"))?;
     let b = std::fs::read(root.path(&format!("{}/{img}", u.dir)))?;
     let key = b"boot_targets=";
     let i = b
         .windows(key.len())
         .position(|w| w == key)
-        .context("no default environment in the SPI image")?;
+        .context(t!("no default environment in the SPI image"))?;
     // Walk back over the NUL-separated key=value strings before it.
     let mut start = i;
     while let Some(j) = b[..start.saturating_sub(1)].iter().rposition(|c| *c == 0) {
@@ -366,9 +383,11 @@ pub fn order(root: &Root, exec: &mut dyn Executor) -> Result<Order> {
             Ok(Order {
                 default,
                 saved,
-                writable: Some(format!(
-                    "{} at 0x{:x}, 0x{:x} bytes",
-                    l.device, l.offset, l.size
+                writable: Some(tr!(
+                    "{device} at {offset}, {size} bytes",
+                    device = l.device,
+                    offset = format!("0x{:x}", l.offset),
+                    size = format!("0x{:x}", l.size)
                 )),
                 reason: None,
             })
@@ -389,20 +408,24 @@ pub fn order_plan(root: &Root, exec: &mut dyn Executor, targets: &[String]) -> R
         .map(|(_, v)| v.split_whitespace().map(str::to_string).collect())
         .unwrap_or_default();
     if targets.is_empty() {
-        bail!(
-            "give the boot targets in order, from: {}",
-            default.join(" ")
-        );
+        bail!(t!(
+            "give the boot targets in order, from: {targets}",
+            targets = default.join(" ")
+        ));
     }
     for t in targets {
         if !default.contains(t) {
-            bail!(
-                "{t} is not one of U-Boot's boot targets ({})",
-                default.join(" ")
-            );
+            bail!(t!(
+                "{target} is not one of U-Boot's boot targets ({targets})",
+                target = t,
+                targets = default.join(" ")
+            ));
         }
     }
-    let mut p = Plan::new(format!("Set U-Boot's boot order to: {}", targets.join(" ")));
+    let mut p = Plan::new(t!(
+        "Set U-Boot's boot order to: {targets}",
+        targets = targets.join(" ")
+    ));
     if !root.has_program("fw_setenv") {
         let sim = argv(&[
             "apt-get",
@@ -412,14 +435,18 @@ pub fn order_plan(root: &Root, exec: &mut dyn Executor, targets: &[String]) -> R
             "install",
             "libubootenv-tool",
         ]);
-        let out = exec
-            .capture(&sim)
-            .context("apt cannot resolve libubootenv-tool")?;
+        let out = exec.capture(&sim).context(t!(
+            "apt cannot resolve {package}",
+            package = "libubootenv-tool"
+        ))?;
         if out.lines().any(|l| l.starts_with("Remv ")) {
-            bail!("installing libubootenv-tool would remove packages; hwtool stops here");
+            bail!(t!(
+                "installing {package} would remove packages; hwtool stops here",
+                package = "libubootenv-tool"
+            ));
         }
         p.run(
-            "Install fw_setenv (libubootenv-tool)",
+            t!("Install fw_setenv (libubootenv-tool)"),
             &[
                 "apt-get",
                 "install",
@@ -430,7 +457,7 @@ pub fn order_plan(root: &Root, exec: &mut dyn Executor, targets: &[String]) -> R
         );
     }
     p.step(
-        format!("Write {FW_CONFIG}"),
+        t!("Write {path}", path = FW_CONFIG),
         Action::WriteFile {
             path: FW_CONFIG.into(),
             content: fw_config(root, &l),
@@ -447,21 +474,24 @@ pub fn order_plan(root: &Root, exec: &mut dyn Executor, targets: &[String]) -> R
     }
     let script_path = "/run/hwtool/uboot-env.txt";
     p.step(
-        "Write the environment to save (U-Boot's defaults with the new boot_targets)",
+        t!("Write the environment to save (U-Boot's defaults with the new boot_targets)"),
         Action::WriteFile {
             path: script_path.into(),
             content: script,
         },
     );
     p.run(
-        format!("Save it to {} at 0x{:x}", l.device, l.offset),
+        t!(
+            "Save it to {device} at {offset}",
+            device = l.device,
+            offset = format!("0x{:x}", l.offset)
+        ),
         &["fw_setenv", "-c", FW_CONFIG, "-s", script_path],
     );
-    p.warnings.push(
+    p.warnings.push(t!(
         "U-Boot uses the saved environment instead of its built-in one from the next boot. \
          'hwtool boot order reset' erases it again."
-            .into(),
-    );
+    ));
     p.reboot_required = true;
     Ok(p)
 }
@@ -471,13 +501,23 @@ pub fn order_reset_plan(root: &Root) -> Result<Plan> {
     crate::uefi::refuse(root, crate::uefi::NO_UBOOT)?;
     let l = env_location(root)?;
     if !root.has_program("flash_erase") {
-        bail!("flash_erase is not installed; install the mtd-utils package");
+        bail!(t!(
+            "{program} is not installed; install the mtd-utils package",
+            program = "flash_erase"
+        ));
     }
     let es = erasesize(root, &l.device);
     let blocks = l.size.div_ceil(es);
-    let mut p = Plan::new(format!("Erase U-Boot's saved environment on {}", l.device));
+    let mut p = Plan::new(t!(
+        "Erase U-Boot's saved environment on {device}",
+        device = l.device
+    ));
     p.run(
-        format!("Erase 0x{:x} bytes at 0x{:x}", blocks * es, l.offset),
+        t!(
+            "Erase {size} bytes at {offset}",
+            size = format!("0x{:x}", blocks * es),
+            offset = format!("0x{:x}", l.offset)
+        ),
         &[
             "flash_erase",
             &l.device,

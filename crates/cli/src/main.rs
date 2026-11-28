@@ -1,20 +1,25 @@
 //! hwtool: device tree overlays, kernel branch and boot storage for Roxora
 //! boards. All logic is in the core library; this file parses arguments,
 //! prints, and asks for confirmation.
+//!
+//! Messages and the help follow the locale (see crates/core/src/i18n.rs):
+//! the help clap builds from the doc comments below is translated when the
+//! program starts ([`command`]), so a doc comment is also a message.
 
 use std::io::{self, BufRead, IsTerminal, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 use anyhow::{bail, Result};
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
 use hwtool_core::bootloader::{self, Target};
 use hwtool_core::exec::SystemExecutor;
 use hwtool_core::plan::{self, Action, Plan};
 use hwtool_core::{
-    bootenv, bootinfo, cpu, fan, interfaces, kernel, leds, migrate, npu, overlays, progress, swap,
-    thermal, uefi, wifi, Root,
+    bootenv, bootinfo, cpu, fan, i18n, interfaces, kernel, leds, migrate, npu, overlays, progress,
+    swap, thermal, uefi, wifi, Root,
 };
+use hwtool_core::{nt, t, tr};
 
 // Output never panics: when the terminal or the pipe to the GTK app is
 // gone, writes fail quietly and the change runs to its end or its cleanup.
@@ -24,13 +29,7 @@ macro_rules! errln { ($($t:tt)*) => {{ use std::io::Write as _; let _ = writeln!
 macro_rules! errp { ($($t:tt)*) => {{ use std::io::Write as _; let _ = write!(std::io::stderr(), $($t)*); }} }
 
 #[derive(Parser)]
-#[command(
-    name = "hwtool",
-    version,
-    about = "Device tree overlays, kernel branch and boot storage for Roxora boards",
-    after_help = "Every command that changes the system shows what it will do and asks first.\n\
-                  Add --dry-run to only show it."
-)]
+#[command(name = "hwtool", version)]
 struct Cli {
     /// Print machine-readable JSON.
     #[arg(long, global = true)]
@@ -415,8 +414,110 @@ enum BootCmd {
     },
 }
 
+/// The help clap adds itself, translated like the doc comments.
+const CLAP_TEXTS: [&str; 4] = [
+    nt!("Print help"),
+    nt!("Print version"),
+    nt!("Print this message or the help of the given subcommand(s)"),
+    nt!("Print help for the subcommand(s)"),
+];
+
+/// The command line, with its help in the locale's language.
+fn command() -> clap::Command {
+    let _ = CLAP_TEXTS;
+    let mut cmd = Cli::command()
+        .about(tr!(
+            "Device tree overlays, kernel branch and boot storage for Roxora boards"
+        ))
+        .after_help(tr!(
+            "Every command that changes the system shows what it will do and asks first.\n\
+             Add --dry-run to only show it."
+        ));
+    // Built first, so the arguments and subcommands clap adds (help,
+    // version, the help subcommand) are there to translate too.
+    cmd.build();
+    localize(cmd)
+}
+
+/// Translate the help of `cmd`, its arguments and its subcommands. The
+/// English help is the message; clap's own words around it (headings,
+/// default and possible values) are messages here.
+fn localize(mut cmd: clap::Command) -> clap::Command {
+    if let Some(a) = cmd.get_about().map(|a| a.to_string()) {
+        cmd = cmd.about(i18n::gettext(&a));
+    }
+    if let Some(a) = cmd.get_long_about().map(|a| a.to_string()) {
+        cmd = cmd.long_about(i18n::gettext(&a));
+    }
+    let ids: Vec<String> = cmd
+        .get_arguments()
+        .map(|a| a.get_id().to_string())
+        .collect();
+    for id in ids {
+        cmd = cmd.mut_arg(id, |mut a| {
+            let mut help = a
+                .get_help()
+                .map(|h| i18n::gettext(&h.to_string()))
+                .unwrap_or_default();
+            let takes_values = a.get_action().takes_values();
+            if takes_values && !a.is_hide_default_value_set() && !a.get_default_values().is_empty()
+            {
+                let value = a
+                    .get_default_values()
+                    .iter()
+                    .map(|v| v.to_string_lossy().into_owned())
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                help.push_str(&tr!(" [default: {value}]", value));
+                a = a.hide_default_value(true);
+            }
+            let values: Vec<String> = a
+                .get_possible_values()
+                .iter()
+                .filter(|v| !v.is_hide_set())
+                .map(|v| v.get_name().to_string())
+                .collect();
+            if takes_values && !a.is_hide_possible_values_set() && !values.is_empty() {
+                help.push_str(&tr!(
+                    " [possible values: {values}]",
+                    values = values.join(", ")
+                ));
+                a = a.hide_possible_values(true);
+            }
+            if let Some(l) = a.get_long_help().map(|h| i18n::gettext(&h.to_string())) {
+                a = a.long_help(l);
+            }
+            let heading = if a.is_positional() {
+                tr!("Arguments")
+            } else {
+                tr!("Options")
+            };
+            a.help(help).help_heading(heading)
+        });
+    }
+    let names: Vec<String> = cmd
+        .get_subcommands()
+        .map(|c| c.get_name().to_string())
+        .collect();
+    for name in names {
+        cmd = cmd.mut_subcommand(name, localize);
+    }
+    // clap writes "Usage:" itself in its template and adds a colon to
+    // each heading, so "Usage:" is a message with its colon.
+    let template = format!(
+        "{{before-help}}{{about-with-newline}}\n{} {{usage}}\n\n{{all-args}}{{after-help}}",
+        tr!("Usage:")
+    );
+    cmd.subcommand_help_heading(tr!("Commands"))
+        .help_template(template)
+}
+
 fn main() -> ExitCode {
-    let cli = Cli::parse();
+    i18n::init();
+    let cli = match Cli::from_arg_matches(&command().get_matches()) {
+        Ok(c) => c,
+        Err(e) => e.exit(),
+    };
     match run(&cli) {
         Ok(code) => code,
         Err(e) => {
@@ -452,7 +553,9 @@ fn run(cli: &Cli) -> Result<ExitCode> {
             || std::env::var_os("PKEXEC_UID").is_some()
             || std::env::var_os("SUDO_UID").is_some())
     {
-        bail!("--root is for tests and is not accepted when hwtool runs with root rights");
+        bail!(t!(
+            "--root is for tests and is not accepted when hwtool runs with root rights"
+        ));
     }
     let mut exec = SystemExecutor;
     match &cli.command {
@@ -472,7 +575,7 @@ fn run(cli: &Cli) -> Result<ExitCode> {
             } else {
                 match &k {
                     Ok(k) => print_kernel(k),
-                    Err(e) => outln!("Kernel: {e:#}"),
+                    Err(e) => outln!("{}", t!("Kernel: {e:#}", e)),
                 }
                 outln!();
                 if let Some(u) = &u {
@@ -563,10 +666,13 @@ fn run(cli: &Cli) -> Result<ExitCode> {
                         o.help
                     );
                 }
-                outln!("(values in parentheses are boot.scr's defaults)");
+                outln!("{}", t!("(values in parentheses are boot.scr's defaults)"));
                 match &st.cmdline {
-                    Some(c) => outln!("Kernel command line: {c}"),
-                    None => outln!("Kernel command line: hwtool cannot follow this boot.cmd"),
+                    Some(c) => outln!("{}", t!("Kernel command line: {c}", c)),
+                    None => outln!(
+                        "{}",
+                        t!("Kernel command line: hwtool cannot follow this boot.cmd")
+                    ),
                 }
             }
             Ok(ExitCode::SUCCESS)
@@ -585,41 +691,57 @@ fn run(cli: &Cli) -> Result<ExitCode> {
                 print_json(&st)?;
             } else {
                 for p in &st.policies {
-                    outln!(
-                        "{} (CPUs {}{}): {}, {} to {} MHz",
-                        p.name,
-                        p.cpus
-                            .iter()
-                            .map(u32::to_string)
-                            .collect::<Vec<_>>()
-                            .join(","),
-                        if p.core.is_empty() {
-                            String::new()
-                        } else {
-                            format!(", {}", p.core)
-                        },
-                        p.governor,
-                        p.min_khz / 1000,
-                        p.max_khz / 1000
-                    );
-                    outln!("  governors: {}", p.governors.join(" "));
-                    outln!(
-                        "  frequencies (MHz): {}",
-                        p.frequencies_khz
-                            .iter()
-                            .map(|f| (f / 1000).to_string())
-                            .collect::<Vec<_>>()
-                            .join(" ")
-                    );
-                }
-                outln!(
-                    "Applied at boot: {}",
-                    if st.persistent {
-                        cpu::CONF
+                    let cpus = p
+                        .cpus
+                        .iter()
+                        .map(u32::to_string)
+                        .collect::<Vec<_>>()
+                        .join(",");
+                    let (name, governor) = (&p.name, &p.governor);
+                    let (min, max) = (p.min_khz / 1000, p.max_khz / 1000);
+                    if p.core.is_empty() {
+                        outln!(
+                            "{}",
+                            t!(
+                                "{name} (CPUs {cpus}): {governor}, {min} to {max} MHz",
+                                name,
+                                cpus,
+                                governor,
+                                min,
+                                max
+                            )
+                        );
                     } else {
-                        "no (kernel defaults)"
+                        outln!(
+                            "{}",
+                            t!(
+                                "{name} (CPUs {cpus}, {core}): {governor}, {min} to {max} MHz",
+                                name,
+                                cpus,
+                                core = p.core,
+                                governor,
+                                min,
+                                max
+                            )
+                        );
                     }
-                );
+                    outln!(
+                        "  {}",
+                        t!("governors: {list}", list = p.governors.join(" "))
+                    );
+                    let list = p
+                        .frequencies_khz
+                        .iter()
+                        .map(|f| (f / 1000).to_string())
+                        .collect::<Vec<_>>()
+                        .join(" ");
+                    outln!("  {}", t!("frequencies (MHz): {list}", list));
+                }
+                if st.persistent {
+                    outln!("{}", t!("Applied at boot: {file}", file = cpu::CONF));
+                } else {
+                    outln!("{}", t!("Applied at boot: no (kernel defaults)"));
+                }
             }
             Ok(ExitCode::SUCCESS)
         }
@@ -700,16 +822,26 @@ fn run(cli: &Cli) -> Result<ExitCode> {
             if cli.json {
                 print_json(&o)?;
             } else {
-                outln!("Built-in boot order: {}", o.default.join(" "));
+                outln!(
+                    "{}",
+                    t!("Built-in boot order: {order}", order = o.default.join(" "))
+                );
                 match (&o.writable, &o.reason) {
                     (Some(w), _) => {
-                        outln!("Environment: {w}");
+                        outln!("{}", t!("Environment: {w}", w));
                         match &o.saved {
-                            Some(s) => outln!("Saved boot order: {}", s.join(" ")),
-                            None => outln!("Saved boot order: none (U-Boot uses the built-in one)"),
+                            Some(s) => {
+                                outln!("{}", t!("Saved boot order: {order}", order = s.join(" ")))
+                            }
+                            None => outln!(
+                                "{}",
+                                t!("Saved boot order: none (U-Boot uses the built-in one)")
+                            ),
                         }
                     }
-                    (None, Some(r)) => outln!("The boot order cannot be changed: {r}"),
+                    (None, Some(r)) => {
+                        outln!("{}", t!("The boot order cannot be changed: {r}", r))
+                    }
                     _ => {}
                 }
             }
@@ -747,19 +879,22 @@ fn run(cli: &Cli) -> Result<ExitCode> {
             } else {
                 for l in &st.leds {
                     outln!(
-                        "{:<24} {:<12} (offers: {})",
+                        "{:<24} {:<12} {}",
                         l.name,
                         l.trigger,
-                        l.triggers.join(" ")
+                        t!("(offers: {list})", list = l.triggers.join(" "))
                     );
                 }
                 outln!(
-                    "Kept across reboots by: {}",
-                    if st.armbian_led_state {
-                        "armbian-led-state.service (/etc/armbian-leds.conf)"
-                    } else {
-                        "hwtool-boot.service (/etc/hwtool/leds.conf)"
-                    }
+                    "{}",
+                    t!(
+                        "Kept across reboots by: {what}",
+                        what = if st.armbian_led_state {
+                            "armbian-led-state.service (/etc/armbian-leds.conf)"
+                        } else {
+                            "hwtool-boot.service (/etc/hwtool/leds.conf)"
+                        }
+                    )
                 );
             }
             Ok(ExitCode::SUCCESS)
@@ -790,10 +925,9 @@ fn run(cli: &Cli) -> Result<ExitCode> {
             apply(cli, &root, &mut exec, p, change.clone())
         }
         Command::Fan(FanCmd::Set { percent, change }) => {
-            let n: u32 = percent
-                .trim_end_matches('%')
-                .parse()
-                .map_err(|_| anyhow::anyhow!("{percent}: give a percentage, 0 to 100"))?;
+            let n: u32 = percent.trim_end_matches('%').parse().map_err(|_| {
+                anyhow::anyhow!(t!("{percent}: give a percentage, 0 to 100", percent))
+            })?;
             let p = fan::set_plan(&root, n)?;
             apply(cli, &root, &mut exec, p, change.clone())
         }
@@ -807,37 +941,38 @@ fn run(cli: &Cli) -> Result<ExitCode> {
             ..
         }) => {
             if *aic8800_follow_country {
-                bail!("--aic8800-follow-country needs a country to set");
+                bail!(t!("--aic8800-follow-country needs a country to set"));
             }
             let st = wifi::status(&root, &mut exec)?;
             if cli.json {
                 print_json(&st)?;
             } else {
-                outln!(
-                    "Country in use: {}",
-                    st.country
-                        .as_deref()
-                        .unwrap_or("unknown (iw is not installed)")
-                );
-                for (phy, c) in &st.self_managed {
-                    outln!("  {phy} manages its own rules: country {c}");
+                match st.country.as_deref() {
+                    Some(c) => outln!("{}", t!("Country in use: {c}", c)),
+                    None => outln!("{}", t!("Country in use: unknown (iw is not installed)")),
                 }
-                outln!(
-                    "Set at boot: {}",
-                    st.configured
-                        .as_deref()
-                        .map(|c| format!("{c} ({})", wifi::MODPROBE))
-                        .unwrap_or_else(|| "no".into())
-                );
-                if st.aic8800 {
+                for (phy, c) in &st.self_managed {
                     outln!(
-                        "aic8800 driver: {}",
-                        if st.aic8800_follows_country {
-                            "follows the country (custregd=0)"
-                        } else {
-                            "its own permissive rules (custregd on, the driver's default)"
-                        }
+                        "  {}",
+                        t!("{phy} manages its own rules: country {c}", phy, c)
                     );
+                }
+                match st.configured.as_deref() {
+                    Some(c) => outln!(
+                        "{}",
+                        t!("Set at boot: {c} ({file})", c, file = wifi::MODPROBE)
+                    ),
+                    None => outln!("{}", t!("Set at boot: no")),
+                }
+                if st.aic8800 {
+                    if st.aic8800_follows_country {
+                        outln!("{}", t!("aic8800 driver: follows the country (custregd=0)"));
+                    } else {
+                        outln!(
+                            "{}",
+                            t!("aic8800 driver: its own permissive rules (custregd on, the driver's default)")
+                        );
+                    }
                 }
                 for n in &st.notes {
                     outln!("{n}");
@@ -928,8 +1063,11 @@ fn apply(
         } else {
             outp!("{}", plan.render());
             outln!(
-                "\nDry run: nothing was changed. Plan fingerprint: {}",
-                plan.fingerprint()
+                "\n{}",
+                t!(
+                    "Dry run: nothing was changed. Plan fingerprint: {fingerprint}",
+                    fingerprint = plan.fingerprint()
+                )
             );
         }
         return Ok(ExitCode::SUCCESS);
@@ -942,7 +1080,7 @@ fn apply(
     if plan.is_empty() {
         if events {
             progress::emit(&progress::Event::Plan {
-                title: plan.title.clone(),
+                title: plan.title.to_string(),
                 steps: Vec::new(),
                 reboot: false,
             });
@@ -976,18 +1114,23 @@ fn apply(
         )
     });
     if !root.is_system() && runs_programs {
-        bail!("this change runs programs, which hwtool does not do with --root; use --dry-run");
+        bail!(t!(
+            "this change runs programs, which hwtool does not do with --root; use --dry-run"
+        ));
     }
     if root.is_system() && !is_root_user() {
-        bail!("this change needs root; run it with sudo (or add --dry-run to only see it)");
+        bail!(t!(
+            "this change needs root; run it with sudo (or add --dry-run to only see it)"
+        ));
     }
     if let Some(fp) = &change.expect_plan {
         if *fp != plan.fingerprint() {
-            bail!(
-                "the plan changed since it was confirmed (fingerprint {} instead of {fp}); \
+            bail!(t!(
+                "the plan changed since it was confirmed (fingerprint {now} instead of {fp}); \
                  nothing was changed. Look at the new plan and confirm again",
-                plan.fingerprint()
-            );
+                now = plan.fingerprint(),
+                fp
+            ));
         }
     }
     if !events {
@@ -995,14 +1138,17 @@ fn apply(
     }
     if !change.yes {
         if !io::stdin().is_terminal() {
-            bail!("not asking for confirmation without a terminal; add --yes to go ahead");
+            bail!(t!(
+                "not asking for confirmation without a terminal; add --yes to go ahead"
+            ));
         }
-        errp!("\nType yes to go ahead: ");
+        // The answer is the English word: it is what the user is told to type.
+        errp!("\n{}", t!("Type yes to go ahead: "));
         io::stderr().flush()?;
         let mut answer = String::new();
         io::stdin().lock().read_line(&mut answer)?;
         if answer.trim() != "yes" {
-            errln!("Nothing was changed.");
+            errln!("{}", t!("Nothing was changed."));
             return Ok(ExitCode::from(3));
         }
     }
@@ -1013,21 +1159,27 @@ fn apply(
     }
     errln!();
     plan.execute(root, exec, &plan::utc_stamp())?;
-    errln!("\nDone.");
+    errln!("\n{}", t!("Done."));
     if plan.reboot_required {
-        errln!("Reboot for the change to take effect.");
+        errln!("{}", t!("Reboot for the change to take effect."));
     }
     Ok(ExitCode::SUCCESS)
 }
 
 fn print_overlays(st: &overlays::Status) {
     outln!(
-        "Overlay prefixes (overlay_prefix in {}): {}",
-        st.env_file,
-        st.overlay_prefix.join(" ")
+        "{}",
+        t!(
+            "Overlay prefixes (overlay_prefix in {file}): {prefixes}",
+            file = st.env_file,
+            prefixes = st.overlay_prefix.join(" ")
+        )
     );
     if st.overlays.is_empty() {
-        outln!("The installed device tree package has no overlays for this board.");
+        outln!(
+            "{}",
+            t!("The installed device tree package has no overlays for this board.")
+        );
     }
     for o in &st.overlays {
         outln!(
@@ -1035,27 +1187,49 @@ fn print_overlays(st: &overlays::Status) {
             if o.enabled { "x" } else { " " },
             o.name,
             o.file,
-            if o.kind == "user" { "(user)" } else { "" }
+            if o.kind == "user" {
+                tr!("(user)")
+            } else {
+                String::new()
+            }
         );
     }
     for m in &st.missing {
-        outln!("  {m} is enabled but no file exists for it; boot.scr skips it.");
+        outln!(
+            "  {}",
+            t!(
+                "{m} is enabled but no file exists for it; boot.scr skips it.",
+                m
+            )
+        );
     }
 }
 
 fn print_kernel(st: &kernel::Status) {
     outln!(
-        "Board: {} ({}, {})",
-        st.board.board_name,
-        st.board.board,
-        st.board.soc
+        "{}",
+        t!(
+            "Board: {name} ({board}, {soc})",
+            name = st.board.board_name,
+            board = st.board.board,
+            soc = st.board.soc
+        )
     );
     match (&st.current, &st.kernel) {
-        (Some(b), Some(k)) => outln!("Kernel for the next boot: {k} (branch {b})"),
-        (None, Some(k)) => outln!("Kernel for the next boot: {k} (not a branch hwtool knows)"),
-        _ => outln!("Kernel for the next boot: unknown (/boot/Image is missing)"),
+        (Some(b), Some(k)) => outln!("{}", t!("Kernel for the next boot: {k} (branch {b})", k, b)),
+        (None, Some(k)) => outln!(
+            "{}",
+            t!(
+                "Kernel for the next boot: {k} (not a branch hwtool knows)",
+                k
+            )
+        ),
+        _ => outln!(
+            "{}",
+            t!("Kernel for the next boot: unknown (/boot/Image is missing)")
+        ),
     }
-    outln!("Branches this board supports:");
+    outln!("{}", t!("Branches this board supports:"));
     for b in &st.branches {
         let mark = if st.current.as_deref() == Some(b.branch.as_str()) {
             "*"
@@ -1064,9 +1238,12 @@ fn print_kernel(st: &kernel::Status) {
         };
         if b.installed.is_empty() {
             outln!(
-                "  {mark} {:<8} not installed ({})",
+                "  {mark} {:<8} {}",
                 b.branch,
-                b.packages.join(", ")
+                t!(
+                    "not installed ({packages})",
+                    packages = b.packages.join(", ")
+                )
             );
         } else {
             let v: Vec<String> = b
@@ -1078,31 +1255,41 @@ fn print_kernel(st: &kernel::Status) {
         }
     }
     if st.held.is_empty() {
-        outln!("Held packages: none (apt upgrades the kernel)");
+        outln!("{}", t!("Held packages: none (apt upgrades the kernel)"));
     } else {
         outln!(
-            "Held packages: {} (hwtool kernel unhold releases them)",
-            st.held.join(", ")
+            "{}",
+            t!(
+                "Held packages: {list} (hwtool kernel unhold releases them)",
+                list = st.held.join(", ")
+            )
         );
     }
     if !st.dkms.is_empty() {
-        outln!("DKMS modules: {}", st.dkms.join(", "));
+        outln!("{}", t!("DKMS modules: {list}", list = st.dkms.join(", ")));
     }
     if let Some(h) = st.history.last() {
+        let from = h.from_branch.clone().unwrap_or_else(|| tr!("unknown"));
         outln!(
-            "Last switch: {} from {} to {} ('hwtool kernel revert' goes back)",
-            h.time,
-            h.from_branch.as_deref().unwrap_or("unknown"),
-            h.to_branch
+            "{}",
+            t!(
+                "Last switch: {time} from {from} to {to} ('hwtool kernel revert' goes back)",
+                time = h.time,
+                from,
+                to = h.to_branch
+            )
         );
         if h.state == "pending" {
             outln!(
-                "  That switch did not finish. hwtool rolled it back as far as it could; \
-                 the log is in /var/log/hwtool."
+                "  {}",
+                t!(
+                    "That switch did not finish. hwtool rolled it back as far as it could; \
+                     the log is in /var/log/hwtool."
+                )
             );
         }
         for p in &h.saved {
-            outln!("  saved for the revert: {}", p.file);
+            outln!("  {}", t!("saved for the revert: {file}", file = p.file));
         }
     }
 }
@@ -1120,23 +1307,38 @@ fn print_boot(st: &bootloader::Status) {
     match &st.uboot {
         Some(u) => {
             outln!(
-                "U-Boot package: {} {}",
-                u.package.as_deref().unwrap_or("(unknown)"),
-                u.version.as_deref().unwrap_or("")
+                "{}",
+                t!(
+                    "U-Boot package: {package} {version}",
+                    package = u.package.clone().unwrap_or_else(|| tr!("(unknown)")),
+                    version = u.version.as_deref().unwrap_or("")
+                )
+                .trim_end()
             );
-            outln!("  files in {}: {}", u.dir, u.files.join(" "));
-            outln!("  writers: {}", u.functions.join(" "));
+            outln!(
+                "  {}",
+                t!(
+                    "files in {dir}: {files}",
+                    dir = u.dir,
+                    files = u.files.join(" ")
+                )
+            );
+            outln!("  {}", t!("writers: {list}", list = u.functions.join(" ")));
         }
-        None => outln!("U-Boot package: none"),
+        None => outln!("{}", t!("U-Boot package: none")),
     }
-    outln!("Disks:");
+    outln!("{}", t!("Disks:"));
     for d in &st.disks {
         outln!(
             "  {:<14} {:<5} {:>10}{}",
             d.path,
             d.kind,
             human(d.size_bytes),
-            if d.holds_root { "  running system" } else { "" }
+            if d.holds_root {
+                format!("  {}", t!("running system"))
+            } else {
+                String::new()
+            }
         );
     }
     for m in &st.spi {
@@ -1148,31 +1350,45 @@ fn print_boot(st: &bootloader::Status) {
         );
     }
     for m in &st.missing {
-        outln!("Not available: {m}");
+        outln!("{}", t!("Not available: {m}", m));
+    }
+}
+
+/// A U-Boot state of `hwtool boot version` ("up to date", "older", ...),
+/// for people.
+fn state_name(state: &str) -> String {
+    match state {
+        "up to date" => tr!("up to date"),
+        "older" => tr!("older"),
+        "newer" => tr!("newer"),
+        "different" => tr!("different"),
+        "none" => tr!("none"),
+        s if s.starts_with("unreadable") => tr!("unreadable (needs root)"),
+        other => other.to_string(),
     }
 }
 
 fn print_versions(v: &bootinfo::Versions) {
-    outln!(
-        "U-Boot in the package: {}",
-        v.package.as_deref().unwrap_or("no version string found")
-    );
+    match v.package.as_deref() {
+        Some(p) => outln!("{}", t!("U-Boot in the package: {version}", version = p)),
+        None => outln!("{}", t!("U-Boot in the package: no version string found")),
+    }
     if let Some(s) = &v.package_spi {
         if Some(s) != v.package.as_ref() {
-            outln!("  SPI image: {s}");
+            outln!("  {}", t!("SPI image: {version}", version = s));
         }
     }
     for m in &v.media {
         let starts = if v.starts_from.as_deref() == Some(m.device.as_str()) {
-            "  (the board starts from here)"
+            format!("  {}", t!("(the board starts from here)"))
         } else {
-            ""
+            String::new()
         };
         outln!(
             "  {:<14} {:<4} {}{}{}",
             m.device,
             m.kind,
-            m.state,
+            state_name(&m.state),
             m.version
                 .as_deref()
                 .map(|x| format!(": {x}"))
@@ -1183,7 +1399,10 @@ fn print_versions(v: &bootinfo::Versions) {
 }
 
 fn print_interfaces(st: &interfaces::Status) {
-    outln!("40-pin header interfaces for {}:", st.board);
+    outln!(
+        "{}",
+        t!("40-pin header interfaces for {board}:", board = st.board)
+    );
     for e in &st.interfaces {
         let i = &e.interface;
         let pins: Vec<String> = i
@@ -1197,18 +1416,24 @@ fn print_interfaces(st: &interfaces::Status) {
             i.name,
             i.title
         );
-        outln!("      pins {}", pins.join(", "));
+        outln!("      {}", t!("pins {list}", list = pins.join(", ")));
         if !e.blocked_by.is_empty() {
             outln!(
-                "      cannot be enabled with {} (enabled)",
-                e.blocked_by.join(", ")
+                "      {}",
+                t!(
+                    "cannot be enabled with {list} (enabled)",
+                    list = e.blocked_by.join(", ")
+                )
             );
         } else if !e.conflicts.is_empty() {
-            outln!("      not together with {}", e.conflicts.join(", "));
+            outln!(
+                "      {}",
+                t!("not together with {list}", list = e.conflicts.join(", "))
+            );
         }
     }
     if !st.busy.is_empty() {
-        outln!("Pins the board uses itself:");
+        outln!("{}", t!("Pins the board uses itself:"));
         for (pin, what) in &st.busy {
             outln!("  {pin:>2}  {what}");
         }
@@ -1217,54 +1442,72 @@ fn print_interfaces(st: &interfaces::Status) {
 
 fn print_uefi(u: &uefi::Status) {
     if !u.uefi {
-        outln!("Not a UEFI image: this system boots with U-Boot and boot.scr.");
+        outln!(
+            "{}",
+            t!("Not a UEFI image: this system boots with U-Boot and boot.scr.")
+        );
         return;
     }
-    outln!(
-        "UEFI image (GRUB), device tree from the {}",
-        match (u.device_tree.as_str(), &u.override_file) {
-            ("override", Some(f)) => format!("firmware's DTB override ({f})"),
-            ("firmware", _) => "firmware".to_string(),
-            _ => "firmware (hwtool cannot tell)".to_string(),
-        }
-    );
+    match (u.device_tree.as_str(), &u.override_file) {
+        ("override", Some(f)) => outln!(
+            "{}",
+            t!(
+                "UEFI image (GRUB), device tree from the firmware's DTB override ({f})",
+                f
+            )
+        ),
+        ("firmware", _) => outln!("{}", t!("UEFI image (GRUB), device tree from the firmware")),
+        _ => outln!(
+            "{}",
+            t!("UEFI image (GRUB), device tree from the firmware (hwtool cannot tell)")
+        ),
+    }
     if !u.booted_with_uefi {
-        outln!("  /sys/firmware/efi is missing: this boot did not come from UEFI");
+        outln!(
+            "  {}",
+            t!("/sys/firmware/efi is missing: this boot did not come from UEFI")
+        );
     }
     let fw: Vec<&str> = [&u.firmware_vendor, &u.firmware_version, &u.firmware_date]
         .iter()
         .filter_map(|x| x.as_deref())
         .collect();
-    outln!(
-        "Firmware: {}",
-        if fw.is_empty() {
-            "unknown (no DMI/SMBIOS information)".to_string()
-        } else {
-            fw.join(", ")
-        }
-    );
+    if fw.is_empty() {
+        outln!("{}", t!("Firmware: unknown (no DMI/SMBIOS information)"));
+    } else {
+        outln!("{}", t!("Firmware: {firmware}", firmware = fw.join(", ")));
+    }
     if let Some(m) = &u.model {
-        outln!("Device tree model: {m}");
+        outln!("{}", t!("Device tree model: {m}", m));
     }
     outln!(
-        "SoC: {} ({})",
-        u.soc.as_deref().unwrap_or("unknown"),
-        u.compatible.join(" ")
+        "{}",
+        t!(
+            "SoC: {soc} ({compatible})",
+            soc = u.soc.clone().unwrap_or_else(|| tr!("unknown")),
+            compatible = u.compatible.join(" ")
+        )
     );
     if let Some(s) = u.similarity {
         outln!(
-            "Closest DTB on the EFI system partition: {:.1}% of properties equal",
-            s * 100.0
+            "{}",
+            t!(
+                "Closest DTB on the EFI system partition: {percent}% of properties equal",
+                percent = format!("{:.1}", s * 100.0)
+            )
         );
     }
-    outln!(
-        "DTBs for the firmware's override option: {}",
-        if u.esp_dtbs.is_empty() {
-            "none".to_string()
-        } else {
-            u.esp_dtbs.len().to_string()
-        }
-    );
+    if u.esp_dtbs.is_empty() {
+        outln!("{}", t!("DTBs for the firmware's override option: none"));
+    } else {
+        outln!(
+            "{}",
+            t!(
+                "DTBs for the firmware's override option: {n}",
+                n = u.esp_dtbs.len()
+            )
+        );
+    }
     for n in &u.notes {
         outln!("{n}");
     }
@@ -1272,101 +1515,138 @@ fn print_uefi(u: &uefi::Status) {
 
 fn print_swap(st: &swap::Status) {
     outln!(
-        "Memory: {} ({} available)",
-        human(st.mem_total_bytes),
-        human(st.mem_available_bytes)
+        "{}",
+        t!(
+            "Memory: {total} ({available} available)",
+            total = human(st.mem_total_bytes),
+            available = human(st.mem_available_bytes)
+        )
     );
     if st.active.is_empty() {
-        outln!("Active swap: none");
+        outln!("{}", t!("Active swap: none"));
     }
     for a in &st.active {
         outln!(
-            "Active swap: {} ({}) {}, {} used, priority {}",
-            a.name,
-            a.kind,
-            human(a.size_bytes),
-            human(a.used_bytes),
-            a.priority
+            "{}",
+            t!(
+                "Active swap: {name} ({kind}) {size}, {used} used, priority {priority}",
+                name = a.name,
+                kind = a.kind,
+                size = human(a.size_bytes),
+                used = human(a.used_bytes),
+                priority = a.priority
+            )
         );
     }
+    match st.file_bytes {
+        Some(b) => outln!(
+            "{}",
+            t!("Swap file: {file} {size}", file = st.file, size = human(b))
+        ),
+        None => outln!(
+            "{}",
+            t!("Swap file: {file} (does not exist)", file = st.file)
+        ),
+    }
+    match st.fstab_line.as_deref() {
+        Some(l) => outln!("fstab: {l}"),
+        None => outln!("{}", t!("fstab: no line for it")),
+    }
     outln!(
-        "Swap file: {} {}",
-        st.file,
-        st.file_bytes
-            .map(human)
-            .unwrap_or_else(|| "(does not exist)".into())
-    );
-    outln!(
-        "fstab: {}",
-        st.fstab_line.as_deref().unwrap_or("no line for it")
-    );
-    outln!(
-        "zram: {}",
+        "{}",
         match (st.zram, st.zram_service) {
-            (true, _) => "in use (armbian-zram-config)",
-            (false, true) => "not in use (armbian-zram-config is installed)",
-            _ => "not in use",
+            (true, _) => t!("zram: in use (armbian-zram-config)"),
+            (false, true) => t!("zram: not in use (armbian-zram-config is installed)"),
+            _ => t!("zram: not in use"),
         }
     );
     if let Some(s) = st.swappiness {
-        outln!(
-            "vm.swappiness: {s}{}",
-            st.swappiness_saved
-                .map(|v| format!(" ({v} set by hwtool)"))
-                .unwrap_or_default()
-        );
+        match st.swappiness_saved {
+            Some(v) => outln!("{}", t!("vm.swappiness: {s} ({v} set by hwtool)", s, v)),
+            None => outln!("vm.swappiness: {s}"),
+        }
     }
 }
 
 fn print_thermal(st: &thermal::Status) {
     for z in &st.zones {
-        outln!(
-            "{} ({}): {}",
-            z.kind,
-            z.name,
-            z.temp_mc
-                .map(|t| format!("{:.1} C", t as f64 / 1000.0))
-                .unwrap_or_else(|| "unknown".into())
-        );
+        let temp = z
+            .temp_mc
+            .map(|t| format!("{:.1} C", t as f64 / 1000.0))
+            .unwrap_or_else(|| tr!("unknown"));
+        outln!("{} ({}): {temp}", z.kind, z.name);
         for t in &z.trips {
+            let temp = format!("{:.1} C", t.temp_mc as f64 / 1000.0);
             outln!(
-                "  trip {} {:<9} {:.1} C{}",
-                t.index,
-                t.kind,
-                t.temp_mc as f64 / 1000.0,
-                if t.writable { " (writable)" } else { "" }
+                "  {}",
+                if t.writable {
+                    t!(
+                        "trip {n} {kind} {temp} (writable)",
+                        n = t.index,
+                        kind = format!("{:<9}", t.kind),
+                        temp
+                    )
+                } else {
+                    t!(
+                        "trip {n} {kind} {temp}",
+                        n = t.index,
+                        kind = format!("{:<9}", t.kind),
+                        temp
+                    )
+                }
             );
         }
     }
     for c in &st.cooling {
         outln!(
-            "Cooling {} ({}): state {} of {}",
-            c.kind,
-            c.name,
-            c.cur_state,
-            c.max_state
+            "{}",
+            t!(
+                "Cooling {kind} ({name}): state {state} of {max}",
+                kind = c.kind,
+                name = c.name,
+                state = c.cur_state,
+                max = c.max_state
+            )
         );
     }
-    outln!(
-        "Fan: {}{}",
-        if st.fan { "yes" } else { "none" },
-        st.fan_pwm
-            .map(|p| format!(", speed {}% (pwm1 {p} of 255)", (p * 100 + 127) / 255))
-            .unwrap_or_default()
-    );
+    match (st.fan, st.fan_pwm) {
+        (_, Some(p)) => outln!(
+            "{}",
+            if st.fan {
+                t!(
+                    "Fan: yes, speed {percent}% (pwm1 {p} of 255)",
+                    percent = (p * 100 + 127) / 255,
+                    p
+                )
+            } else {
+                t!(
+                    "Fan: none, speed {percent}% (pwm1 {p} of 255)",
+                    percent = (p * 100 + 127) / 255,
+                    p
+                )
+            }
+        ),
+        (true, None) => outln!("{}", t!("Fan: yes")),
+        (false, None) => outln!("{}", t!("Fan: none")),
+    }
     if let Some(c) = &st.configured {
+        let curve = c
+            .curve
+            .iter()
+            .map(|(temp, duty)| tr!("{duty}% at {temp} C", duty, temp))
+            .collect::<Vec<_>>()
+            .join(", ");
         outln!(
-            "Set up by hwtool fan enable: {} ({})",
-            c.pwm,
-            c.curve
-                .iter()
-                .map(|(t, d)| format!("{d}% at {t} C"))
-                .collect::<Vec<_>>()
-                .join(", ")
+            "{}",
+            t!(
+                "Set up by hwtool fan enable: {pwm} ({curve})",
+                pwm = c.pwm,
+                curve
+            )
         );
     }
     if let Some(p) = &st.policy {
-        outln!("Governor of {}: {p}", fan::ZONE);
+        outln!("{}", t!("Governor of {zone}: {p}", zone = fan::ZONE, p));
     }
     for n in &st.notes {
         outln!("{n}");
@@ -1374,65 +1654,170 @@ fn print_thermal(st: &thermal::Status) {
 }
 
 fn print_npu(st: &npu::Status) {
-    outln!("NPU: {}", st.verdict);
+    outln!("{}", t!("NPU: {verdict}", verdict = st.verdict));
     outln!(
-        "Kernel: {} (branch {})",
-        st.kernel.as_deref().unwrap_or("unknown"),
-        st.branch.as_deref().unwrap_or("unknown")
+        "{}",
+        t!(
+            "Kernel: {kernel} (branch {branch})",
+            kernel = st.kernel.clone().unwrap_or_else(|| tr!("unknown")),
+            branch = st.branch.clone().unwrap_or_else(|| tr!("unknown"))
+        )
     );
     if let Some(r) = &st.running_kernel {
-        outln!("  running now: {r}");
+        outln!("  {}", t!("running now: {r}", r));
     }
     for d in [&st.rocket, &st.rknpu] {
         if d.available() || d.loaded {
+            let module = match (&d.module_file, d.builtin) {
+                (Some(f), true) => tr!("{f}, built in", f),
+                (Some(f), false) => f.clone(),
+                (None, true) => tr!("built in"),
+                (None, false) => tr!("no module"),
+            };
             outln!(
-                "Driver {}: {}{}{}",
-                d.name,
-                d.module_file.as_deref().unwrap_or(if d.builtin {
-                    "built in"
+                "{}",
+                if d.loaded {
+                    t!("Driver {name}: {module}, loaded", name = d.name, module)
                 } else {
-                    "no module"
-                }),
-                if d.builtin && d.module_file.is_some() {
-                    ", built in"
-                } else {
-                    ""
-                },
-                if d.loaded { ", loaded" } else { ", not loaded" }
+                    t!("Driver {name}: {module}, not loaded", name = d.name, module)
+                }
             );
         }
     }
     if !st.rocket.available() {
-        outln!("Driver rocket: not in this kernel");
+        outln!("{}", t!("Driver rocket: not in this kernel"));
     }
     if st.nodes.is_empty() {
-        outln!("Device tree: no NPU node");
+        outln!("{}", t!("Device tree: no NPU node"));
     }
     for n in &st.nodes {
         outln!(
-            "Device tree: {} {} ({})",
-            n.path,
-            n.compatible.join(" "),
-            n.status
+            "{}",
+            t!(
+                "Device tree: {path} {compatible} ({status})",
+                path = n.path,
+                compatible = n.compatible.join(" "),
+                status = n.status
+            )
         );
     }
     if st.accel.is_empty() {
-        outln!("Device: no /dev/accel device");
+        outln!("{}", t!("Device: no /dev/accel device"));
     }
     for a in &st.accel {
-        outln!("Device: {} {} {}:{}", a.path, a.mode, a.owner, a.group);
+        outln!(
+            "{}",
+            t!(
+                "Device: {path} {mode} {owner}:{group}",
+                path = a.path,
+                mode = a.mode,
+                owner = a.owner,
+                group = a.group
+            )
+        );
     }
+    let installed = match st.charsiu.installed.as_deref() {
+        Some(v) => tr!("{v} installed", v),
+        None => tr!("not installed"),
+    };
     outln!(
-        "charsiu: {}{}",
-        st.charsiu
-            .installed
-            .as_deref()
-            .map(|v| format!("{v} installed"))
-            .unwrap_or_else(|| "not installed".into()),
+        "{}",
         match (&st.charsiu.candidate, &st.charsiu.origin) {
-            (Some(c), Some(o)) => format!(", {c} available from {o}"),
-            (Some(c), None) => format!(", {c} available"),
-            _ => ", no package available".into(),
+            (Some(c), Some(o)) => t!(
+                "charsiu: {installed}, {c} available from {o}",
+                installed,
+                c,
+                o
+            ),
+            (Some(c), None) => t!("charsiu: {installed}, {c} available", installed, c),
+            _ => t!("charsiu: {installed}, no package available", installed),
         }
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The msgids of po/hwtool/hwtool.pot.
+    fn pot_ids() -> Vec<String> {
+        let pot = include_str!("../../../po/hwtool/hwtool.pot");
+        let mut ids = Vec::new();
+        let mut cur: Option<String> = None;
+        let unquote = |l: &str| {
+            let l = l.trim();
+            l[1..l.len() - 1]
+                .replace("\\n", "\n")
+                .replace("\\\"", "\"")
+                .replace("\\\\", "\\")
+        };
+        for line in pot.lines() {
+            if let Some(rest) = line.strip_prefix("msgid ") {
+                cur = Some(unquote(rest));
+            } else if line.starts_with('"') {
+                if let Some(c) = cur.as_mut() {
+                    c.push_str(&unquote(line));
+                }
+            } else if let Some(c) = cur.take() {
+                ids.push(c);
+            }
+        }
+        ids
+    }
+
+    fn texts(cmd: &clap::Command, out: &mut Vec<(String, String)>) {
+        let name = cmd.get_name().to_string();
+        for t in [cmd.get_about(), cmd.get_long_about()]
+            .into_iter()
+            .flatten()
+        {
+            out.push((name.clone(), t.to_string()));
+        }
+        for a in cmd.get_arguments() {
+            for t in [a.get_help(), a.get_long_help()].into_iter().flatten() {
+                out.push((format!("{name} {}", a.get_id()), t.to_string()));
+            }
+        }
+        for c in cmd.get_subcommands() {
+            texts(c, out);
+        }
+    }
+
+    /// Every help text clap shows is a message of the .pot file, so the
+    /// help is translated: tools/i18n.py reads the doc comments the way
+    /// clap's derive does, and this checks it got them right.
+    #[test]
+    fn clap_help_is_in_the_pot() {
+        let ids = pot_ids();
+        let mut cmd = Cli::command();
+        cmd.build();
+        let mut all = Vec::new();
+        texts(&cmd, &mut all);
+        assert!(all.len() > 50, "{all:?}");
+        let missing: Vec<_> = all.iter().filter(|(_, t)| !ids.contains(t)).collect();
+        assert!(
+            missing.is_empty(),
+            "not in po/hwtool/hwtool.pot: {missing:#?}"
+        );
+    }
+
+    /// Without a translation the localized command shows clap's usual
+    /// English help.
+    #[test]
+    fn localized_help_without_translation_is_english() {
+        let help = command()
+            .find_subcommand_mut("overlays")
+            .expect("overlays")
+            .render_help()
+            .to_string();
+        for want in [
+            "Usage:",
+            "Commands:",
+            "Options:",
+            "List the overlays",
+            "Print help",
+        ] {
+            assert!(help.contains(want), "{want}: {help}");
+        }
+    }
 }

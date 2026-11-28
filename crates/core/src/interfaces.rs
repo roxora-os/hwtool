@@ -16,6 +16,7 @@ use crate::overlays::USER_OVERLAY_DIR;
 use crate::plan::{Action, Plan};
 use crate::root::Root;
 use crate::ENV_FILE;
+use crate::{t, tr};
 
 pub const DATA_DIR: &str = "/usr/share/hwtool/interfaces";
 
@@ -72,14 +73,20 @@ fn load(root: &Root) -> Result<(Board, Index)> {
     let board = Board::detect(root)?;
     let path = format!("{DATA_DIR}/{}/index.json", board.board);
     let text = root.read_opt(&path).with_context(|| {
-        format!(
-            "hwtool has no pin header interfaces for {} ({path} is missing)",
-            board.board_name
+        t!(
+            "hwtool has no pin header interfaces for {board} ({path} is missing)",
+            board = board.board_name,
+            path
         )
     })?;
-    let idx: Index = serde_json::from_str(&text).with_context(|| format!("cannot read {path}"))?;
+    let idx: Index = serde_json::from_str(&text).with_context(|| t!("cannot read {path}", path))?;
     if idx.board != board.board {
-        bail!("{path} is for {}, not {}", idx.board, board.board);
+        bail!(t!(
+            "{path} is for {index}, not {board}",
+            path,
+            index = idx.board,
+            board = board.board
+        ));
     }
     Ok((board, idx))
 }
@@ -125,7 +132,7 @@ pub fn status(root: &Root) -> Result<Status> {
                     || i.node == f.node
                     || i.pins.iter().any(|p| f.pins.contains(&p.pin))
                 {
-                    blocked_by.push("the fan".into());
+                    blocked_by.push(tr!("the fan"));
                 }
             }
             Entry {
@@ -143,7 +150,7 @@ pub fn status(root: &Root) -> Result<Status> {
         .collect();
     if let Some(f) = &fan {
         for pin in &f.pins {
-            busy.push((*pin, "the fan (hwtool fan)".into()));
+            busy.push((*pin, tr!("the fan (hwtool fan)")));
         }
     }
     busy.sort();
@@ -173,9 +180,11 @@ pub fn enable_plan(root: &Root, names: &[String]) -> Result<Plan> {
             .iter()
             .find(|e| &e.interface.name == n)
             .with_context(|| {
-                format!(
-                    "no interface {n}; there are {}",
-                    st.interfaces
+                t!(
+                    "no interface {n}; there are {list}",
+                    n,
+                    list = st
+                        .interfaces
                         .iter()
                         .map(|e| e.interface.name.as_str())
                         .collect::<Vec<_>>()
@@ -183,34 +192,39 @@ pub fn enable_plan(root: &Root, names: &[String]) -> Result<Plan> {
                 )
             })?;
         if !e.blocked_by.is_empty() {
-            bail!(
-                "{n} uses pins or the controller of {}, which is enabled; disable that first",
-                e.blocked_by.join(", ")
-            );
+            bail!(t!(
+                "{n} uses pins or the controller of {others}, which is enabled; disable that first",
+                n,
+                others = e.blocked_by.join(", ")
+            ));
         }
         if let Some(o) = wanted.iter().find(|o| clash(&o.interface, &e.interface)) {
-            bail!(
-                "{n} and {} share pins or a controller; enable only one of them",
-                o.interface.name
-            );
+            bail!(t!(
+                "{n} and {other} share pins or a controller; enable only one of them",
+                n,
+                other = o.interface.name
+            ));
         }
         wanted.push(e);
     }
     let before = BootEnv::parse(&root.read(ENV_FILE)?);
     let mut env = before.clone();
     let mut users = env.list("user_overlays");
-    let mut p = Plan::new(format!("Enable pin header interfaces: {}", names.join(" ")));
+    let mut p = Plan::new(t!(
+        "Enable pin header interfaces: {names}",
+        names = names.join(" ")
+    ));
     for e in wanted.iter().filter(|e| !e.enabled) {
         let n = overlay_name(&e.interface.name);
         let src = format!("{DATA_DIR}/{}/{}.dtbo", st.board, e.interface.name);
         if !root.exists(&src) {
-            bail!("{src} is missing from the hwtool package");
+            bail!(t!("{src} is missing from the hwtool package", src));
         }
         p.run(
-            format!(
-                "Install {} (pins {})",
-                e.interface.title,
-                pin_list(&e.interface)
+            t!(
+                "Install {title} (pins {pins})",
+                title = e.interface.title,
+                pins = pin_list(&e.interface)
             ),
             &[
                 "install",
@@ -225,27 +239,26 @@ pub fn enable_plan(root: &Root, names: &[String]) -> Result<Plan> {
             users.push(n);
         }
         match e.interface.kind.as_str() {
-            "spi" => p.notices.push(format!(
-                "{}: /dev/spidev devices appear after the reboot (the spidev driver binds to the armbian,spi-dev nodes).",
-                e.interface.title
+            "spi" => p.notices.push(t!(
+                "{title}: /dev/spidev devices appear after the reboot (the spidev driver binds to the armbian,spi-dev nodes).",
+                title = e.interface.title
             )),
-            "w1" => p.notices.push(
+            "w1" => p.notices.push(t!(
                 "1-Wire needs a pull-up resistor (about 4.7 kOhm) from the data pin to 3.3 V; devices appear in /sys/bus/w1/devices."
-                    .into(),
-            ),
+            )),
             _ => {}
         }
     }
     env.set_list("user_overlays", &users);
     if env != before {
         p.step(
-            format!("Back up {ENV_FILE}"),
+            t!("Back up {path}", path = ENV_FILE),
             Action::Backup {
                 path: ENV_FILE.into(),
             },
         );
         p.step(
-            format!("Enable them in {ENV_FILE}"),
+            t!("Enable them in {path}", path = ENV_FILE),
             Action::WriteFile {
                 path: ENV_FILE.into(),
                 content: env.render(),
@@ -253,7 +266,7 @@ pub fn enable_plan(root: &Root, names: &[String]) -> Result<Plan> {
         );
         p.reboot_required = true;
     } else {
-        p.notices.push("They are already enabled.".into());
+        p.notices.push(t!("They are already enabled."));
     }
     Ok(p)
 }
@@ -264,9 +277,9 @@ pub fn disable_plan(root: &Root, names: &[String]) -> Result<Plan> {
     let before = BootEnv::parse(&root.read(ENV_FILE)?);
     let mut env = before.clone();
     let mut users = env.list("user_overlays");
-    let mut p = Plan::new(format!(
-        "Disable pin header interfaces: {}",
-        names.join(" ")
+    let mut p = Plan::new(t!(
+        "Disable pin header interfaces: {names}",
+        names = names.join(" ")
     ));
     let mut files = Vec::new();
     for n in names {
@@ -274,23 +287,23 @@ pub fn disable_plan(root: &Root, names: &[String]) -> Result<Plan> {
             .interfaces
             .iter()
             .find(|e| &e.interface.name == n)
-            .with_context(|| format!("no interface {n}"))?;
+            .with_context(|| t!("no interface {n}", n))?;
         let ov = overlay_name(&e.interface.name);
         if !users.contains(&ov) {
-            bail!("{n} is not enabled");
+            bail!(t!("{name} is not enabled", name = n));
         }
         users.retain(|u| *u != ov);
         files.push(format!("{USER_OVERLAY_DIR}/{ov}.dtbo"));
     }
     env.set_list("user_overlays", &users);
     p.step(
-        format!("Back up {ENV_FILE}"),
+        t!("Back up {path}", path = ENV_FILE),
         Action::Backup {
             path: ENV_FILE.into(),
         },
     );
     p.step(
-        format!("Disable them in {ENV_FILE}"),
+        t!("Disable them in {path}", path = ENV_FILE),
         Action::WriteFile {
             path: ENV_FILE.into(),
             content: env.render(),
@@ -298,7 +311,7 @@ pub fn disable_plan(root: &Root, names: &[String]) -> Result<Plan> {
     );
     let mut rm = vec!["rm", "-f"];
     rm.extend(files.iter().map(String::as_str));
-    p.run("Delete their overlays", &rm);
+    p.run(t!("Delete their overlays"), &rm);
     p.reboot_required = true;
     Ok(p)
 }

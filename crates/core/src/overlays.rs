@@ -15,6 +15,7 @@ use crate::env::BootEnv;
 use crate::plan::{Action, Plan};
 use crate::root::Root;
 use crate::ENV_FILE;
+use crate::{t, tr};
 
 pub const OVERLAY_DIR: &str = "/boot/dtb/rockchip/overlay";
 pub const USER_OVERLAY_DIR: &str = "/boot/overlay-user";
@@ -41,9 +42,10 @@ pub struct Status {
 
 fn load_env(root: &Root) -> Result<BootEnv> {
     if !root.exists(ENV_FILE) {
-        bail!(
-            "{ENV_FILE} does not exist; this system does not boot with boot.scr and armbianEnv.txt"
-        );
+        bail!(t!(
+            "{path} does not exist; this system does not boot with boot.scr and armbianEnv.txt",
+            path = ENV_FILE
+        ));
     }
     Ok(BootEnv::parse(&root.read(ENV_FILE)?))
 }
@@ -144,17 +146,17 @@ pub fn status(root: &Root) -> Result<Status> {
     })
 }
 
-fn env_plan(title: String, before: &BootEnv, after: &BootEnv) -> Plan {
+fn env_plan(title: crate::i18n::Text, before: &BootEnv, after: &BootEnv) -> Plan {
     let mut plan = Plan::new(title);
     if before != after {
         plan.step(
-            format!("Back up {ENV_FILE}"),
+            t!("Back up {path}", path = ENV_FILE),
             Action::Backup {
                 path: ENV_FILE.into(),
             },
         );
         plan.step(
-            format!("Write the new {ENV_FILE}"),
+            t!("Write the new {path}", path = ENV_FILE),
             Action::WriteFile {
                 path: ENV_FILE.into(),
                 content: after.render(),
@@ -180,36 +182,41 @@ pub fn enable(root: &Root, names: &[String]) -> Result<Plan> {
         validate_name(name)?;
         if let Some(file) = resolve_kernel(root, &prefixes, name) {
             if kernel_list.contains(name) {
-                notices.push(format!("{name} is already enabled"));
+                notices.push(t!("{name} is already enabled", name));
             } else {
                 kernel_list.push(name.clone());
-                notices.push(format!("{name}: boot.scr will load {file}"));
+                notices.push(t!("{name}: boot.scr will load {file}", name, file));
             }
         } else if let Some(file) = users.get(name) {
             if user_list.contains(name) {
-                notices.push(format!("{name} is already enabled"));
+                notices.push(t!("{name} is already enabled", name));
             } else {
                 user_list.push(name.clone());
-                notices.push(format!("{name}: boot.scr will load {file}"));
+                notices.push(t!("{name}: boot.scr will load {file}", name, file));
             }
         } else {
             let avail = available(root, &prefixes);
             let mut list: Vec<String> = avail.keys().cloned().collect();
             list.extend(users.keys().cloned());
             if list.is_empty() {
-                bail!(
+                bail!(t!(
                     "no overlay named {name}: the installed device tree package has no overlays for \
-                     this board (overlay_prefix={})",
-                    prefixes.join(" ")
-                );
+                     this board (overlay_prefix={prefixes})",
+                    name,
+                    prefixes = prefixes.join(" ")
+                ));
             }
-            bail!("no overlay named {name}; available: {}", list.join(", "));
+            bail!(t!(
+                "no overlay named {name}; available: {list}",
+                name,
+                list = list.join(", ")
+            ));
         }
     }
     env.set_list("overlays", &kernel_list);
     env.set_list("user_overlays", &user_list);
     let mut plan = env_plan(
-        format!("Enable overlays: {}", names.join(" ")),
+        t!("Enable overlays: {names}", names = names.join(" ")),
         &before,
         &env,
     );
@@ -229,13 +236,13 @@ pub fn disable(root: &Root, names: &[String]) -> Result<Plan> {
         kernel_list.retain(|n| n != name);
         user_list.retain(|n| n != name);
         if k == kernel_list.len() + user_list.len() {
-            bail!("{name} is not enabled");
+            bail!(t!("{name} is not enabled", name));
         }
     }
     env.set_list("overlays", &kernel_list);
     env.set_list("user_overlays", &user_list);
     Ok(env_plan(
-        format!("Disable overlays: {}", names.join(" ")),
+        t!("Disable overlays: {names}", names = names.join(" ")),
         &before,
         &env,
     ))
@@ -251,7 +258,10 @@ fn validate_name(name: &str) -> Result<()> {
         || name.starts_with('.')
         || name.starts_with('-')
     {
-        bail!("invalid overlay name {name:?}");
+        bail!(t!(
+            "invalid overlay name {name}",
+            name = format!("{name:?}")
+        ));
     }
     Ok(())
 }
@@ -306,19 +316,19 @@ pub fn ensure_dtc(root: &Root, exec: &mut dyn crate::exec::Executor, p: &mut Pla
         ];
         let out = exec
             .capture(&sim)
-            .context("apt cannot resolve device-tree-compiler")?;
+            .context(t!("apt cannot resolve device-tree-compiler"))?;
         let removals: Vec<&str> = out
             .lines()
             .filter(|l| l.starts_with("Remv ") || l.starts_with("Purg "))
             .collect();
         if !removals.is_empty() {
-            bail!(
-                "installing device-tree-compiler would also remove: {}",
-                removals.join("; ")
-            );
+            bail!(t!(
+                "installing device-tree-compiler would also remove: {removals}",
+                removals = removals.join("; ")
+            ));
         }
         p.run(
-            "Install the device tree compiler",
+            t!("Install the device tree compiler"),
             &[
                 "apt-get",
                 "install",
@@ -328,7 +338,7 @@ pub fn ensure_dtc(root: &Root, exec: &mut dyn crate::exec::Executor, p: &mut Pla
             ],
         );
         let at = p.steps.len() - 1;
-        p.steps[at].details = std::iter::once("apt resolves:".to_string())
+        p.steps[at].details = std::iter::once(tr!("apt resolves:"))
             .chain(
                 out.lines()
                     .filter(|l| l.starts_with("Inst "))
@@ -348,39 +358,48 @@ pub fn add_plan(root: &Root, exec: &mut dyn crate::exec::Executor, file: &str) -
     let path = std::path::Path::new(file);
     let name = match (path.file_stem(), path.extension().and_then(|e| e.to_str())) {
         (Some(stem), Some("dts" | "dtso")) => stem.to_string_lossy().into_owned(),
-        _ => bail!("{file}: an overlay source ends in .dts or .dtso"),
+        _ => bail!(t!("{file}: an overlay source ends in .dts or .dtso", file)),
     };
     validate_name(&name)?;
-    let data = std::fs::read(path).with_context(|| format!("cannot read {file}"))?;
+    let data = std::fs::read(path).with_context(|| t!("cannot read {path}", path = file))?;
     let src = String::from_utf8_lossy(&data);
     if !src.contains("/plugin/") {
-        bail!("{file} is not an overlay: it has no /plugin/ line");
+        bail!(t!(
+            "{file} is not an overlay: it has no /plugin/ line",
+            file
+        ));
     }
     if src.lines().any(|l| l.trim_start().starts_with("#include")) {
-        bail!(
+        bail!(t!(
             "{file} uses #include, which needs the kernel headers and the C preprocessor; \
-             compile it with armbian-add-overlay, then enable it here"
-        );
+             compile it with armbian-add-overlay, then enable it here",
+            file
+        ));
     }
     let dst = format!("{USER_OVERLAY_DIR}/{name}.dtbo");
     if root.exists(&dst) {
-        bail!("{dst} already exists; remove it first with 'hwtool overlays remove {name}'");
+        bail!(t!(
+            "{dst} already exists; remove it first with 'hwtool overlays remove {name}'",
+            dst,
+            name
+        ));
     }
     let wanted = overlay_compatibles(&src);
     let board = board_compatibles(root);
     let mut notices = Vec::new();
     if !wanted.is_empty() {
         if board.is_empty() {
-            notices.push(format!(
-                "Could not read the board's compatible strings; not checked against {}.",
-                wanted.join(", ")
+            notices.push(t!(
+                "Could not read the board's compatible strings; not checked against {wanted}.",
+                wanted = wanted.join(", ")
             ));
         } else if !wanted.iter().any(|w| board.contains(w)) {
-            bail!(
-                "{file} is for {}, and this board is {}",
-                wanted.join(", "),
-                board.join(", ")
-            );
+            bail!(t!(
+                "{file} is for {wanted}, and this board is {board}",
+                file,
+                wanted = wanted.join(", "),
+                board = board.join(", ")
+            ));
         }
     }
     let before = load_env(root)?;
@@ -391,29 +410,32 @@ pub fn add_plan(root: &Root, exec: &mut dyn crate::exec::Executor, file: &str) -
     }
     env.set_list("user_overlays", &users);
 
-    let mut p = Plan::new(format!("Add the user overlay {name} from {file}"));
+    let mut p = Plan::new(t!("Add the user overlay {name} from {file}", name, file));
     ensure_dtc(root, exec, &mut p)?;
     let tmp = format!("/run/hwtool/{name}.dtbo");
-    p.run("Make the work directory", &["mkdir", "-p", "/run/hwtool"]);
     p.run(
-        format!("Compile {file} (content {})", fnv(&data)),
+        t!("Make the work directory"),
+        &["mkdir", "-p", "/run/hwtool"],
+    );
+    p.run(
+        t!("Compile {file} (content {hash})", file, hash = fnv(&data)),
         &[
             "dtc", "-@", "-q", "-I", "dts", "-O", "dtb", "-o", &tmp, file,
         ],
     );
     let install_at = p.steps.len();
     p.run(
-        format!("Install it as {dst}"),
+        t!("Install it as {dst}", dst),
         &["install", "-D", "-m", "0644", &tmp, &dst],
     );
     p.step(
-        format!("Back up {ENV_FILE}"),
+        t!("Back up {path}", path = ENV_FILE),
         Action::Backup {
             path: ENV_FILE.into(),
         },
     );
     p.step(
-        format!("Enable it in {ENV_FILE}"),
+        t!("Enable it in {path}", path = ENV_FILE),
         Action::WriteFile {
             path: ENV_FILE.into(),
             content: env.render(),
@@ -423,14 +445,14 @@ pub fn add_plan(root: &Root, exec: &mut dyn crate::exec::Executor, file: &str) -
     p.on_failure(
         install_at,
         last,
-        format!("Remove {dst}"),
+        t!("Remove {path}", path = dst),
         Action::Run {
             argv: vec!["rm".into(), "-f".into(), dst.clone()],
         },
     );
     p.notices = notices;
     p.notices
-        .push(format!("boot.scr will load {dst} at the next boot."));
+        .push(t!("boot.scr will load {dst} at the next boot.", dst));
     p.reboot_required = true;
     Ok(p)
 }
@@ -441,26 +463,28 @@ pub fn remove_plan(root: &Root, name: &str) -> Result<Plan> {
     validate_name(name)?;
     let dst = format!("{USER_OVERLAY_DIR}/{name}.dtbo");
     if !root.exists(&dst) {
-        bail!(
-            "{dst} does not exist; only overlays in {USER_OVERLAY_DIR} can be removed \
-             (kernel overlays can only be disabled)"
-        );
+        bail!(t!(
+            "{dst} does not exist; only overlays in {dir} can be removed \
+             (kernel overlays can only be disabled)",
+            dst,
+            dir = USER_OVERLAY_DIR
+        ));
     }
     let before = load_env(root)?;
     let mut env = before.clone();
     let mut users = env.list("user_overlays");
     users.retain(|n| n != name);
     env.set_list("user_overlays", &users);
-    let mut p = Plan::new(format!("Remove the user overlay {name}"));
+    let mut p = Plan::new(t!("Remove the user overlay {name}", name));
     if env != before {
         p.step(
-            format!("Back up {ENV_FILE}"),
+            t!("Back up {path}", path = ENV_FILE),
             Action::Backup {
                 path: ENV_FILE.into(),
             },
         );
         p.step(
-            format!("Disable it in {ENV_FILE}"),
+            t!("Disable it in {path}", path = ENV_FILE),
             Action::WriteFile {
                 path: ENV_FILE.into(),
                 content: env.render(),
@@ -468,10 +492,10 @@ pub fn remove_plan(root: &Root, name: &str) -> Result<Plan> {
         );
     }
     p.step(
-        format!("Back up {dst}"),
+        t!("Back up {path}", path = dst),
         Action::Backup { path: dst.clone() },
     );
-    p.run(format!("Delete {dst}"), &["rm", "-f", &dst]);
+    p.run(t!("Delete {path}", path = dst), &["rm", "-f", &dst]);
     p.reboot_required = true;
     Ok(p)
 }

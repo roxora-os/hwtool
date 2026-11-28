@@ -28,10 +28,12 @@ use serde::{Deserialize, Serialize};
 use crate::board::Board;
 use crate::env::BootEnv;
 use crate::exec::Executor;
+use crate::i18n::{Lazy, Text};
 use crate::overlays::USER_OVERLAY_DIR;
 use crate::plan::{Action, Plan};
 use crate::root::Root;
 use crate::ENV_FILE;
+use crate::{nt, t, tr};
 
 pub const CONF: &str = "/etc/hwtool/fan.json";
 pub const SOURCE: &str = "/etc/hwtool/fan.dtso";
@@ -59,7 +61,7 @@ const CONNECTORS: &[Connector] = &[
         group: "pwm2m1_ch5",
         period_ns: 60000,
         pins: &[],
-        about: "the board's 2-pin fan connector (PWM2 channel 5)",
+        about: nt!("the board's 2-pin fan connector (PWM2 channel 5)"),
     },
     Connector {
         board: "armsom-cm5-io",
@@ -68,7 +70,7 @@ const CONNECTORS: &[Connector] = &[
         group: "pwm2m2_ch6",
         period_ns: 50000,
         pins: &[28],
-        about: "the carrier's fan connector CN32 (PWM2 channel 6, shared with header pin 28)",
+        about: nt!("the carrier's fan connector CN32 (PWM2 channel 6, shared with header pin 28)"),
     },
 ];
 
@@ -92,35 +94,47 @@ pub fn parse_curve(s: &str) -> Result<Vec<(u32, u32)>> {
     let mut v: Vec<(u32, u32)> = Vec::new();
     for part in s.split(',').map(str::trim).filter(|p| !p.is_empty()) {
         let (t, d) = part.split_once(':').with_context(|| {
-            format!("{part}: a point is TEMPERATURE:PERCENT, for example 60:50")
+            t!(
+                "{part}: a point is TEMPERATURE:PERCENT, for example 60:50",
+                part
+            )
         })?;
         let t: u32 = t
             .trim()
             .parse()
-            .with_context(|| format!("{part}: bad temperature"))?;
+            .with_context(|| t!("{part}: bad temperature", part))?;
         let d: u32 = d
             .trim()
             .trim_end_matches('%')
             .parse()
-            .with_context(|| format!("{part}: bad percentage"))?;
+            .with_context(|| t!("{part}: bad percentage", part))?;
         if !(30..=100).contains(&t) {
-            bail!("{part}: temperatures are 30 to 100 C");
+            bail!(t!("{part}: temperatures are 30 to 100 C", part));
         }
         if d > 100 {
-            bail!("{part}: the fan speed is 0 to 100 %");
+            bail!(t!("{part}: the fan speed is 0 to 100 %", part));
         }
         if let Some((pt, pd)) = v.last() {
             if t <= *pt {
-                bail!("{part}: temperatures must go up from point to point");
+                bail!(t!(
+                    "{part}: temperatures must go up from point to point",
+                    part
+                ));
             }
             if d < *pd {
-                bail!("{part}: the fan speed must not go down as the temperature goes up");
+                bail!(t!(
+                    "{part}: the fan speed must not go down as the temperature goes up",
+                    part
+                ));
             }
         }
         v.push((t, d));
     }
     if v.is_empty() || v.len() > 8 {
-        bail!("a curve has 1 to 8 points, for example {DEFAULT_CURVE}");
+        bail!(t!(
+            "a curve has 1 to 8 points, for example {curve}",
+            curve = DEFAULT_CURVE
+        ));
     }
     Ok(v)
 }
@@ -170,14 +184,18 @@ pub fn sources(root: &Root) -> Result<Vec<(String, String)>> {
     let board = Board::detect(root)?;
     let mut v = Vec::new();
     if let Some(c) = CONNECTORS.iter().find(|c| c.board == board.board) {
-        v.push(("fan".to_string(), c.about.to_string()));
+        v.push(("fan".to_string(), Text::later(c.about).into_string()));
     }
     if let Ok(st) = crate::interfaces::status(root) {
         for e in st.interfaces.iter().filter(|e| e.interface.kind == "pwm") {
             let pins: Vec<String> = e.interface.pins.iter().map(|p| p.pin.to_string()).collect();
             v.push((
                 e.interface.name.clone(),
-                format!("{} on header pin {}", e.interface.title, pins.join(", ")),
+                tr!(
+                    "{title} on header pin {pins}",
+                    title = e.interface.title,
+                    pins = pins.join(", ")
+                ),
             ));
         }
     }
@@ -201,15 +219,19 @@ pub fn enable_plan(
     let pwm = match pwm {
         Some(p) => p.to_string(),
         None if connector.is_some() => "fan".to_string(),
-        None => bail!(
-            "{} has no fan connector hwtool knows; name a header PWM function with --pwm",
-            board.board_name
-        ),
+        None => bail!(t!(
+            "{board} has no fan connector hwtool knows; name a header PWM function with --pwm",
+            board = board.board_name
+        )),
     };
     let ifs = crate::interfaces::status(root)?;
     let (compatible, node, group, period, pins) = if pwm == "fan" {
-        let c = connector
-            .with_context(|| format!("{} has no fan connector hwtool knows", board.board_name))?;
+        let c = connector.with_context(|| {
+            t!(
+                "{board} has no fan connector hwtool knows",
+                board = board.board_name
+            )
+        })?;
         (
             c.compatible.to_string(),
             c.node.to_string(),
@@ -223,9 +245,10 @@ pub fn enable_plan(
             .iter()
             .find(|e| e.interface.name == pwm && e.interface.kind == "pwm")
             .with_context(|| {
-                format!(
-                    "{pwm} is not a PWM function of this board; there are: {}",
-                    sources(root)
+                t!(
+                    "{pwm} is not a PWM function of this board; there are: {list}",
+                    pwm,
+                    list = sources(root)
                         .unwrap_or_default()
                         .iter()
                         .map(|s| s.0.as_str())
@@ -245,7 +268,7 @@ pub fn enable_plan(
                 .groups
                 .first()
                 .cloned()
-                .context("no pin group")?,
+                .context(t!("no pin group"))?,
             // 25 kHz, the PWM frequency of 4-pin PC fans.
             40000,
             e.interface.pins.iter().map(|p| p.pin).collect(),
@@ -262,17 +285,21 @@ pub fn enable_plan(
         .map(|e| e.interface.name.clone())
         .collect();
     if !clash.is_empty() {
-        bail!(
-            "{pwm} uses the pins or the PWM channel of {}, which is enabled; disable it first",
-            clash.join(", ")
-        );
+        bail!(t!(
+            "{pwm} uses the pins or the PWM channel of {others}, which is enabled; disable it first",
+            pwm,
+            others = clash.join(", ")
+        ));
     }
     if ifs
         .interfaces
         .iter()
         .any(|e| e.enabled && e.interface.name == pwm)
     {
-        bail!("{pwm} is enabled as a plain PWM output; disable it with 'hwtool interfaces disable {pwm}' first");
+        bail!(t!(
+            "{pwm} is enabled as a plain PWM output; disable it with 'hwtool interfaces disable {pwm}' first",
+            pwm
+        ));
     }
     let src = overlay(&compatible, &node, &group, period, &curve);
     let conf = Conf {
@@ -290,42 +317,53 @@ pub fn enable_plan(
     }
     env.set_list("user_overlays", &users);
 
-    let mut p = Plan::new(format!(
-        "Drive a fan on {} from the SoC temperature: {}",
-        if pwm == "fan" {
-            "the fan connector".to_string()
-        } else {
-            pwm.clone()
-        },
-        curve
+    let on = if pwm == "fan" {
+        t!("the fan connector")
+    } else {
+        pwm.as_str().into()
+    };
+    let points: Vec<Text> = curve
+        .iter()
+        .map(|(t, d)| t!("{d}% at {t} C", d, t))
+        .collect();
+    let points = Lazy(|| {
+        points
             .iter()
-            .map(|(t, d)| format!("{d}% at {t} C"))
+            .map(|p| p.to_string())
             .collect::<Vec<_>>()
             .join(", ")
+    });
+    let mut p = Plan::new(t!(
+        "Drive a fan on {on} from the SoC temperature: {points}",
+        on,
+        points
     ));
     crate::overlays::ensure_dtc(root, exec, &mut p)?;
     p.step(
-        format!("Write the overlay source {SOURCE}"),
+        t!("Write the overlay source {path}", path = SOURCE),
         Action::WriteFile {
             path: SOURCE.into(),
             content: src,
         },
     );
-    p.run("Make the work directory", &["mkdir", "-p", "/run/hwtool"]);
+    p.run(
+        t!("Make the work directory"),
+        &["mkdir", "-p", "/run/hwtool"],
+    );
     let tmp = "/run/hwtool/hwtool-fan.dtbo";
     p.run(
-        "Compile it",
+        t!("Compile it"),
         &[
             "dtc", "-@", "-q", "-I", "dts", "-O", "dtb", "-o", tmp, SOURCE,
         ],
     );
     let first = p.steps.len();
     p.run(
-        format!("Install it as {dst}"),
+        t!("Install it as {dst}", dst),
         &["install", "-D", "-m", "0644", tmp, &dst],
     );
     p.step(
-        format!("Write {CONF}"),
+        t!("Write {path}", path = CONF),
         Action::WriteFile {
             path: CONF.into(),
             content: serde_json::to_string_pretty(&conf)? + "\n",
@@ -333,13 +371,13 @@ pub fn enable_plan(
     );
     if env != before {
         p.step(
-            format!("Back up {ENV_FILE}"),
+            t!("Back up {path}", path = ENV_FILE),
             Action::Backup {
                 path: ENV_FILE.into(),
             },
         );
         p.step(
-            format!("Enable it in {ENV_FILE}"),
+            t!("Enable it in {path}", path = ENV_FILE),
             Action::WriteFile {
                 path: ENV_FILE.into(),
                 content: env.render(),
@@ -350,20 +388,22 @@ pub fn enable_plan(
     p.on_failure(
         first,
         last,
-        format!("Remove {dst} and {CONF}"),
+        t!("Remove {dst} and {conf}", dst, conf = CONF),
         Action::Run {
             argv: vec!["rm".into(), "-f".into(), dst.clone(), CONF.into()],
         },
     );
-    p.notices.push(format!(
-        "The fan starts at {} C and turns down again {} C below each step. Trip points are on {ZONE}.",
-        curve[0].0,
-        HYSTERESIS_MC / 1000
+    p.notices.push(t!(
+        "The fan starts at {start} C and turns down again {down} C below each step. Trip points are on {zone}.",
+        start = curve[0].0,
+        down = HYSTERESIS_MC / 1000,
+        zone = ZONE
     ));
     if !pins.is_empty() {
-        p.notices.push(format!(
-            "Header pin {} is the fan's now and is not offered for other functions.",
-            pins.iter()
+        p.notices.push(t!(
+            "Header pin {pins} is the fan's now and is not offered for other functions.",
+            pins = pins
+                .iter()
                 .map(u32::to_string)
                 .collect::<Vec<_>>()
                 .join(", ")
@@ -378,22 +418,22 @@ pub fn disable_plan(root: &Root) -> Result<Plan> {
     let before = load_env(root)?;
     let mut env = before.clone();
     let mut users = env.list("user_overlays");
-    let mut p = Plan::new("Stop the kernel driving the fan");
+    let mut p = Plan::new(t!("Stop the kernel driving the fan"));
     if !users.contains(&OVERLAY.to_string()) && !root.exists(CONF) {
-        p.notices.push("hwtool has no fan set up.".into());
+        p.notices.push(t!("hwtool has no fan set up."));
         return Ok(p);
     }
     users.retain(|u| u != OVERLAY);
     env.set_list("user_overlays", &users);
     if env != before {
         p.step(
-            format!("Back up {ENV_FILE}"),
+            t!("Back up {path}", path = ENV_FILE),
             Action::Backup {
                 path: ENV_FILE.into(),
             },
         );
         p.step(
-            format!("Disable it in {ENV_FILE}"),
+            t!("Disable it in {path}", path = ENV_FILE),
             Action::WriteFile {
                 path: ENV_FILE.into(),
                 content: env.render(),
@@ -401,7 +441,7 @@ pub fn disable_plan(root: &Root) -> Result<Plan> {
         );
     }
     p.run(
-        "Delete the overlay and hwtool's fan settings",
+        t!("Delete the overlay and hwtool's fan settings"),
         &[
             "rm",
             "-f",
@@ -441,37 +481,42 @@ fn zone_dir(root: &Root) -> Option<String> {
 /// speed is written to the pwm-fan hwmon's pwm1. Critical trips still work.
 pub fn set_plan(root: &Root, pct: u32) -> Result<Plan> {
     if pct > 100 {
-        bail!("the fan speed is 0 to 100 %");
+        bail!(t!("the fan speed is 0 to 100 %"));
     }
-    let hw = hwmon(root)
-        .context("no pwm-fan device: enable a fan with 'hwtool fan enable' and reboot first")?;
-    let zone = zone_dir(root).with_context(|| format!("no {ZONE} thermal zone"))?;
-    let mut p = Plan::new(format!(
-        "Run the fan at {pct}% until the next boot or 'hwtool fan auto'"
+    let hw = hwmon(root).context(t!(
+        "no pwm-fan device: enable a fan with 'hwtool fan enable' and reboot first"
+    ))?;
+    let zone = zone_dir(root).with_context(|| t!("no {zone} thermal zone", zone = ZONE))?;
+    let mut p = Plan::new(t!(
+        "Run the fan at {pct}% until the next boot or 'hwtool fan auto'",
+        pct
     ));
     p.step(
-        format!("Stop the thermal governor changing it ({zone}/policy: user_space)"),
+        t!(
+            "Stop the thermal governor changing it ({zone}/policy: user_space)",
+            zone
+        ),
         Action::SysfsWrite {
             path: format!("{zone}/policy"),
             value: "user_space".into(),
         },
     );
     p.step(
-        format!("Set the speed ({hw}/pwm1)"),
+        t!("Set the speed ({hw}/pwm1)", hw),
         Action::SysfsWrite {
             path: format!("{hw}/pwm1"),
             value: level(pct).to_string(),
         },
     );
-    p.warnings.push(
-        "The fan no longer follows the temperature until 'hwtool fan auto' or a reboot.".into(),
-    );
+    p.warnings.push(t!(
+        "The fan no longer follows the temperature until 'hwtool fan auto' or a reboot."
+    ));
     Ok(p)
 }
 
 pub fn auto_plan(root: &Root) -> Result<Plan> {
-    let zone = zone_dir(root).with_context(|| format!("no {ZONE} thermal zone"))?;
-    let mut p = Plan::new("Let the thermal governor drive the fan again");
+    let zone = zone_dir(root).with_context(|| t!("no {zone} thermal zone", zone = ZONE))?;
+    let mut p = Plan::new(t!("Let the thermal governor drive the fan again"));
     p.step(
         format!("{zone}/policy: step_wise"),
         Action::SysfsWrite {
