@@ -1,0 +1,1326 @@
+# Messages of hwtool-gtk.
+# This file is distributed under the same license as hwtool (GPL-2.0-only).
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: hwtool-gtk\n"
+"Report-Msgid-Bugs-To: https://github.com/roxora-os/hwtool/issues\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+
+#: crates/gtk/src/main.rs
+msgid "Board"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Overlays"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Pin Header"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Kernel"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Boot"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "CPU"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Memory"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Devices"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "NPU"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "do not run this app as root; it asks for the administrator password when it changes something"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "About Hardware Tool"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Main Menu"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Hardware Tool"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "A change is running. Do not switch the board off and do not close this window."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Roxora Project"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "translator-credits"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "A Change Is Running"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Wait until it has finished. Closing the window would not stop it, and you would not see whether it worked."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Write the Bootloader?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Not Possible"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "cannot run {program}: {error}"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "unexpected output from hwtool: {error}"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Wait until it has finished."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "hwtool will do exactly this, as administrator. Read it before you go on."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Cancel"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Go Ahead"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Apply"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "cannot start {program}: {error}"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "{percent} %"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "{percent} %, {detail}"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Output"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Close"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Applying the Change"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Nothing Was Changed"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "The Change Failed"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Change Applied"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Board Not Recognised"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid ""
+"Hardware Tool works on Roxora images for the boards Roxora supports (Radxa ROCK 4D, ArmSoM CM5-IO). It reads /etc/armbian-release, which the board support package installs.\n"
+"\n"
+"{error}"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Not Used on UEFI Images"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "This system starts from UEFI firmware and GRUB. {why}."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Not Available"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "read and write for the group"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "read only for the group"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "write only for the group"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "read and write for everyone"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "read only for everyone"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "write only for everyone"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "owner only"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid ", "
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "SD card"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "NVMe drive"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "USB drive"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "SATA drive"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Disk"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Running system"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "SPI flash"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Model"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Board name"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "SoC"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Branch"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "unknown"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Kernel for the next boot"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Bootloader"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "U-Boot package"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "none installed"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Storage"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Boot Options"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Settings in /boot/armbianEnv.txt that boot.scr reads. They take effect at the next boot."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Kernel log level"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "0 is quiet, 7 shows everything"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Serial and display"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Serial port"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Display"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Console"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Boot splash"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Show a logo instead of kernel messages"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Early console"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Kernel messages from the first moment of boot"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Container options"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "cgroup memory and cpuset options for Docker"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Extra kernel arguments"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Kernel command line"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Apply boot options"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Backs up armbianEnv.txt first"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "No boot option was changed."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Change the Boot Options?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "CPUs {cpus}"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "{core} Cores"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "CPUs {cpus} ({name}). Now {min} MHz to {max} MHz, governor {governor}."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Governor"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Lowest frequency"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Highest frequency"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Now and at every boot"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Change the CPU Frequency?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Settings applied at boot"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Reset"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Reset the CPU Frequency?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "No Overlays for This Board"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "The installed device tree package has no overlays with the prefix {prefixes}. You can add your own from a .dts or .dtso file."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid " or "
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Add Overlay…"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Overlays change the device tree the kernel starts with, for example to turn on a UART or I2C bus. U-Boot applies them at the next boot."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Remove this user overlay"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Remove the User Overlay?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "User"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Enabled but Missing"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "boot.scr skips these: no file exists for them."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Add an overlay"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Compile a .dts or .dtso file and enable it"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Add…"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Apply changes"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Prefixes: {prefixes}. Takes effect after a reboot."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "No overlay was turned on or off."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Change Overlays?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Device tree overlay sources"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Add an Overlay"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Add the Overlay?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Branches"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "A branch is a kernel, its device tree and its U-Boot, from the Armbian repository."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "In use, kernel {kernel}"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Not installed"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Installed, not in use"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "In use"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "not installed"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Switch Branch"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Installs the other branch's packages, removes the old kernel packages and keeps them as files so you can go back. The bootloader on the boot device is not rewritten."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Keep the old kernel installed"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Lets you boot the old kernel again by hand if the new one does not start"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Switch"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Needs a reboot"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Switch to the {branch} Kernel?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Previous Branch"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Go back to {branch}"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Go back to the previous branch"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "The last switch, to {branch}, did not finish"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Last switch: {from} to {to}"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Revert"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Revert the Kernel Branch?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Kernel Headers"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "DKMS needs the headers of the running kernel to build its modules for each new kernel."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "DKMS modules"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Kernel headers"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Remove"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Install"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Install the Kernel Headers?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Remove the Kernel Headers?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Updates"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Holding keeps apt from upgrading the kernel, device tree, U-Boot and firmware packages. Kernel security fixes do not arrive while they are held."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Kernel packages"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Upgraded by apt"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Hold"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Held: {packages}"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Release"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Hold the Kernel Packages?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Release the Kernel Packages?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Write the Bootloader"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Writes U-Boot from the installed U-Boot package with the package's own writer. If the write is interrupted the board may need recovery in Maskrom mode."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Write to"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Allow the device the system runs from"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Replaces the bootloader this system starts with"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Write bootloader"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Write"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Move the System"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Erases the chosen drive, copies the running system to it and makes it bootable. The SD card is not changed. USB drives need U-Boot in SPI flash."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Copy to"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Also write U-Boot to SPI flash"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "For NVMe: U-Boot in SPI flash then starts the drive"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Erase and copy"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Everything on the chosen drive is lost"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Erase"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Erase {device} and Copy the System?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "{kernel} (branch {branch})"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Running now"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Driver and Device"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "rocket (mainline)"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "rknpu (vendor)"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "built into the kernel"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "not in this kernel"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Loaded"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Not loaded"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "NPU core"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "None in the device tree"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Accelerator device"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "None in /dev/accel"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "charsiu runs language models on the NPU through the rocket driver. Models are not part of the package: fetch one with charsiu pull."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Available"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "{version} from {origin}"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "no package in the configured repositories"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "charsiu {version} is installed"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Remove charsiu?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Install charsiu"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "From the Armbian repository, with apt"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "apt has no charsiu package: is the Armbian repository enabled?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Install charsiu?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Functions of the 40-pin header. Each one is a device tree overlay that boot.scr applies at the next boot. Functions that share pins cannot be on together."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Pins {pins}"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "In use by {functions}"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Turn On This Function?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Turn Off This Function?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Used by the Board"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "These pins are taken by the board itself and are not offered."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Pin {pin}"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Installed"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Available now"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Swap"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Swap in use now. zram keeps compressed memory in memory and is used before the swap file."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "No swap in use"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Compressed memory (zram)"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "{size}, {used} used, priority {priority}"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Swap File"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "{file}, made by cloud-init at the first boot. The size can be up to twice the memory and must leave a quarter of the system drive free."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Size"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "No swap file"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "New size"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Resize the swap file"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Make a swap file"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Resize"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Make"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Change the Swap File?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Remove the swap file"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Stops swapping to it and deletes it"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Remove the Swap File?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Swappiness"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "How readily the kernel moves memory to swap, 0 to 200. The default is 60."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Change the Swappiness?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "LEDs"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "What makes each LED light up. Kept across reboots by armbian-led-state."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "What makes each LED light up. Kept across reboots by hwtool."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Change the LED?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Temperatures"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "{kind} at {temp} °C"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Trips: {trips}"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Wi-Fi Country"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "The country whose radio rules Wi-Fi follows: a two-letter ISO 3166 code such as DE or US."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Unknown (iw is not installed)"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Country code"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Let the Wi-Fi driver follow it"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "The aic8800 driver otherwise uses its own permissive rules. Not yet tried on a board."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Set the Wi-Fi Country?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "SPI flash ({device})"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "{kind} ({device})"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "In the U-Boot package"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "no version found"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "No U-Boot"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Starts here"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Up to date"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Older"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Newer"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Different"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Needs administrator"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Update the bootloader"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Writes the package's U-Boot to {device}"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Update"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Update the Bootloader?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Bootloader Version"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "The U-Boot on each boot device, compared with the installed U-Boot package."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Read the boot devices"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Reading them needs the administrator password"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Check"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Cannot Read the Boot Devices"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Boot Order"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "The order in which U-Boot looks for a system to start. In U-Boot's device tree mmc0 is the SD card; mmc1 is the eMMC."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Built in"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Not possible on this board."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Saved"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Try first"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Save the boot order"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Saved in U-Boot's environment in SPI flash"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Save"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Change the Boot Order?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Use the built-in order"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Erases U-Boot's saved environment"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Use the Built-In Boot Order?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Big CPU cores"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Little CPU cores"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "GPU"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "UEFI Firmware"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "This system starts from the board's UEFI firmware and GRUB. The firmware gives the kernel its device tree; overlays, boot options, U-Boot and migration do not apply."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Firmware"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Unknown"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Device tree"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "DTB override from the EFI system partition ({file})"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "The firmware's own"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Fan"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Speed now"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "No fan driver running"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Fan Control"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "The kernel turns the fan up in steps as the SoC gets warmer, and down again 5 °C below each step. Changes take effect after a reboot."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Fan connector"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Fan on"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Add a step"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Remove this step"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Apply the fan settings"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Turn on fan control"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Writes a device tree overlay; reboot afterwards"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Turn On Fan Control?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Turn off fan control"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Removes the overlay; reboot afterwards"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Turn Off"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Turn Off Fan Control?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Test the Fan"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "A fixed speed until the next boot. The temperature no longer changes it until you choose Automatic."
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Speed (%)"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Run at this speed"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Set"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Run the Fan at a Fixed Speed?"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Automatic"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Let the temperature drive the fan again"
+msgstr ""
+
+#: crates/gtk/src/main.rs
+msgid "Let the Temperature Drive the Fan?"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "hwtool gave no reason"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "hwtool ended without reporting a result"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "hwtool ended with exit status {c}"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "hwtool was stopped by a signal"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "lost contact with hwtool"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "Done"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "Step {n} of {total} failed: {step}"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "The change failed"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "Nothing was changed"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "Step {n} of {total}, {percent} %"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "Step {n} of {total}"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "Waiting for permission to make the change"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "Working"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "Log: {file}"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "Logs: {files}"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "Reboot for the change to take effect."
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "Cleanup done: {title}"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "Cleanup FAILED: {title}"
+msgstr ""
+
+#: crates/gtk/src/progress.rs
+msgid "Cleanup not finished: {title}"
+msgstr ""

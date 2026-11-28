@@ -1,0 +1,2763 @@
+# Messages of hwtool.
+# This file is distributed under the same license as hwtool (GPL-2.0-only).
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: hwtool\n"
+"Report-Msgid-Bugs-To: https://github.com/roxora-os/hwtool/issues\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+
+#: crates/core/src/board.rs
+msgid "{what}: /etc/armbian-release is missing and no known linux-u-boot-<board>-<branch> package is installed"
+msgstr ""
+
+#: crates/core/src/board.rs
+msgid "cannot tell which board this is"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "must be one of {allowed}"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "kernel log level on the console, 0 (quiet) to 7 (everything)"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "where the kernel console goes: serial, display or both"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "boot splash: true or false"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "early console output: on or off"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "cgroup memory and cpuset options on the command line: on or off"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "extra kernel command line arguments"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "usb-storage quirks, VID:PID:FLAGS separated by commas"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "the U-Boot and device tree packages"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "is longer than 512 characters"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "may not contain {c} (quotes, backslashes, ';', '$', '`' and control characters are refused)"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "'{q}' is not VID:PID:FLAGS (for example 0bda:9210:u)"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "{path} is missing; the boot options cannot be checked against it"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "{key} is changed by {owner}, not by hwtool bootenv"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "hwtool bootenv does not set {key}; it sets {keys}"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "this board's {path} does not read {key}"
+msgstr ""
+
+#: crates/core/src/bootenv.rs crates/core/src/cpu.rs crates/core/src/fan.rs crates/core/src/interfaces.rs crates/core/src/kernel.rs crates/core/src/leds.rs crates/core/src/overlays.rs crates/core/src/swap.rs crates/core/src/wifi.rs
+msgid "Back up {path}"
+msgstr ""
+
+#: crates/core/src/bootenv.rs crates/core/src/overlays.rs
+msgid "Write the new {path}"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "Kernel command line after the reboot: {c}"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "The value is already set; nothing to change."
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "expected KEY=VALUE, got {assignment}"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "{key}: {e}"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "Set {key}={value} in {path}"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "{key} is not set in {path}"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "Remove {key} from {path}"
+msgstr ""
+
+#: crates/core/src/bootenv.rs
+msgid "boot.scr then uses its default, {key}={d}."
+msgstr ""
+
+#: crates/core/src/bootinfo.rs crates/core/src/migrate.rs
+msgid "no U-Boot package is installed"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "hwtool cannot read the boot media; run it as root"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "no U-Boot found on SPI flash, eMMC or SD; use 'hwtool boot write-bootloader --target ...'"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "{dev} already has the installed U-Boot ({version})"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "Update U-Boot on {dev}: {found} is there, the package has {package}"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs crates/cli/src/main.rs
+msgid "none"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "the U-Boot package has no build configuration, so hwtool cannot tell where its environment is"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "this board's U-Boot ({package}) keeps no environment hwtool can write: it is built with {other}, so U-Boot always uses its built-in boot order"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "installed package"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "this board's U-Boot uses a redundant environment, which hwtool does not write"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "{key} is missing"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "no SPI flash is visible"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "the U-Boot package has no SPI image"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "no default environment in the SPI image"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "{device} at {offset}, {size} bytes"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "give the boot targets in order, from: {targets}"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "{target} is not one of U-Boot's boot targets ({targets})"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "Set U-Boot's boot order to: {targets}"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "apt cannot resolve {package}"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "installing {package} would remove packages; hwtool stops here"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "Install fw_setenv (libubootenv-tool)"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs crates/core/src/cpu.rs crates/core/src/fan.rs crates/core/src/wifi.rs
+msgid "Write {path}"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "Write the environment to save (U-Boot's defaults with the new boot_targets)"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "Save it to {device} at {offset}"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "U-Boot uses the saved environment instead of its built-in one from the next boot. 'hwtool boot order reset' erases it again."
+msgstr ""
+
+#: crates/core/src/bootinfo.rs crates/core/src/bootloader.rs
+msgid "{program} is not installed; install the mtd-utils package"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "Erase U-Boot's saved environment on {device}"
+msgstr ""
+
+#: crates/core/src/bootinfo.rs
+msgid "Erase {size} bytes at {offset}"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "{path} is missing: no linux-u-boot-* package is installed, so the bootloader cannot be written"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "the U-Boot package has no write_uboot_platform function: it cannot write SD or eMMC"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "the U-Boot package has no write_uboot_platform_mtd function: this board's U-Boot is not built for SPI flash"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "no SPI flash (MTD device) is visible to the kernel"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "target must be 'spi' or a whole SD/eMMC device such as /dev/mmcblk0"
+msgstr ""
+
+#: crates/core/src/bootloader.rs crates/core/src/out.rs crates/core/src/plan.rs crates/core/src/repack.rs
+msgid "cannot create {path}"
+msgstr ""
+
+#: crates/core/src/bootloader.rs crates/core/src/exec.rs
+msgid "cannot run {prog}"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "the U-Boot package's writer runs {programs}, which hwtool cannot show before it runs; refusing"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "the U-Boot package's writer does something hwtool cannot show before it runs (an absolute command path, an output redirection, exec or an error): {stderr}"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "the U-Boot package's writer refused: {stdout} {stderr}"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "    writer says: {l}"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "the U-Boot package's writer does not write anything: {stdout}"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "'{line}' writes to {device}, not to {allowed}; refusing"
+msgstr ""
+
+#: crates/core/src/bootloader.rs crates/core/src/migrate.rs
+msgid " or "
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "'{line}': {f} does not exist"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "'{line}': cannot read '{a}'"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "'{line}': cannot read size '{v}'"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "'{line}': conv={c} is not supported"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "'{line}': {k}={f} is not supported"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "'{line}': {k}= is not supported"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "'{line}': block size 0"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "'{line}': no if="
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "'{line}': no of="
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "'{line}': option {o} is not supported"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "'{line}': expected a file and a device"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "cannot read '{line}'"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "{path} is missing: install the board's linux-u-boot-<board>-<branch> package first"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "the U-Boot package"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "{pkg} has no write_uboot_platform_mtd function: this board's U-Boot is not built for SPI flash"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "no SPI flash is visible to the kernel (no /sys/class/mtd/mtd0)"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "'{line}' writes {n} bytes, more than the {size} bytes of {dev}"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "Write U-Boot from {pkg} to SPI flash {devices} ({label}, {size} bytes)"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "Write U-Boot to {devices} with {pkg}'s write_uboot_platform_mtd"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "If this write is interrupted, the board may not start from SPI flash any more and may need recovery in maskrom mode."
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "{pkg} has no write_uboot_platform function"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "cannot tell which disk the running system uses"
+msgstr ""
+
+#: crates/core/src/bootloader.rs crates/core/src/migrate.rs
+msgid "{dev} is not a disk on this system"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "{dev} is a {kind} device; U-Boot is written only to whole SD or eMMC devices (/dev/mmcblkN). The boot ROM does not load U-Boot from NVMe, USB or SATA"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "{dev} is the device the running system booted from. Writing U-Boot there replaces the bootloader this system starts with. If that is what you want, add --allow-booted-device"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "'{line}' would write up to byte {end}, past the start of the first partition at byte {start}; refusing to overwrite partition data"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "'{line}' would write past the end of {dev}"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "Write U-Boot from {pkg} to {dev} ({kind})"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "Write U-Boot to {dev} with {pkg}'s write_uboot_platform"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "{dev} has no partitions; U-Boot alone does not make it bootable"
+msgstr ""
+
+#: crates/core/src/bootloader.rs
+msgid "{dev} is the device the running system booted from"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "{path} has no policies: this kernel does not scale the CPU frequency"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "Write {unit}, which applies hwtool's settings at boot"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "Reload systemd"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "Enable {unit}"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "Set the {policy} governor to {g}"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "Set {policy} {what} to {mhz} MHz"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "no cpufreq policy {policy}; there are {list}"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "give --governor, --min or --max"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "{policy} offers the governors {list}, not {g}"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "{policy} offers {list} kHz, not {f}"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "the minimum ({lo} MHz) would be above the maximum ({hi} MHz)"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "cores"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "Set CPU frequency for {policy} ({core} CPUs {cpus})"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "Write {unit}, which applies it at boot"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "The cores will run at their top frequency all the time. That makes the board hotter; without a heatsink or fan it may throttle or become unstable."
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "Remove hwtool's CPU frequency settings"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "hwtool has no CPU frequency settings on this system."
+msgstr ""
+
+#: crates/core/src/cpu.rs crates/core/src/overlays.rs
+msgid "Remove {path}"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "Disable {unit}"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "The kernel's defaults apply again after the next reboot."
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "Apply hwtool's saved CPU and LED settings"
+msgstr ""
+
+#: crates/core/src/cpu.rs
+msgid "{path} names {name}, which this system does not have"
+msgstr ""
+
+#: crates/core/src/exec.rs
+msgid "    for progress, run with: {options}"
+msgstr ""
+
+#: crates/core/src/exec.rs
+msgid "empty command"
+msgstr ""
+
+#: crates/core/src/exec.rs
+msgid "waiting for {prog}"
+msgstr ""
+
+#: crates/core/src/exec.rs
+msgid "{command} exited with {status}"
+msgstr ""
+
+#: crates/core/src/exec.rs
+msgid "{command} exited with {status}: {stderr}"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "the board's 2-pin fan connector (PWM2 channel 5)"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "the carrier's fan connector CN32 (PWM2 channel 6, shared with header pin 28)"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "{part}: a point is TEMPERATURE:PERCENT, for example 60:50"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "{part}: bad temperature"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "{part}: bad percentage"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "{part}: temperatures are 30 to 100 C"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "{part}: the fan speed is 0 to 100 %"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "{part}: temperatures must go up from point to point"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "{part}: the fan speed must not go down as the temperature goes up"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "a curve has 1 to 8 points, for example {curve}"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "{title} on header pin {pins}"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "{board} has no fan connector hwtool knows; name a header PWM function with --pwm"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "{board} has no fan connector hwtool knows"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "{pwm} is not a PWM function of this board; there are: {list}"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "no pin group"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "{pwm} uses the pins or the PWM channel of {others}, which is enabled; disable it first"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "{pwm} is enabled as a plain PWM output; disable it with 'hwtool interfaces disable {pwm}' first"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "the fan connector"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "{d}% at {t} C"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "Drive a fan on {on} from the SoC temperature: {points}"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "Write the overlay source {path}"
+msgstr ""
+
+#: crates/core/src/fan.rs crates/core/src/overlays.rs
+msgid "Make the work directory"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "Compile it"
+msgstr ""
+
+#: crates/core/src/fan.rs crates/core/src/overlays.rs
+msgid "Install it as {dst}"
+msgstr ""
+
+#: crates/core/src/fan.rs crates/core/src/overlays.rs
+msgid "Enable it in {path}"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "Remove {dst} and {conf}"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "The fan starts at {start} C and turns down again {down} C below each step. Trip points are on {zone}."
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "Header pin {pins} is the fan's now and is not offered for other functions."
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "Stop the kernel driving the fan"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "hwtool has no fan set up."
+msgstr ""
+
+#: crates/core/src/fan.rs crates/core/src/overlays.rs
+msgid "Disable it in {path}"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "Delete the overlay and hwtool's fan settings"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "the fan speed is 0 to 100 %"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "no pwm-fan device: enable a fan with 'hwtool fan enable' and reboot first"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "no {zone} thermal zone"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "Run the fan at {pct}% until the next boot or 'hwtool fan auto'"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "Stop the thermal governor changing it ({zone}/policy: user_space)"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "Set the speed ({hw}/pwm1)"
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "The fan no longer follows the temperature until 'hwtool fan auto' or a reboot."
+msgstr ""
+
+#: crates/core/src/fan.rs
+msgid "Let the thermal governor drive the fan again"
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "hwtool has no pin header interfaces for {board} ({path} is missing)"
+msgstr ""
+
+#: crates/core/src/interfaces.rs crates/core/src/overlays.rs crates/core/src/plan.rs crates/core/src/repack.rs crates/core/src/root.rs
+msgid "cannot read {path}"
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "{path} is for {index}, not {board}"
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "the fan"
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "the fan (hwtool fan)"
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "no interface {n}; there are {list}"
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "{n} uses pins or the controller of {others}, which is enabled; disable that first"
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "{n} and {other} share pins or a controller; enable only one of them"
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "Enable pin header interfaces: {names}"
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "{src} is missing from the hwtool package"
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "Install {title} (pins {pins})"
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "{title}: /dev/spidev devices appear after the reboot (the spidev driver binds to the armbian,spi-dev nodes)."
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "1-Wire needs a pull-up resistor (about 4.7 kOhm) from the data pin to 3.3 V; devices appear in /sys/bus/w1/devices."
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "Enable them in {path}"
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "They are already enabled."
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "Disable pin header interfaces: {names}"
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "no interface {n}"
+msgstr ""
+
+#: crates/core/src/interfaces.rs crates/core/src/overlays.rs
+msgid "{name} is not enabled"
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "Disable them in {path}"
+msgstr ""
+
+#: crates/core/src/interfaces.rs
+msgid "Delete their overlays"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "cannot ask apt about {pkg}"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "{board} supports the kernel branches {branches}; {target} is not one of them"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "the kernel packages are held ({held}); release them first with 'hwtool kernel unhold', then switch"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "this system already runs the {target} branch ({kernel})"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "{file} is damaged; not using it"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "{pkg} {version} from {file}"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "apt has no installable version of {packages}. The Armbian repository may not publish this branch for {board}, or the package lists are out of date (run apt-get update)"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Save {name} {version} for 'hwtool kernel revert'"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "installing the {target} packages would also remove {packages}; hwtool stops here. Check with: {command}"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "removing the old kernel packages would also remove {packages}; hwtool stops here. Use --keep-old, or check with: {command}"
+msgstr ""
+
+#: crates/core/src/kernel.rs crates/core/src/npu.rs crates/cli/src/main.rs
+msgid "unknown"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Switch {board} from kernel branch {from} to {target}"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Refresh the package lists"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Record the switch as pending in {path}"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Install the {target} kernel, device tree and U-Boot packages"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Check that the new kernel and its device tree are in place"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Set overlay_prefix for the {target} device tree package"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Remove the old kernel and device tree packages"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Record the finished switch in {path} for 'hwtool kernel revert'"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Remove the packages saved by earlier switches"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Put back {path} from this run's backup"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Purge the {target} packages this switch installed"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Reinstall the old packages so /boot points at the old kernel again"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Show where /boot points now"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "overlays={overlays} was set for the {from} device tree. Overlay names differ between branches; check them with 'hwtool overlays list' after the switch"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "charsiu {version} is installed. It needs the edge kernel's rocket driver and will not work on the {target} branch until you go back ('hwtool kernel revert')."
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "The U-Boot on the boot device is not rewritten. To write the new {package} run 'hwtool boot write-bootloader'."
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "apt no longer offers this version; installing {f} (saved by the last switch)."
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "To go back: 'hwtool kernel revert' (or 'hwtool kernel switch {from}')."
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "apt cannot resolve: {command}"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "hwtool has not switched the kernel branch on this system; there is nothing to revert"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "the branch before the last switch is not known"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "the last switch, from {from} to {to}, did not finish and this system boots {from} again; there is nothing to revert. 'hwtool kernel status' shows the packages"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "The last switch, from {from} to {to}, did not finish; going back to {from}."
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "the last switch went from {from} to {to}, but this system now boots {now}; use 'hwtool kernel switch' instead"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "an unknown branch"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Revert to kernel branch {from}"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "/boot/Image is missing or not a link"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "/boot/Image points at {k}, not at a kernel ending in {suffix}"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "/boot/Image points at vmlinuz-{k}, which does not exist"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "/boot/dtb points at {dtb}, not at the new device tree package"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "U-Boot loads /boot/dtb/{f}, which the new device tree package does not contain"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Hold the kernel, device tree, U-Boot and firmware packages"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Release the held kernel, device tree, U-Boot and firmware packages"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "They are already held."
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "None of them is held."
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Hold the packages (apt will not upgrade or remove them)"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Release the packages (apt upgrades them again)"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Security fixes for the kernel arrive through these packages; while they are held they do not reach this system. 'hwtool kernel switch' refuses until you release them."
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "cannot tell which kernel branch is in use"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "{pkg} is already installed"
+msgstr ""
+
+#: crates/core/src/kernel.rs crates/core/src/repack.rs
+msgid "{name} is not installed"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "{pkg} is held; release it first with 'hwtool kernel unhold'"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "apt has no installable version of {pkg}; check the Armbian repository and run apt-get update"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "installing {pkg} would also remove {packages}; hwtool stops here. Check with: {command}"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "removing {pkg} would also remove {packages}; hwtool stops here. Check with: {command}"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Install the kernel headers for {kernel} ({pkg})"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Remove the kernel headers for {kernel} ({pkg})"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Install {pkg}"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "Remove {pkg}"
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "With headers installed, DKMS builds its modules for each new kernel of this branch."
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "DKMS modules are installed ({modules}). Without headers they cannot be rebuilt when the kernel is next updated, and will be missing from the new kernel (aic8800 is the ROCK 4D's Wi-Fi and Bluetooth driver)."
+msgstr ""
+
+#: crates/core/src/kernel.rs
+msgid "DKMS modules are installed ({modules}). Without headers they cannot be rebuilt when the kernel is next updated, and will be missing from the new kernel."
+msgstr ""
+
+#: crates/core/src/leds.rs
+msgid "{path} has no LEDs"
+msgstr ""
+
+#: crates/core/src/leds.rs
+msgid "no LED {name}; there are {list}"
+msgstr ""
+
+#: crates/core/src/leds.rs
+msgid "{name} offers the triggers {list}, not {trigger}"
+msgstr ""
+
+#: crates/core/src/leds.rs
+msgid "Set the {name} LED to {trigger}"
+msgstr ""
+
+#: crates/core/src/leds.rs
+msgid "Set its trigger to {trigger}"
+msgstr ""
+
+#: crates/core/src/leds.rs
+msgid "Keep it in {path}, which armbian-led-state.service restores at boot"
+msgstr ""
+
+#: crates/core/src/leds.rs
+msgid "Keep it in {path}"
+msgstr ""
+
+#: crates/core/src/leds.rs
+msgid "Set {led} to {trigger}"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "starting from a {kind} drive needs U-Boot in SPI flash, and this board's U-Boot package has no SPI writer: its U-Boot lives on the SD card or eMMC, which it checks before {kind} and boots instead"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "this board's U-Boot ({package}) is built without {bus} support ({options} not set), so it cannot start from a {kind} drive"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "the installed package"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "this board's SPI U-Boot scans {targets}, not {scan}"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "cannot find boot_targets in this board's SPI U-Boot image"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "a {kind} drive starts only from the U-Boot in SPI flash; add --write-spi so it is the installed package's U-Boot, which hwtool has checked"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "cannot tell how much of {path} is used"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "cannot tell how much of {path} is used: {out}"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "{target} holds the running system; choose another disk to move it to"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "{target} is in use ({mounted} mounted or used as swap); unmount it first"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "{target} is a {kind} device; hwtool moves the system to eMMC, NVMe or USB only"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "missing programs: {programs}"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "this system does not boot with /boot/boot.scr and {path}; hwtool cannot move it"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "the U-Boot package's write_uboot_platform is missing ({path}), so the eMMC could not be made bootable; nothing was changed"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "/ is {fstype}, not ext4; hwtool copies ext4 systems only"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "cannot find the disk that holds /"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "{target} has {size} bytes; the copy needs {need} ({used} bytes in use, the space before the first partition and 256 MiB to spare)"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Move the running system from /dev/{root_part} to {t} ({mode}); everything on {t} is erased"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Write the rsync exclude list"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Erase the file system signatures on {t}"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Zero the start of {t}, keeping the Rockchip vendor storage (sectors 7168-16383) if it is there"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Create a {table} partition table"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Create one ext4 partition from {start} MiB to the end"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Mark it bootable"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Reread the partition table"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Wait for the partition device"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Create the ext4 file system on {part}"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Create the mount point"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Mount {part} on {mount}"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Copy the running system"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Copy again to catch files that changed during the first copy"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Copy /boot"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Point the copy's fstab and armbianEnv.txt at {part}"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Check the copy can boot"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Flush the writes"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Zero the U-Boot area of {t}"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Unmount {mount}"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Unmount the target"
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Everything on {t} is erased."
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "U-Boot in SPI flash checks the SD card, the eMMC, then SCSI and NVMe drives before USB (boot_targets in its image). Remove the SD card, and make sure the eMMC and any NVMe drive hold no bootable system, or the board starts that instead."
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "Power off, remove the SD card, then start the board from the eMMC. Keep the SD card until the eMMC copy has booted: it still holds the old system. Leave it out while testing: on boards whose U-Boot looks at the SD card first (the ROCK 4D with U-Boot in SPI flash) it would start the old system again."
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "U-Boot is written to SPI flash. Power off, remove the SD card and start the board: U-Boot in SPI flash looks for /boot on the new drive."
+msgstr ""
+
+#: crates/core/src/migrate.rs
+msgid "No bootloader is written. The board needs a U-Boot that looks for /boot on NVMe, in SPI flash ('hwtool boot write-bootloader --target spi', or add --write-spi) or on the SD card or eMMC it boots from now. While the SD card is inserted and its U-Boot boots first, the SD copy may still be the one that starts."
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "charsiu supports only the RK3576 (this board is {soc})"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "vendor kernel: charsiu needs the edge kernel's rocket driver (hwtool kernel switch edge)"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "the kernel has no NPU driver (no rocket module)"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "the device tree has no NPU node for the rocket driver"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "the NPU is disabled in the device tree"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "the next kernel"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "the rocket driver is there for {kernel}; reboot into it to use the NPU"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "the rocket driver is not loaded (sudo modprobe rocket)"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "rocket is loaded but there is no /dev/accel device"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "NPU ready; charsiu {v} is installed"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "NPU ready for charsiu (sudo hwtool npu install-charsiu)"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "apt resolves ({command}):"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "not installing charsiu: {why}"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "charsiu {v} is already installed"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "apt has no charsiu package. It comes from the Armbian repository (noble-utils); check that the repository is enabled and run apt-get update"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "installing charsiu would also do: {other}; hwtool installs charsiu only. Check with: {command}"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "apt would not install charsiu: {lines}"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "Install charsiu {version} from {origin}"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "Install charsiu"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "Show the NPU status"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "charsiu does not come with a model. Fetch one with 'charsiu pull' (no name opens a picker)."
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "charsiu recommends curl or wget (to fetch models) and whiptail (for its menus); hwtool installs charsiu alone. Install them with apt if they are missing."
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "Before charsiu can use the NPU: {why}."
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "charsiu is not installed"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "removing charsiu would also do: {other}; hwtool removes charsiu only. Check with: {command}"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "Remove charsiu {v}"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "Remove charsiu"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "Models charsiu downloaded are not part of the package and stay where charsiu put them (by default /opt/charsiu/models)."
+msgstr ""
+
+#: crates/core/src/npu.rs crates/cli/src/main.rs
+msgid "not installed"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "    charsiu: {installed}"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "    NPU: {verdict}"
+msgstr ""
+
+#: crates/core/src/npu.rs
+msgid "    NPU status: {e:#}"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "{path} does not exist; this system does not boot with boot.scr and armbianEnv.txt"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "{name} is already enabled"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "{name}: boot.scr will load {file}"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "no overlay named {name}: the installed device tree package has no overlays for this board (overlay_prefix={prefixes})"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "no overlay named {name}; available: {list}"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "Enable overlays: {names}"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "Disable overlays: {names}"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "invalid overlay name {name}"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "apt cannot resolve device-tree-compiler"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "installing device-tree-compiler would also remove: {removals}"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "Install the device tree compiler"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "apt resolves:"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "{file}: an overlay source ends in .dts or .dtso"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "{file} is not an overlay: it has no /plugin/ line"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "{file} uses #include, which needs the kernel headers and the C preprocessor; compile it with armbian-add-overlay, then enable it here"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "{dst} already exists; remove it first with 'hwtool overlays remove {name}'"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "Could not read the board's compatible strings; not checked against {wanted}."
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "{file} is for {wanted}, and this board is {board}"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "Add the user overlay {name} from {file}"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "Compile {file} (content {hash})"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "boot.scr will load {dst} at the next boot."
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "{dst} does not exist; only overlays in {dir} can be removed (kernel overlays can only be disabled)"
+msgstr ""
+
+#: crates/core/src/overlays.rs
+msgid "Remove the user overlay {name}"
+msgstr ""
+
+#: crates/core/src/overlays.rs crates/core/src/swap.rs
+msgid "Delete {path}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "Nothing to change."
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "If a step fails or hwtool is interrupted:"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "after step {n}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "after steps {n} and later"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "after steps {from} to {to}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "Warning: {w}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "Note: {n}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "A reboot is needed for the change to take effect."
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "Log: {log}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "Failed: {e:#}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "interrupted by a signal before step {n}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "step {n} failed: {step}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "Cleanup: {step}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "done: {step}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "Cleanup failed: {e:#}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "FAILED: {step}: {e:#}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid ""
+"cleanup:\n"
+"  {lines}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "yes"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "no"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "copy {path} to {copy}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "write {path}:"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "read the UUID of {partition}; set it as the / entry of {mount}/etc/fstab and as rootdev=UUID=... in {mount}/boot/armbianEnv.txt"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "check {mount}/boot holds a kernel and boot.scr, and every UUID in {mount}/etc/fstab exists"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "rebuild the package from the dpkg database and its installed files ({mib} MiB installed) into {file}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "remove the other package sets in {dir}, keep {keep}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "check /boot/Image points at a kernel ending in {suffix} and /boot/dtb/<fdtfile> exists"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "copy {copy} back to {path}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "show where /boot/Image, /boot/dtb and /boot/uInitrd point"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "show the rocket driver, /dev/accel and charsiu"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "write {value} to {path}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "{partition} has no filesystem UUID"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "    saved: {f}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "no backup of {path} from this run"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "    restored {path} from {copy}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "cannot write {value} to {path}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "(missing or not a link)"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "{path} has no parent directory"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "cannot write {path}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "    backup: {copy}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "cannot replace {path}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "{boot} cannot boot: kernel image found: {kernel}, boot.scr found: {script}"
+msgstr ""
+
+#: crates/core/src/plan.rs
+msgid "fstab names UUID={uuid}, which no device has"
+msgstr ""
+
+#: crates/core/src/progress.rs
+msgid "{size} copied, {speed}"
+msgstr ""
+
+#: crates/core/src/repack.rs
+msgid "{name} is not installed, so it cannot be saved"
+msgstr ""
+
+#: crates/core/src/repack.rs
+msgid "{name} {version} is no longer the installed version"
+msgstr ""
+
+#: crates/core/src/repack.rs
+msgid "the saved file for {name} is not a valid package"
+msgstr ""
+
+#: crates/core/src/repack.rs
+msgid "cannot rename {path}"
+msgstr ""
+
+#: crates/core/src/repack.rs
+msgid "cannot copy {path}"
+msgstr ""
+
+#: crates/core/src/repack.rs
+msgid "cannot read the free space of {path}"
+msgstr ""
+
+#: crates/core/src/repack.rs
+msgid "saving the replaced packages needs about {need} MiB free in {dir}, only {free} MiB are free. Free some space or use --keep-old"
+msgstr ""
+
+#: crates/core/src/repack.rs
+msgid "dpkg has no file list for {name}"
+msgstr ""
+
+#: crates/core/src/repack.rs
+msgid "    {name}: {n} packaged file(s) no longer exist and are left out: {files}"
+msgstr ""
+
+#: crates/core/src/repack.rs
+msgid "cannot remove {path}"
+msgstr ""
+
+#: crates/core/src/storage.rs
+msgid "/proc/self/mountinfo has no entry for /"
+msgstr ""
+
+#: crates/core/src/storage.rs
+msgid "cannot find the block device {dev} that / is mounted from (source {source})"
+msgstr ""
+
+#: crates/core/src/storage.rs
+msgid "cannot find the disk that holds / ({root_device})"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "{s} is not a size (for example 2G or 512M)"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "cannot read the free space of {dir}: {e}"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Let cloud-init make a swap file again ({path})"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "{file} holds {used} of swapped-out memory and only {avail} of memory is available, so it cannot be switched off now. Close some programs (or reboot) and try again"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Stop swapping to {file} ({used} in use moves back to memory)"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "a swap file needs at least 16 MiB"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "the root file system is btrfs; hwtool makes swap files only on ext4"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "cannot tell the root file system's type from /proc/self/mountinfo"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "the root file system is {o}; hwtool makes swap files only on ext4"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Swap file {file}: {size}"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Add {file} to {fstab}"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "{file} is already {size} and in use."
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "{size} does not fit: the file system has {free} free plus the {current} of the current swap file"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "{size} does not fit: the file system has {free} free"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "a {size} swap file would leave {free} free, less than a quarter of the file system ({total}). Add --force to make it anyway"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "{size} is more than twice the memory ({mem}); add --force to make it anyway"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Resize the swap file {file} from {old} to {new}"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Make the swap file {file} of {size}"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Delete the old {file}"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Create {file}, readable only by root"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Reserve {size} for it"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Make it swap space"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Start swapping to it"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Use it at every boot ({fstab}, in cloud-init's format)"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Delete the unfinished {file}"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Remove {file} from {fstab}"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "zram swap (armbian-zram-config) stays and is used first; the file takes what does not fit there."
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Remove the swap file {file}"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "There is no swap file {file}."
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Stop cloud-init from making a swap file again"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "zram swap (armbian-zram-config) stays."
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "swappiness is 0 to 200"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "{path} is missing"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Set vm.swappiness to {value}"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Set it now ({path})"
+msgstr ""
+
+#: crates/core/src/swap.rs
+msgid "Keep it at every boot ({path})"
+msgstr ""
+
+#: crates/core/src/thermal.rs
+msgid "A fan is set up with 'hwtool fan enable'; it works after the next reboot."
+msgstr ""
+
+#: crates/core/src/thermal.rs
+msgid "No fan: the device tree has no pwm-fan node, so cooling is by lowering the CPU and GPU clocks. 'hwtool fan enable' adds one."
+msgstr ""
+
+#: crates/core/src/thermal.rs
+msgid "The fan runs at a fixed speed from 'hwtool fan set'; 'hwtool fan auto' gives it back to the governor."
+msgstr ""
+
+#: crates/core/src/thermal.rs
+msgid "Trip temperatures cannot be changed while running: the kernel is built without CONFIG_THERMAL_WRITABLE_TRIPS. They come from the device tree."
+msgstr ""
+
+#: crates/core/src/uefi.rs
+msgid "device tree overlays are applied by the firmware, not by hwtool; see 'UEFI images' in hwtool's docs/how-it-works.md"
+msgstr ""
+
+#: crates/core/src/uefi.rs
+msgid "UEFI image: {why}"
+msgstr ""
+
+#: crates/core/src/uefi.rs
+msgid "there is no U-Boot; the board starts from its UEFI firmware, which hwtool does not write"
+msgstr ""
+
+#: crates/core/src/uefi.rs
+msgid "there is no boot.scr or armbianEnv.txt; kernel arguments are in /etc/default/grub.d/ (run update-grub after changing them)"
+msgstr ""
+
+#: crates/core/src/uefi.rs
+msgid "moving the system to another drive is not supported on UEFI images yet"
+msgstr ""
+
+#: crates/core/src/uefi.rs
+msgid "only the edge kernel boots with UEFI here; the vendor branch has no UEFI support"
+msgstr ""
+
+#: crates/core/src/uefi.rs
+msgid "/proc/device-tree is empty: the kernel got no device tree."
+msgstr ""
+
+#: crates/core/src/uefi.rs
+msgid "No DTBs in {dir} to compare with, so the device tree is taken to be the firmware's."
+msgstr ""
+
+#: crates/core/src/wifi.rs
+msgid "iw is not installed (package iw); hwtool installs it when you set a country."
+msgstr ""
+
+#: crates/core/src/wifi.rs
+msgid "The aic8800 Wi-Fi driver uses its own permissive rules (country 00) and ignores this setting unless it is told to follow it (--aic8800-follow-country)."
+msgstr ""
+
+#: crates/core/src/wifi.rs
+msgid "{country} is not an ISO 3166 country code (two letters, for example DE, US, CN)"
+msgstr ""
+
+#: crates/core/src/wifi.rs
+msgid "--aic8800-follow-country: the aic8800 driver is not on this system"
+msgstr ""
+
+#: crates/core/src/wifi.rs
+msgid "Set the Wi-Fi country to {c}"
+msgstr ""
+
+#: crates/core/src/wifi.rs
+msgid "apt cannot resolve iw"
+msgstr ""
+
+#: crates/core/src/wifi.rs
+msgid "installing iw would remove packages; hwtool stops here"
+msgstr ""
+
+#: crates/core/src/wifi.rs
+msgid "Install iw"
+msgstr ""
+
+#: crates/core/src/wifi.rs
+msgid "Set {c} now"
+msgstr ""
+
+#: crates/core/src/wifi.rs
+msgid "{module} goes back to its own permissive rules after the next reboot (add --aic8800-follow-country to keep custregd=0)."
+msgstr ""
+
+#: crates/core/src/wifi.rs
+msgid "The aic8800 Wi-Fi (ROCK 4D) keeps its own permissive rules and does not follow this country. Add --aic8800-follow-country to change that (not tried on hardware yet)."
+msgstr ""
+
+#: crates/core/src/wifi.rs
+msgid "{module} uses the setting after the next reboot."
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Print help"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Print version"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Print this message or the help of the given subcommand(s)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Print help for the subcommand(s)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Device tree overlays, kernel branch and boot storage for Roxora boards"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid ""
+"Every command that changes the system shows what it will do and asks first.\n"
+"Add --dry-run to only show it."
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid " [default: {value}]"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid " [possible values: {values}]"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Arguments"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Options"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Usage:"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Commands"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "--root is for tests and is not accepted when hwtool runs with root rights"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Kernel: {e:#}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "(values in parentheses are boot.scr's defaults)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Kernel command line: {c}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Kernel command line: hwtool cannot follow this boot.cmd"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "{name} (CPUs {cpus}): {governor}, {min} to {max} MHz"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "{name} (CPUs {cpus}, {core}): {governor}, {min} to {max} MHz"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "governors: {list}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "frequencies (MHz): {list}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Applied at boot: {file}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Applied at boot: no (kernel defaults)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Built-in boot order: {order}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Environment: {w}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Saved boot order: {order}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Saved boot order: none (U-Boot uses the built-in one)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "The boot order cannot be changed: {r}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "(offers: {list})"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Kept across reboots by: {what}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "{percent}: give a percentage, 0 to 100"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "--aic8800-follow-country needs a country to set"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Country in use: {c}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Country in use: unknown (iw is not installed)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "{phy} manages its own rules: country {c}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Set at boot: {c} ({file})"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Set at boot: no"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "aic8800 driver: follows the country (custregd=0)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "aic8800 driver: its own permissive rules (custregd on, the driver's default)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Dry run: nothing was changed. Plan fingerprint: {fingerprint}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "this change runs programs, which hwtool does not do with --root; use --dry-run"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "this change needs root; run it with sudo (or add --dry-run to only see it)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "the plan changed since it was confirmed (fingerprint {now} instead of {fp}); nothing was changed. Look at the new plan and confirm again"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "not asking for confirmation without a terminal; add --yes to go ahead"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Type yes to go ahead: "
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Nothing was changed."
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Done."
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Reboot for the change to take effect."
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Overlay prefixes (overlay_prefix in {file}): {prefixes}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "The installed device tree package has no overlays for this board."
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "(user)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "{m} is enabled but no file exists for it; boot.scr skips it."
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Board: {name} ({board}, {soc})"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Kernel for the next boot: {k} (branch {b})"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Kernel for the next boot: {k} (not a branch hwtool knows)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Kernel for the next boot: unknown (/boot/Image is missing)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Branches this board supports:"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "not installed ({packages})"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Held packages: none (apt upgrades the kernel)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Held packages: {list} (hwtool kernel unhold releases them)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "DKMS modules: {list}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Last switch: {time} from {from} to {to} ('hwtool kernel revert' goes back)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "That switch did not finish. hwtool rolled it back as far as it could; the log is in /var/log/hwtool."
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "saved for the revert: {file}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "U-Boot package: {package} {version}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "(unknown)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "files in {dir}: {files}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "writers: {list}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "U-Boot package: none"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Disks:"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "running system"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Not available: {m}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "up to date"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "older"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "newer"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "different"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "unreadable (needs root)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "U-Boot in the package: {version}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "U-Boot in the package: no version string found"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "SPI image: {version}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "(the board starts from here)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "40-pin header interfaces for {board}:"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "pins {list}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "cannot be enabled with {list} (enabled)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "not together with {list}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Pins the board uses itself:"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Not a UEFI image: this system boots with U-Boot and boot.scr."
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "UEFI image (GRUB), device tree from the firmware's DTB override ({f})"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "UEFI image (GRUB), device tree from the firmware"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "UEFI image (GRUB), device tree from the firmware (hwtool cannot tell)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "/sys/firmware/efi is missing: this boot did not come from UEFI"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Firmware: unknown (no DMI/SMBIOS information)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Firmware: {firmware}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Device tree model: {m}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "SoC: {soc} ({compatible})"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Closest DTB on the EFI system partition: {percent}% of properties equal"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "DTBs for the firmware's override option: none"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "DTBs for the firmware's override option: {n}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Memory: {total} ({available} available)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Active swap: none"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Active swap: {name} ({kind}) {size}, {used} used, priority {priority}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Swap file: {file} {size}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Swap file: {file} (does not exist)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "fstab: no line for it"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "zram: in use (armbian-zram-config)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "zram: not in use (armbian-zram-config is installed)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "zram: not in use"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "vm.swappiness: {s} ({v} set by hwtool)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "trip {n} {kind} {temp} (writable)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "trip {n} {kind} {temp}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Cooling {kind} ({name}): state {state} of {max}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Fan: yes, speed {percent}% (pwm1 {p} of 255)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Fan: none, speed {percent}% (pwm1 {p} of 255)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Fan: yes"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Fan: none"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "{duty}% at {temp} C"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Set up by hwtool fan enable: {pwm} ({curve})"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Governor of {zone}: {p}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "NPU: {verdict}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Kernel: {kernel} (branch {branch})"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "running now: {r}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "{f}, built in"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "built in"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "no module"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Driver {name}: {module}, loaded"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Driver {name}: {module}, not loaded"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Driver rocket: not in this kernel"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Device tree: no NPU node"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Device tree: {path} {compatible} ({status})"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Device: no /dev/accel device"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Device: {path} {mode} {owner}:{group}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "{v} installed"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "charsiu: {installed}, {c} available from {o}"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "charsiu: {installed}, {c} available"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "charsiu: {installed}, no package available"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Print machine-readable JSON"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Work on another root filesystem (for tests). Commands that would run programs are refused there"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Show exactly what would be run and written, and change nothing"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Do not ask for confirmation"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Go ahead only if the plan has this fingerprint (from an earlier --dry-run --json). The GTK app uses it so that what runs as root is what the user confirmed"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "While the change runs, print its progress on standard output as one JSON object per line (the steps, how far a step is, the output and the result) instead of text on standard error. For programs such as the GTK app; see docs/how-it-works.md"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Show the board, kernel branch and boot storage"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Device tree overlays applied by boot.scr"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Kernel branch (for example edge or vendor)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Bootloader and system storage"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "The NPU and charsiu, the LLM runtime for it"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Boot options in /boot/armbianEnv.txt"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "CPU frequency per cluster"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "I2C, SPI, UART, PWM and 1-Wire on the 40-pin header"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "The board's LEDs and their triggers"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Temperatures, trip points, cooling devices and fans"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Wi-Fi settings"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "The swap file (/swap.img, made by cloud-init at the first boot)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "UEFI images: the firmware and where the device tree came from"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Apply hwtool's saved CPU and LED settings (run at boot by hwtool-boot.service)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "List the header interfaces, their pins, state and conflicts"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Enable interfaces (takes effect after a reboot)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Disable interfaces (takes effect after a reboot)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "List the LEDs, their trigger and the triggers they offer"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Set an LED's trigger, now and at every boot"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Show thermal zones, trip points, cooling devices and the fan"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Let the kernel drive a PWM fan from the SoC temperature (after a reboot)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "`fan` for the board's fan connector (the default), or a header PWM function from `hwtool interfaces list`"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "TEMPERATURE:PERCENT points, temperatures going up"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Remove the fan set up by `fan enable` (after a reboot)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Run the fan at a fixed speed (0 to 100 %) until reboot or `fan auto`"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Give the fan back to the thermal governor"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Show the regulatory country, or set it (ISO 3166 code such as DE or US)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Also make the aic8800 driver (ROCK 4D) follow the country instead of its own permissive rules (custregd=0; not tried on hardware). Give it every time: without it the driver's own rules return"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Show the UEFI firmware and whether the device tree is the firmware's or an ESP override"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Show active swap, the swap file, its fstab line, memory and zram"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Make or resize the swap file, for example 2G or 512M"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Allow more than twice the memory, or leaving less than a quarter of the root file system free"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Stop swapping to the file, delete it and its fstab line"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Set vm.swappiness (0 to 200), now and at every boot"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Show the boot order in U-Boot's environment"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Save a new boot order, for example: nvme mmc1 mmc0 usb"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Erase the saved environment, so U-Boot uses its built-in order"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Show the NPU driver, device tree nodes, /dev/accel and charsiu"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Install charsiu from the Armbian repository (edge kernel only)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Remove charsiu (downloaded models stay)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "List the overlays available for this board and which are enabled"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Enable overlays (takes effect after a reboot)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Disable overlays (takes effect after a reboot)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Compile a .dts or .dtso overlay, install it in /boot/overlay-user and enable it"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Disable a user overlay and delete it from /boot/overlay-user"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Show the installed kernel branch and the branches this board supports"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Install another branch's kernel, device tree and U-Boot packages and remove the old ones"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Keep the old kernel and device tree packages installed"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Go back to the branch used before the last switch"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Install or remove the kernel headers of the branch in use (DKMS needs them)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Hold the kernel, device tree, U-Boot and firmware packages (apt-mark hold)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Release the held packages"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Show the boot options boot.scr reads and the kernel command line it builds"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Set an option, for example verbosity=7 or console=serial"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Remove an option, so boot.scr uses its default"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Show each CPU cluster's governor and frequency range"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Set a cluster's governor or frequency range, now and at every boot"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "The cpufreq policy, for example policy0 (see `hwtool cpu show`)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Lowest frequency in kHz"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Highest frequency in kHz"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Remove hwtool's CPU settings (the kernel defaults return at the next boot)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "The same as `hwtool apply` (kept for older hwtool-cpufreq.service units)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Show the U-Boot package, disks and SPI flash"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Show the U-Boot version on SPI flash and SD/eMMC, compared with the package (needs root)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Write the package's U-Boot to the device the board starts from, if it differs"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "The boot order in U-Boot's environment (where it has a writable one)"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Write U-Boot from the installed U-Boot package to SPI flash or an SD/eMMC device"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "`spi`, or a whole SD/eMMC device such as /dev/mmcblk0"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Allow writing to the device the running system booted from"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Copy the running system to an eMMC or NVMe device and make it bootable"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "The eMMC or NVMe device to erase and copy to, such as /dev/nvme0n1"
+msgstr ""
+
+#: crates/cli/src/main.rs
+msgid "Also write U-Boot to SPI flash (for NVMe)"
+msgstr ""

@@ -1,0 +1,1088 @@
+# Simplified Chinese translation of hwtool-gtk.
+# This file is distributed under the same license as hwtool (GPL-2.0-only).
+# Ga Hing Woo <gahing@gahingwoo.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: hwtool-gtk\n"
+"Report-Msgid-Bugs-To: https://github.com/roxora-os/hwtool/issues\n"
+"PO-Revision-Date: 2026-11-28 12:00+0800\n"
+"Last-Translator: Ga Hing Woo <gahing@gahingwoo.com>\n"
+"Language-Team: Chinese (simplified)\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid " or "
+msgstr " 或 "
+
+msgid ", "
+msgstr "，"
+
+msgid "0 is quiet, 7 shows everything"
+msgstr "0 为静默，7 显示全部"
+
+msgid "A Change Is Running"
+msgstr "更改正在进行"
+
+msgid ""
+"A branch is a kernel, its device tree and its U-Boot, from the Armbian "
+"repository."
+msgstr "分支指来自 Armbian 软件源的一套内核、设备树和 U-Boot。"
+
+msgid ""
+"A change is running. Do not switch the board off and do not close this "
+"window."
+msgstr "更改正在进行。请不要关闭开发板电源，也不要关闭这个窗口。"
+
+msgid ""
+"A fixed speed until the next boot. The temperature no longer changes it "
+"until you choose Automatic."
+msgstr "固定转速，直到下次启动。在你选择“自动”之前，温度不再影响它。"
+
+msgid "About Hardware Tool"
+msgstr "关于硬件工具"
+
+msgid "Accelerator device"
+msgstr "加速器设备"
+
+msgid "Add Overlay…"
+msgstr "添加叠加层…"
+
+msgid "Add a step"
+msgstr "添加一级"
+
+msgid "Add an Overlay"
+msgstr "添加叠加层"
+
+msgid "Add an overlay"
+msgstr "添加叠加层"
+
+msgid "Add the Overlay?"
+msgstr "添加这个叠加层？"
+
+msgid "Add…"
+msgstr "添加…"
+
+msgid "Allow the device the system runs from"
+msgstr "允许写入系统所在的设备"
+
+msgid "Also write U-Boot to SPI flash"
+msgstr "同时把 U-Boot 写入 SPI 闪存"
+
+msgid "Apply"
+msgstr "应用"
+
+msgid "Apply boot options"
+msgstr "应用启动选项"
+
+msgid "Apply changes"
+msgstr "应用更改"
+
+msgid "Apply the fan settings"
+msgstr "应用风扇设置"
+
+msgid "Applying the Change"
+msgstr "正在应用更改"
+
+msgid "Automatic"
+msgstr "自动"
+
+msgid "Available"
+msgstr "可用版本"
+
+msgid "Available now"
+msgstr "当前可用"
+
+msgid "Backs up armbianEnv.txt first"
+msgstr "会先备份 armbianEnv.txt"
+
+msgid "Big CPU cores"
+msgstr "CPU 大核"
+
+msgid "Board"
+msgstr "开发板"
+
+msgid "Board Not Recognised"
+msgstr "无法识别开发板"
+
+msgid "Board name"
+msgstr "开发板名称"
+
+msgid "Boot"
+msgstr "启动"
+
+msgid "Boot Options"
+msgstr "启动选项"
+
+msgid "Boot Order"
+msgstr "启动顺序"
+
+msgid "Boot splash"
+msgstr "启动画面"
+
+msgid "Bootloader"
+msgstr "引导程序"
+
+msgid "Bootloader Version"
+msgstr "引导程序版本"
+
+msgid "Branch"
+msgstr "分支"
+
+msgid "Branches"
+msgstr "分支"
+
+msgid "Built in"
+msgstr "内置"
+
+msgid "CPU"
+msgstr "CPU"
+
+msgid "CPUs {cpus}"
+msgstr "CPU {cpus}"
+
+msgid "CPUs {cpus} ({name}). Now {min} MHz to {max} MHz, governor {governor}."
+msgstr ""
+"CPU {cpus}（{name}）。当前 {min} MHz 至 {max} MHz，调频策略 {governor}。"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Cannot Read the Boot Devices"
+msgstr "无法读取启动设备"
+
+msgid "Change Applied"
+msgstr "更改已应用"
+
+msgid "Change Overlays?"
+msgstr "更改叠加层？"
+
+msgid "Change the Boot Options?"
+msgstr "更改启动选项？"
+
+msgid "Change the Boot Order?"
+msgstr "更改启动顺序？"
+
+msgid "Change the CPU Frequency?"
+msgstr "更改 CPU 频率？"
+
+msgid "Change the LED?"
+msgstr "更改 LED？"
+
+msgid "Change the Swap File?"
+msgstr "更改交换文件？"
+
+msgid "Change the Swappiness?"
+msgstr "更改交换倾向？"
+
+msgid "Check"
+msgstr "检查"
+
+msgid "Cleanup FAILED: {title}"
+msgstr "清理失败：{title}"
+
+msgid "Cleanup done: {title}"
+msgstr "清理完成：{title}"
+
+msgid "Cleanup not finished: {title}"
+msgstr "清理未完成：{title}"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Compile a .dts or .dtso file and enable it"
+msgstr "编译 .dts 或 .dtso 文件并启用"
+
+msgid "Compressed memory (zram)"
+msgstr "压缩内存（zram）"
+
+msgid "Console"
+msgstr "控制台"
+
+msgid "Container options"
+msgstr "容器选项"
+
+msgid "Copy to"
+msgstr "复制到"
+
+msgid "Country code"
+msgstr "国家/地区代码"
+
+msgid "DKMS modules"
+msgstr "DKMS 模块"
+
+msgid ""
+"DKMS needs the headers of the running kernel to build its modules for each "
+"new kernel."
+msgstr "DKMS 需要正在运行的内核的头文件，才能为每个新内核编译它的模块。"
+
+msgid "DTB override from the EFI system partition ({file})"
+msgstr "来自 EFI 系统分区的 DTB 替换文件（{file}）"
+
+msgid "Device tree"
+msgstr "设备树"
+
+msgid "Device tree overlay sources"
+msgstr "设备树叠加层源文件"
+
+msgid "Devices"
+msgstr "设备"
+
+msgid "Different"
+msgstr "不同"
+
+msgid "Disk"
+msgstr "硬盘"
+
+msgid "Display"
+msgstr "显示器"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Driver and Device"
+msgstr "驱动和设备"
+
+msgid "Early console"
+msgstr "早期控制台"
+
+msgid "Enabled but Missing"
+msgstr "已启用但缺失"
+
+msgid "Erase"
+msgstr "擦除"
+
+msgid "Erase and copy"
+msgstr "擦除并复制"
+
+msgid "Erase {device} and Copy the System?"
+msgstr "擦除 {device} 并复制系统？"
+
+msgid "Erases U-Boot's saved environment"
+msgstr "会擦除 U-Boot 保存的环境变量"
+
+msgid ""
+"Erases the chosen drive, copies the running system to it and makes it "
+"bootable. The SD card is not changed. USB drives need U-Boot in SPI flash."
+msgstr ""
+"擦除所选驱动器，把正在运行的系统复制过去并使其可以启动。SD 卡不会被改动。U 盘"
+"需要 SPI 闪存中有 U-Boot。"
+
+msgid "Everything on the chosen drive is lost"
+msgstr "所选驱动器上的全部内容都会丢失"
+
+msgid "Extra kernel arguments"
+msgstr "额外内核参数"
+
+msgid "Fan"
+msgstr "风扇"
+
+msgid "Fan Control"
+msgstr "风扇控制"
+
+msgid "Fan connector"
+msgstr "风扇接口"
+
+msgid "Fan on"
+msgstr "风扇接在"
+
+msgid "Firmware"
+msgstr "固件"
+
+msgid "For NVMe: U-Boot in SPI flash then starts the drive"
+msgstr "用于 NVMe：之后由 SPI 闪存中的 U-Boot 启动该驱动器"
+
+msgid "From the Armbian repository, with apt"
+msgstr "通过 apt 从 Armbian 软件源安装"
+
+msgid ""
+"Functions of the 40-pin header. Each one is a device tree overlay that boot."
+"scr applies at the next boot. Functions that share pins cannot be on "
+"together."
+msgstr ""
+"40 针排针的功能。每个功能都是一个设备树叠加层，由 boot.scr 在下次启动时应用。"
+"共用引脚的功能不能同时开启。"
+
+msgid "GPU"
+msgstr "GPU"
+
+msgid "Go Ahead"
+msgstr "继续"
+
+msgid "Go back to the previous branch"
+msgstr "恢复到之前的分支"
+
+msgid "Go back to {branch}"
+msgstr "恢复到 {branch}"
+
+msgid "Governor"
+msgstr "调频策略"
+
+msgid "Hardware Tool"
+msgstr "硬件工具"
+
+msgid ""
+"Hardware Tool works on Roxora images for the boards Roxora supports (Radxa "
+"ROCK 4D, ArmSoM CM5-IO). It reads /etc/armbian-release, which the board "
+"support package installs.\n"
+"\n"
+"{error}"
+msgstr ""
+"硬件工具适用于 Roxora 所支持开发板（Radxa ROCK 4D、ArmSoM CM5-IO）上的 "
+"Roxora 映像。它读取由开发板支持包安装的 /etc/armbian-release。\n"
+"\n"
+"{error}"
+
+msgid "Held: {packages}"
+msgstr "已锁定：{packages}"
+
+msgid "Highest frequency"
+msgstr "最高频率"
+
+msgid "Hold"
+msgstr "锁定"
+
+msgid "Hold the Kernel Packages?"
+msgstr "锁定内核软件包？"
+
+msgid ""
+"Holding keeps apt from upgrading the kernel, device tree, U-Boot and "
+"firmware packages. Kernel security fixes do not arrive while they are held."
+msgstr ""
+"锁定后 apt 不会升级内核、设备树、U-Boot 和固件软件包。锁定期间也收不到内核安"
+"全修复。"
+
+msgid ""
+"How readily the kernel moves memory to swap, 0 to 200. The default is 60."
+msgstr "内核把内存移到交换空间的积极程度，范围 0 到 200。默认值为 60。"
+
+msgid "In the U-Boot package"
+msgstr "U-Boot 软件包中的版本"
+
+msgid "In use"
+msgstr "正在使用"
+
+msgid "In use by {functions}"
+msgstr "已被 {functions} 占用"
+
+msgid "In use, kernel {kernel}"
+msgstr "正在使用，内核 {kernel}"
+
+msgid "Install"
+msgstr "安装"
+
+msgid "Install charsiu"
+msgstr "安装 charsiu"
+
+msgid "Install charsiu?"
+msgstr "安装 charsiu？"
+
+msgid "Install the Kernel Headers?"
+msgstr "安装内核头文件？"
+
+msgid "Installed"
+msgstr "已安装"
+
+msgid "Installed, not in use"
+msgstr "已安装，未使用"
+
+msgid ""
+"Installs the other branch's packages, removes the old kernel packages and "
+"keeps them as files so you can go back. The bootloader on the boot device is "
+"not rewritten."
+msgstr ""
+"安装另一个分支的软件包，移除旧的内核软件包并把它们保存为文件，以便日后恢复。"
+"启动设备上的引导程序不会被重写。"
+
+msgid "Keep the old kernel installed"
+msgstr "保留已安装的旧内核"
+
+msgid "Kernel"
+msgstr "内核"
+
+msgid "Kernel Headers"
+msgstr "内核头文件"
+
+msgid "Kernel command line"
+msgstr "内核命令行"
+
+msgid "Kernel for the next boot"
+msgstr "下次启动的内核"
+
+msgid "Kernel headers"
+msgstr "内核头文件"
+
+msgid "Kernel log level"
+msgstr "内核日志级别"
+
+msgid "Kernel messages from the first moment of boot"
+msgstr "从启动的第一刻起显示内核消息"
+
+msgid "Kernel packages"
+msgstr "内核软件包"
+
+msgid "LEDs"
+msgstr "LED"
+
+msgid "Last switch: {from} to {to}"
+msgstr "上次切换：从 {from} 到 {to}"
+
+msgid "Let the Temperature Drive the Fan?"
+msgstr "由温度控制风扇？"
+
+msgid "Let the Wi-Fi driver follow it"
+msgstr "让 Wi-Fi 驱动也遵循它"
+
+msgid "Let the temperature drive the fan again"
+msgstr "重新由温度控制风扇"
+
+msgid ""
+"Lets you boot the old kernel again by hand if the new one does not start"
+msgstr "新内核无法启动时，你还可以手动启动旧内核"
+
+msgid "Little CPU cores"
+msgstr "CPU 小核"
+
+msgid "Loaded"
+msgstr "已加载"
+
+msgid "Log: {file}"
+msgstr "日志：{file}"
+
+msgid "Logs: {files}"
+msgstr "日志：{files}"
+
+msgid "Lowest frequency"
+msgstr "最低频率"
+
+msgid "Main Menu"
+msgstr "主菜单"
+
+msgid "Make"
+msgstr "创建"
+
+msgid "Make a swap file"
+msgstr "创建交换文件"
+
+msgid "Memory"
+msgstr "内存"
+
+msgid "Model"
+msgstr "型号"
+
+msgid "Move the System"
+msgstr "迁移系统"
+
+msgid "NPU"
+msgstr "NPU"
+
+msgid "NPU core"
+msgstr "NPU 核心"
+
+msgid "NVMe drive"
+msgstr "NVMe 硬盘"
+
+msgid "Needs a reboot"
+msgstr "需要重启"
+
+msgid "Needs administrator"
+msgstr "需要管理员权限"
+
+msgid "New size"
+msgstr "新大小"
+
+msgid "Newer"
+msgstr "较新"
+
+msgid "No Overlays for This Board"
+msgstr "没有适用于这块开发板的叠加层"
+
+msgid "No U-Boot"
+msgstr "没有 U-Boot"
+
+msgid "No boot option was changed."
+msgstr "没有更改任何启动选项。"
+
+msgid "No fan driver running"
+msgstr "没有运行风扇驱动"
+
+msgid "No overlay was turned on or off."
+msgstr "没有开启或关闭任何叠加层。"
+
+msgid "No swap file"
+msgstr "没有交换文件"
+
+msgid "No swap in use"
+msgstr "没有使用交换空间"
+
+msgid "None in /dev/accel"
+msgstr "/dev/accel 中没有"
+
+msgid "None in the device tree"
+msgstr "设备树中没有"
+
+msgid "Not Available"
+msgstr "不可用"
+
+msgid "Not Possible"
+msgstr "无法进行"
+
+msgid "Not Used on UEFI Images"
+msgstr "UEFI 映像不使用此功能"
+
+msgid "Not installed"
+msgstr "未安装"
+
+msgid "Not loaded"
+msgstr "未加载"
+
+msgid "Not possible on this board."
+msgstr "这块开发板不支持。"
+
+msgid "Nothing Was Changed"
+msgstr "没有更改任何内容"
+
+msgid "Nothing was changed"
+msgstr "没有更改任何内容"
+
+msgid "Now and at every boot"
+msgstr "立即生效，每次启动时也生效"
+
+msgid "Older"
+msgstr "较旧"
+
+msgid "Output"
+msgstr "输出"
+
+msgid "Overlays"
+msgstr "叠加层"
+
+msgid ""
+"Overlays change the device tree the kernel starts with, for example to turn "
+"on a UART or I2C bus. U-Boot applies them at the next boot."
+msgstr ""
+"叠加层会修改内核启动时使用的设备树，例如开启 UART 或 I2C 总线。U-Boot 在下次"
+"启动时应用它们。"
+
+msgid "Pin Header"
+msgstr "排针"
+
+msgid "Pin {pin}"
+msgstr "引脚 {pin}"
+
+msgid "Pins {pins}"
+msgstr "引脚 {pins}"
+
+msgid "Prefixes: {prefixes}. Takes effect after a reboot."
+msgstr "前缀：{prefixes}。重启后生效。"
+
+msgid "Previous Branch"
+msgstr "之前的分支"
+
+msgid "Read the boot devices"
+msgstr "读取启动设备"
+
+msgid "Reading them needs the administrator password"
+msgstr "读取它们需要管理员密码"
+
+msgid "Reboot for the change to take effect."
+msgstr "请重启以使更改生效。"
+
+msgid "Release"
+msgstr "解除锁定"
+
+msgid "Release the Kernel Packages?"
+msgstr "解除内核软件包的锁定？"
+
+msgid "Remove"
+msgstr "移除"
+
+msgid "Remove charsiu?"
+msgstr "移除 charsiu？"
+
+msgid "Remove the Kernel Headers?"
+msgstr "移除内核头文件？"
+
+msgid "Remove the Swap File?"
+msgstr "移除交换文件？"
+
+msgid "Remove the User Overlay?"
+msgstr "移除用户叠加层？"
+
+msgid "Remove the swap file"
+msgstr "移除交换文件"
+
+msgid "Remove this step"
+msgstr "移除这一级"
+
+msgid "Remove this user overlay"
+msgstr "移除这个用户叠加层"
+
+msgid "Removes the overlay; reboot afterwards"
+msgstr "会移除叠加层；之后请重启"
+
+msgid "Replaces the bootloader this system starts with"
+msgstr "会替换本系统启动所用的引导程序"
+
+msgid "Reset"
+msgstr "重置"
+
+msgid "Reset the CPU Frequency?"
+msgstr "重置 CPU 频率？"
+
+msgid "Resize"
+msgstr "调整大小"
+
+msgid "Resize the swap file"
+msgstr "调整交换文件大小"
+
+msgid "Revert"
+msgstr "恢复"
+
+msgid "Revert the Kernel Branch?"
+msgstr "恢复内核分支？"
+
+msgid "Roxora Project"
+msgstr "Roxora 项目"
+
+msgid "Run at this speed"
+msgstr "以这个转速运行"
+
+msgid "Run the Fan at a Fixed Speed?"
+msgstr "让风扇以固定转速运行？"
+
+msgid "Running now"
+msgstr "当前运行"
+
+msgid "Running system"
+msgstr "正在运行的系统"
+
+msgid "SATA drive"
+msgstr "SATA 硬盘"
+
+msgid "SD card"
+msgstr "SD 卡"
+
+msgid "SPI flash"
+msgstr "SPI 闪存"
+
+msgid "SPI flash ({device})"
+msgstr "SPI 闪存（{device}）"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Save the boot order"
+msgstr "保存启动顺序"
+
+msgid "Saved"
+msgstr "已保存"
+
+msgid "Saved in U-Boot's environment in SPI flash"
+msgstr "保存在 SPI 闪存中的 U-Boot 环境变量里"
+
+msgid "Serial and display"
+msgstr "串口和显示器"
+
+msgid "Serial port"
+msgstr "串口"
+
+msgid "Set"
+msgstr "设置"
+
+msgid "Set the Wi-Fi Country?"
+msgstr "设置 Wi-Fi 国家/地区？"
+
+msgid "Settings applied at boot"
+msgstr "启动时应用的设置"
+
+msgid ""
+"Settings in /boot/armbianEnv.txt that boot.scr reads. They take effect at "
+"the next boot."
+msgstr "boot.scr 读取的 /boot/armbianEnv.txt 中的设置。下次启动时生效。"
+
+msgid "Show a logo instead of kernel messages"
+msgstr "显示标志，而不是内核消息"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "SoC"
+msgstr "SoC"
+
+msgid "Speed (%)"
+msgstr "转速（%）"
+
+msgid "Speed now"
+msgstr "当前转速"
+
+msgid "Starts here"
+msgstr "从这里启动"
+
+msgid "Step {n} of {total}"
+msgstr "第 {n} 步，共 {total} 步"
+
+msgid "Step {n} of {total} failed: {step}"
+msgstr "第 {n} 步（共 {total} 步）失败：{step}"
+
+msgid "Step {n} of {total}, {percent} %"
+msgstr "第 {n} 步，共 {total} 步，{percent}%"
+
+msgid "Stops swapping to it and deletes it"
+msgstr "停止使用并删除它"
+
+msgid "Storage"
+msgstr "存储"
+
+msgid "Swap"
+msgstr "交换空间"
+
+msgid "Swap File"
+msgstr "交换文件"
+
+msgid ""
+"Swap in use now. zram keeps compressed memory in memory and is used before "
+"the swap file."
+msgstr ""
+"当前使用的交换空间。zram 在内存中保存压缩后的内存数据，优先于交换文件使用。"
+
+msgid "Swappiness"
+msgstr "交换倾向"
+
+msgid "Switch"
+msgstr "切换"
+
+msgid "Switch Branch"
+msgstr "切换分支"
+
+msgid "Switch to the {branch} Kernel?"
+msgstr "切换到 {branch} 内核？"
+
+msgid "Temperatures"
+msgstr "温度"
+
+msgid "Test the Fan"
+msgstr "测试风扇"
+
+msgid "The Change Failed"
+msgstr "更改失败"
+
+msgid ""
+"The U-Boot on each boot device, compared with the installed U-Boot package."
+msgstr "每个启动设备上的 U-Boot，与已安装的 U-Boot 软件包比较。"
+
+msgid ""
+"The aic8800 driver otherwise uses its own permissive rules. Not yet tried on "
+"a board."
+msgstr "否则 aic8800 驱动会使用它自己的宽松规则。尚未在开发板上试过。"
+
+msgid "The change failed"
+msgstr "更改失败"
+
+msgid ""
+"The country whose radio rules Wi-Fi follows: a two-letter ISO 3166 code such "
+"as DE or US."
+msgstr ""
+"Wi-Fi 遵循其无线电法规的国家/地区：两个字母的 ISO 3166 代码，例如 DE 或 US。"
+
+msgid "The firmware's own"
+msgstr "固件自带"
+
+msgid ""
+"The installed device tree package has no overlays with the prefix "
+"{prefixes}. You can add your own from a .dts or .dtso file."
+msgstr ""
+"已安装的设备树软件包中没有前缀为 {prefixes} 的叠加层。你可以从 .dts 或 .dtso "
+"文件添加自己的叠加层。"
+
+msgid ""
+"The kernel turns the fan up in steps as the SoC gets warmer, and down again "
+"5 °C below each step. Changes take effect after a reboot."
+msgstr ""
+"随着 SoC 温度升高，内核会分级调高风扇转速，温度降到每一级以下 5 °C 时再调低。"
+"更改在重启后生效。"
+
+msgid "The last switch, to {branch}, did not finish"
+msgstr "上次切换到 {branch} 没有完成"
+
+msgid ""
+"The order in which U-Boot looks for a system to start. In U-Boot's device "
+"tree mmc0 is the SD card; mmc1 is the eMMC."
+msgstr ""
+"U-Boot 查找可启动系统的顺序。在 U-Boot 的设备树中，mmc0 是 SD 卡，mmc1 是 "
+"eMMC。"
+
+msgid "These pins are taken by the board itself and are not offered."
+msgstr "这些引脚由开发板自身占用，不提供使用。"
+
+msgid "This system starts from UEFI firmware and GRUB. {why}."
+msgstr "本系统由 UEFI 固件和 GRUB 启动。{why}。"
+
+msgid ""
+"This system starts from the board's UEFI firmware and GRUB. The firmware "
+"gives the kernel its device tree; overlays, boot options, U-Boot and "
+"migration do not apply."
+msgstr ""
+"本系统由开发板的 UEFI 固件和 GRUB 启动。设备树由固件提供给内核；叠加层、启动"
+"选项、U-Boot 和系统迁移都不适用。"
+
+msgid "Trips: {trips}"
+msgstr "触发点：{trips}"
+
+msgid "Try first"
+msgstr "首先尝试"
+
+msgid "Turn Off"
+msgstr "关闭"
+
+msgid "Turn Off Fan Control?"
+msgstr "关闭风扇控制？"
+
+msgid "Turn Off This Function?"
+msgstr "关闭这个功能？"
+
+msgid "Turn On Fan Control?"
+msgstr "开启风扇控制？"
+
+msgid "Turn On This Function?"
+msgstr "开启这个功能？"
+
+msgid "Turn off fan control"
+msgstr "关闭风扇控制"
+
+msgid "Turn on fan control"
+msgstr "开启风扇控制"
+
+msgid "U-Boot package"
+msgstr "U-Boot 软件包"
+
+msgid "UEFI Firmware"
+msgstr "UEFI 固件"
+
+msgid "USB drive"
+msgstr "U 盘"
+
+msgid "Unknown"
+msgstr "未知"
+
+msgid "Unknown (iw is not installed)"
+msgstr "未知（未安装 iw）"
+
+msgid "Up to date"
+msgstr "最新"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Update the Bootloader?"
+msgstr "更新引导程序？"
+
+msgid "Update the bootloader"
+msgstr "更新引导程序"
+
+msgid "Updates"
+msgstr "更新"
+
+msgid "Upgraded by apt"
+msgstr "由 apt 升级"
+
+msgid "Use the Built-In Boot Order?"
+msgstr "使用内置启动顺序？"
+
+msgid "Use the built-in order"
+msgstr "使用内置顺序"
+
+msgid "Used by the Board"
+msgstr "开发板自用"
+
+msgid "User"
+msgstr "用户"
+
+msgid "Wait until it has finished."
+msgstr "请等待它完成。"
+
+msgid ""
+"Wait until it has finished. Closing the window would not stop it, and you "
+"would not see whether it worked."
+msgstr "请等待它完成。关闭窗口不会停止更改，而且你将看不到它是否成功。"
+
+msgid "Waiting for permission to make the change"
+msgstr "正在等待进行更改的授权"
+
+msgid "What makes each LED light up. Kept across reboots by armbian-led-state."
+msgstr "每个 LED 因什么而亮。由 armbian-led-state 在重启后保持。"
+
+msgid "What makes each LED light up. Kept across reboots by hwtool."
+msgstr "每个 LED 因什么而亮。由 hwtool 在重启后保持。"
+
+msgid "Wi-Fi Country"
+msgstr "Wi-Fi 国家/地区"
+
+msgid "Working"
+msgstr "处理中"
+
+msgid "Write"
+msgstr "写入"
+
+msgid "Write bootloader"
+msgstr "写入引导程序"
+
+msgid "Write the Bootloader"
+msgstr "写入引导程序"
+
+msgid "Write the Bootloader?"
+msgstr "写入引导程序？"
+
+msgid "Write to"
+msgstr "写入到"
+
+msgid ""
+"Writes U-Boot from the installed U-Boot package with the package's own "
+"writer. If the write is interrupted the board may need recovery in Maskrom "
+"mode."
+msgstr ""
+"用已安装 U-Boot 软件包自带的写入程序写入其中的 U-Boot。如果写入中断，开发板可"
+"能需要在 Maskrom 模式下恢复。"
+
+msgid "Writes a device tree overlay; reboot afterwards"
+msgstr "会写入一个设备树叠加层；之后请重启"
+
+msgid "Writes the package's U-Boot to {device}"
+msgstr "把软件包中的 U-Boot 写入{device}"
+
+msgid "apt has no charsiu package: is the Armbian repository enabled?"
+msgstr "apt 中没有 charsiu 软件包：Armbian 软件源是否已启用？"
+
+msgid "boot.scr skips these: no file exists for them."
+msgstr "boot.scr 会跳过这些：它们没有对应的文件。"
+
+msgid "built into the kernel"
+msgstr "内置于内核"
+
+msgid "cannot run {program}: {error}"
+msgstr "无法运行 {program}：{error}"
+
+msgid "cannot start {program}: {error}"
+msgstr "无法启动 {program}：{error}"
+
+msgid "cgroup memory and cpuset options for Docker"
+msgstr "供 Docker 使用的 cgroup memory 和 cpuset 选项"
+
+msgid ""
+"charsiu runs language models on the NPU through the rocket driver. Models "
+"are not part of the package: fetch one with charsiu pull."
+msgstr ""
+"charsiu 通过 rocket 驱动在 NPU 上运行语言模型。模型不包含在软件包中：请用 "
+"charsiu pull 获取。"
+
+msgid "charsiu {version} is installed"
+msgstr "已安装 charsiu {version}"
+
+msgid ""
+"do not run this app as root; it asks for the administrator password when it "
+"changes something"
+msgstr "请不要以 root 身份运行本应用；需要更改时它会询问管理员密码"
+
+msgid "hwtool ended with exit status {c}"
+msgstr "hwtool 结束，退出状态为 {c}"
+
+msgid "hwtool ended without reporting a result"
+msgstr "hwtool 结束了，但没有报告结果"
+
+msgid "hwtool gave no reason"
+msgstr "hwtool 没有给出原因"
+
+msgid "hwtool was stopped by a signal"
+msgstr "hwtool 被信号终止"
+
+msgid ""
+"hwtool will do exactly this, as administrator. Read it before you go on."
+msgstr "hwtool 将以管理员身份完全按以下内容执行。继续之前请先阅读。"
+
+msgid "lost contact with hwtool"
+msgstr "与 hwtool 失去联系"
+
+msgid "no package in the configured repositories"
+msgstr "已配置的软件源中没有这个软件包"
+
+msgid "no version found"
+msgstr "没有找到版本"
+
+msgid "none installed"
+msgstr "未安装"
+
+msgid "not in this kernel"
+msgstr "这个内核中没有"
+
+msgid "not installed"
+msgstr "未安装"
+
+msgid "owner only"
+msgstr "仅所有者"
+
+msgid "read and write for everyone"
+msgstr "所有人可读写"
+
+msgid "read and write for the group"
+msgstr "用户组可读写"
+
+msgid "read only for everyone"
+msgstr "所有人只读"
+
+msgid "read only for the group"
+msgstr "用户组只读"
+
+msgid "rknpu (vendor)"
+msgstr "rknpu（厂商）"
+
+msgid "rocket (mainline)"
+msgstr "rocket（主线）"
+
+msgid "translator-credits"
+msgstr "Ga Hing Woo"
+
+msgid "unexpected output from hwtool: {error}"
+msgstr "hwtool 的输出不符合预期：{error}"
+
+msgid "unknown"
+msgstr "未知"
+
+msgid "write only for everyone"
+msgstr "所有人只写"
+
+msgid "write only for the group"
+msgstr "用户组只写"
+
+msgid "{core} Cores"
+msgstr "{core} 核心"
+
+msgid ""
+"{file}, made by cloud-init at the first boot. The size can be up to twice "
+"the memory and must leave a quarter of the system drive free."
+msgstr ""
+"{file}，由 cloud-init 在首次启动时创建。大小最多为内存的两倍，并且必须让系统"
+"驱动器保留四分之一的可用空间。"
+
+msgid "{kernel} (branch {branch})"
+msgstr "{kernel}（{branch} 分支）"
+
+msgid "{kind} ({device})"
+msgstr "{kind}（{device}）"
+
+msgid "{kind} at {temp} °C"
+msgstr "{kind}：{temp} °C"
+
+msgid "{percent} %"
+msgstr "{percent}%"
+
+msgid "{percent} %, {detail}"
+msgstr "{percent}%，{detail}"
+
+msgid "{size}, {used} used, priority {priority}"
+msgstr "{size}，已用 {used}，优先级 {priority}"
+
+msgid "{version} from {origin}"
+msgstr "{version}，来自 {origin}"

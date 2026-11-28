@@ -1,0 +1,2495 @@
+# Simplified Chinese translation of hwtool.
+# This file is distributed under the same license as hwtool (GPL-2.0-only).
+# Ga Hing Woo <gahing@gahingwoo.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: hwtool\n"
+"Report-Msgid-Bugs-To: https://github.com/roxora-os/hwtool/issues\n"
+"PO-Revision-Date: 2026-11-28 12:00+0800\n"
+"Last-Translator: Ga Hing Woo <gahing@gahingwoo.com>\n"
+"Language-Team: Chinese (simplified)\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "    NPU status: {e:#}"
+msgstr "    NPU 状态：{e:#}"
+
+msgid "    NPU: {verdict}"
+msgstr "    NPU：{verdict}"
+
+msgid "    backup: {copy}"
+msgstr "    备份：{copy}"
+
+msgid "    charsiu: {installed}"
+msgstr "    charsiu：{installed}"
+
+msgid "    for progress, run with: {options}"
+msgstr "    为了显示进度，运行时加上：{options}"
+
+msgid "    restored {path} from {copy}"
+msgstr "    已用 {copy} 恢复 {path}"
+
+msgid "    saved: {f}"
+msgstr "    已保存：{f}"
+
+msgid "    writer says: {l}"
+msgstr "    写入程序输出：{l}"
+
+msgid ""
+"    {name}: {n} packaged file(s) no longer exist and are left out: {files}"
+msgstr "    {name}：有 {n} 个打包的文件已不存在，将略过：{files}"
+
+msgid " [default: {value}]"
+msgstr " [默认值：{value}]"
+
+msgid " [possible values: {values}]"
+msgstr " [可选值：{values}]"
+
+msgid " or "
+msgstr " 或 "
+
+msgid "'{line}' would write past the end of {dev}"
+msgstr "'{line}' 会写到 {dev} 的末尾之外"
+
+msgid ""
+"'{line}' would write up to byte {end}, past the start of the first partition "
+"at byte {start}; refusing to overwrite partition data"
+msgstr ""
+"'{line}' 会写到第 {end} 字节，越过了从第 {start} 字节开始的第一个分区；拒绝覆"
+"盖分区数据"
+
+msgid "'{line}' writes to {device}, not to {allowed}; refusing"
+msgstr "'{line}' 写入的是 {device}，而不是 {allowed}；拒绝执行"
+
+msgid "'{line}' writes {n} bytes, more than the {size} bytes of {dev}"
+msgstr "'{line}' 要写入 {n} 字节，超过了 {dev} 的 {size} 字节"
+
+msgid "'{line}': block size 0"
+msgstr "'{line}'：块大小为 0"
+
+msgid "'{line}': cannot read '{a}'"
+msgstr "'{line}'：无法理解 '{a}'"
+
+msgid "'{line}': cannot read size '{v}'"
+msgstr "'{line}'：无法理解大小 '{v}'"
+
+msgid "'{line}': conv={c} is not supported"
+msgstr "'{line}'：不支持 conv={c}"
+
+msgid "'{line}': expected a file and a device"
+msgstr "'{line}'：应为一个文件和一个设备"
+
+msgid "'{line}': no if="
+msgstr "'{line}'：没有 if="
+
+msgid "'{line}': no of="
+msgstr "'{line}'：没有 of="
+
+msgid "'{line}': option {o} is not supported"
+msgstr "'{line}'：不支持选项 {o}"
+
+msgid "'{line}': {f} does not exist"
+msgstr "'{line}'：{f} 不存在"
+
+msgid "'{line}': {k}= is not supported"
+msgstr "'{line}'：不支持 {k}="
+
+msgid "'{line}': {k}={f} is not supported"
+msgstr "'{line}'：不支持 {k}={f}"
+
+msgid "'{q}' is not VID:PID:FLAGS (for example 0bda:9210:u)"
+msgstr "'{q}' 不是 VID:PID:FLAGS 格式（例如 0bda:9210:u）"
+
+msgid "(missing or not a link)"
+msgstr "（不存在或不是链接）"
+
+msgid "(offers: {list})"
+msgstr "（可选：{list}）"
+
+msgid "(the board starts from here)"
+msgstr "（开发板从这里启动）"
+
+msgid "(unknown)"
+msgstr "（未知）"
+
+msgid "(user)"
+msgstr "（用户）"
+
+msgid "(values in parentheses are boot.scr's defaults)"
+msgstr "（括号中的值是 boot.scr 的默认值）"
+
+msgid "--aic8800-follow-country needs a country to set"
+msgstr "--aic8800-follow-country 需要同时给出要设置的国家/地区"
+
+msgid "--aic8800-follow-country: the aic8800 driver is not on this system"
+msgstr "--aic8800-follow-country：这个系统上没有 aic8800 驱动"
+
+msgid ""
+"--root is for tests and is not accepted when hwtool runs with root rights"
+msgstr "--root 只用于测试，hwtool 以 root 权限运行时不接受它"
+
+msgid "/ is {fstype}, not ext4; hwtool copies ext4 systems only"
+msgstr "/ 是 {fstype}，不是 ext4；hwtool 只复制 ext4 系统"
+
+msgid "/boot/Image is missing or not a link"
+msgstr "/boot/Image 不存在或不是链接"
+
+msgid "/boot/Image points at vmlinuz-{k}, which does not exist"
+msgstr "/boot/Image 指向 vmlinuz-{k}，但它不存在"
+
+msgid "/boot/Image points at {k}, not at a kernel ending in {suffix}"
+msgstr "/boot/Image 指向 {k}，而不是以 {suffix} 结尾的内核"
+
+msgid "/boot/dtb points at {dtb}, not at the new device tree package"
+msgstr "/boot/dtb 指向 {dtb}，而不是新的设备树软件包"
+
+msgid "/proc/device-tree is empty: the kernel got no device tree."
+msgstr "/proc/device-tree 是空的：内核没有得到设备树。"
+
+msgid "/proc/self/mountinfo has no entry for /"
+msgstr "/proc/self/mountinfo 中没有 / 的条目"
+
+msgid "/sys/firmware/efi is missing: this boot did not come from UEFI"
+msgstr "/sys/firmware/efi 不存在：这次启动不是经由 UEFI"
+
+msgid ""
+"1-Wire needs a pull-up resistor (about 4.7 kOhm) from the data pin to 3.3 V; "
+"devices appear in /sys/bus/w1/devices."
+msgstr ""
+"1-Wire 需要在数据引脚和 3.3 V 之间接一个上拉电阻（约 4.7 kΩ）；设备会出现在 /"
+"sys/bus/w1/devices 中。"
+
+msgid "40-pin header interfaces for {board}:"
+msgstr "{board} 的 40 针排针接口："
+
+msgid ""
+"A fan is set up with 'hwtool fan enable'; it works after the next reboot."
+msgstr "已用 'hwtool fan enable' 设置了风扇；下次重启后生效。"
+
+msgid "A reboot is needed for the change to take effect."
+msgstr "需要重启才能使更改生效。"
+
+msgid "Active swap: none"
+msgstr "正在使用的交换空间：无"
+
+msgid "Active swap: {name} ({kind}) {size}, {used} used, priority {priority}"
+msgstr ""
+"正在使用的交换空间：{name}（{kind}）{size}，已用 {used}，优先级 {priority}"
+
+msgid "Add the user overlay {name} from {file}"
+msgstr "从 {file} 添加用户叠加层 {name}"
+
+msgid "Add {file} to {fstab}"
+msgstr "将 {file} 加入 {fstab}"
+
+msgid ""
+"Allow more than twice the memory, or leaving less than a quarter of the root "
+"file system free"
+msgstr "允许超过内存的两倍，或让根文件系统的剩余空间少于四分之一"
+
+msgid "Allow writing to the device the running system booted from"
+msgstr "允许写入当前系统启动所用的设备"
+
+msgid ""
+"Also make the aic8800 driver (ROCK 4D) follow the country instead of its own "
+"permissive rules (custregd=0; not tried on hardware). Give it every time: "
+"without it the driver's own rules return"
+msgstr ""
+"同时让 aic8800 驱动（ROCK 4D）遵循该国家/地区，而不是它自己的宽松规则"
+"（custregd=0；尚未在硬件上试过）。每次都要加上：不加时驱动会恢复自己的规则"
+
+msgid "Also write U-Boot to SPI flash (for NVMe)"
+msgstr "同时把 U-Boot 写入 SPI 闪存（用于 NVMe）"
+
+msgid "Applied at boot: no (kernel defaults)"
+msgstr "启动时应用：否（内核默认值）"
+
+msgid "Applied at boot: {file}"
+msgstr "启动时应用：{file}"
+
+msgid "Apply hwtool's saved CPU and LED settings"
+msgstr "应用 hwtool 保存的 CPU 和 LED 设置"
+
+msgid ""
+"Apply hwtool's saved CPU and LED settings (run at boot by hwtool-boot."
+"service)"
+msgstr ""
+"应用 hwtool 保存的 CPU 和 LED 设置（启动时由 hwtool-boot.service 运行）"
+
+msgid "Arguments"
+msgstr "参数"
+
+msgid "Back up {path}"
+msgstr "备份 {path}"
+
+msgid "Before charsiu can use the NPU: {why}."
+msgstr "charsiu 使用 NPU 之前：{why}。"
+
+msgid "Board: {name} ({board}, {soc})"
+msgstr "开发板：{name}（{board}，{soc}）"
+
+msgid "Boot options in /boot/armbianEnv.txt"
+msgstr "/boot/armbianEnv.txt 中的启动选项"
+
+msgid "Bootloader and system storage"
+msgstr "引导程序和系统存储"
+
+msgid "Branches this board supports:"
+msgstr "这块开发板支持的分支："
+
+msgid "Built-in boot order: {order}"
+msgstr "内置启动顺序：{order}"
+
+msgid "CPU frequency per cluster"
+msgstr "每个 CPU 集群的频率"
+
+msgid "Check that the new kernel and its device tree are in place"
+msgstr "检查新内核和它的设备树已经就位"
+
+msgid "Check the copy can boot"
+msgstr "检查副本可以启动"
+
+msgid "Cleanup failed: {e:#}"
+msgstr "清理失败：{e:#}"
+
+msgid "Cleanup: {step}"
+msgstr "清理：{step}"
+
+msgid "Closest DTB on the EFI system partition: {percent}% of properties equal"
+msgstr "EFI 系统分区上最接近的 DTB：{percent}% 的属性相同"
+
+msgid "Commands"
+msgstr "命令"
+
+msgid ""
+"Compile a .dts or .dtso overlay, install it in /boot/overlay-user and enable "
+"it"
+msgstr "编译 .dts 或 .dtso 叠加层，安装到 /boot/overlay-user 并启用"
+
+msgid "Compile it"
+msgstr "编译"
+
+msgid "Compile {file} (content {hash})"
+msgstr "编译 {file}（内容 {hash}）"
+
+msgid "Cooling {kind} ({name}): state {state} of {max}"
+msgstr "散热设备 {kind}（{name}）：状态 {state}/{max}"
+
+msgid "Copy /boot"
+msgstr "复制 /boot"
+
+msgid "Copy again to catch files that changed during the first copy"
+msgstr "再复制一次，补上第一次复制期间改动的文件"
+
+msgid "Copy the running system"
+msgstr "复制正在运行的系统"
+
+msgid "Copy the running system to an eMMC or NVMe device and make it bootable"
+msgstr "把正在运行的系统复制到 eMMC 或 NVMe 设备并使其可以启动"
+
+msgid ""
+"Could not read the board's compatible strings; not checked against {wanted}."
+msgstr "无法读取开发板的 compatible 字符串；没有与 {wanted} 核对。"
+
+msgid "Country in use: unknown (iw is not installed)"
+msgstr "当前国家/地区：未知（没有安装 iw）"
+
+msgid "Country in use: {c}"
+msgstr "当前国家/地区：{c}"
+
+msgid "Create a {table} partition table"
+msgstr "创建 {table} 分区表"
+
+msgid "Create one ext4 partition from {start} MiB to the end"
+msgstr "创建一个从 {start} MiB 到末尾的 ext4 分区"
+
+msgid "Create the ext4 file system on {part}"
+msgstr "在 {part} 上创建 ext4 文件系统"
+
+msgid "Create the mount point"
+msgstr "创建挂载点"
+
+msgid "Create {file}, readable only by root"
+msgstr "创建 {file}，只有 root 可读"
+
+msgid ""
+"DKMS modules are installed ({modules}). Without headers they cannot be "
+"rebuilt when the kernel is next updated, and will be missing from the new "
+"kernel (aic8800 is the ROCK 4D's Wi-Fi and Bluetooth driver)."
+msgstr ""
+"已安装 DKMS 模块（{modules}）。没有头文件，下次更新内核时就无法重新构建它们，"
+"新内核中将缺少这些模块（aic8800 是 ROCK 4D 的 Wi-Fi 和蓝牙驱动）。"
+
+msgid ""
+"DKMS modules are installed ({modules}). Without headers they cannot be "
+"rebuilt when the kernel is next updated, and will be missing from the new "
+"kernel."
+msgstr ""
+"已安装 DKMS 模块（{modules}）。没有头文件，下次更新内核时就无法重新构建它们，"
+"新内核中将缺少这些模块。"
+
+msgid "DKMS modules: {list}"
+msgstr "DKMS 模块：{list}"
+
+msgid "DTBs for the firmware's override option: none"
+msgstr "可供固件替换选项使用的 DTB：无"
+
+msgid "DTBs for the firmware's override option: {n}"
+msgstr "可供固件替换选项使用的 DTB：{n} 个"
+
+msgid "Delete the old {file}"
+msgstr "删除旧的 {file}"
+
+msgid "Delete the overlay and hwtool's fan settings"
+msgstr "删除叠加层和 hwtool 的风扇设置"
+
+msgid "Delete the unfinished {file}"
+msgstr "删除未完成的 {file}"
+
+msgid "Delete their overlays"
+msgstr "删除它们的叠加层"
+
+msgid "Delete {path}"
+msgstr "删除 {path}"
+
+msgid "Device tree model: {m}"
+msgstr "设备树型号：{m}"
+
+msgid "Device tree overlays applied by boot.scr"
+msgstr "由 boot.scr 应用的设备树叠加层"
+
+msgid "Device tree overlays, kernel branch and boot storage for Roxora boards"
+msgstr "Roxora 开发板的设备树叠加层、内核分支和启动存储"
+
+msgid "Device tree: no NPU node"
+msgstr "设备树：没有 NPU 节点"
+
+msgid "Device tree: {path} {compatible} ({status})"
+msgstr "设备树：{path} {compatible}（{status}）"
+
+msgid "Device: no /dev/accel device"
+msgstr "设备：没有 /dev/accel 设备"
+
+msgid "Device: {path} {mode} {owner}:{group}"
+msgstr "设备：{path} {mode} {owner}:{group}"
+
+msgid "Disable a user overlay and delete it from /boot/overlay-user"
+msgstr "停用用户叠加层并从 /boot/overlay-user 删除"
+
+msgid "Disable interfaces (takes effect after a reboot)"
+msgstr "停用接口（重启后生效）"
+
+msgid "Disable it in {path}"
+msgstr "在 {path} 中停用它"
+
+msgid "Disable overlays (takes effect after a reboot)"
+msgstr "停用叠加层（重启后生效）"
+
+msgid "Disable overlays: {names}"
+msgstr "停用叠加层：{names}"
+
+msgid "Disable pin header interfaces: {names}"
+msgstr "停用排针接口：{names}"
+
+msgid "Disable them in {path}"
+msgstr "在 {path} 中停用它们"
+
+msgid "Disable {unit}"
+msgstr "停用 {unit}"
+
+msgid "Disks:"
+msgstr "硬盘："
+
+msgid "Do not ask for confirmation"
+msgstr "不询问确认"
+
+msgid "Done."
+msgstr "完成。"
+
+msgid "Drive a fan on {on} from the SoC temperature: {points}"
+msgstr "按 SoC 温度驱动接在 {on} 上的风扇：{points}"
+
+msgid "Driver rocket: not in this kernel"
+msgstr "rocket 驱动：这个内核中没有"
+
+msgid "Driver {name}: {module}, loaded"
+msgstr "{name} 驱动：{module}，已加载"
+
+msgid "Driver {name}: {module}, not loaded"
+msgstr "{name} 驱动：{module}，未加载"
+
+msgid "Dry run: nothing was changed. Plan fingerprint: {fingerprint}"
+msgstr "试运行：没有更改任何内容。计划指纹：{fingerprint}"
+
+msgid "Enable interfaces (takes effect after a reboot)"
+msgstr "启用接口（重启后生效）"
+
+msgid "Enable it in {path}"
+msgstr "在 {path} 中启用它"
+
+msgid "Enable overlays (takes effect after a reboot)"
+msgstr "启用叠加层（重启后生效）"
+
+msgid "Enable overlays: {names}"
+msgstr "启用叠加层：{names}"
+
+msgid "Enable pin header interfaces: {names}"
+msgstr "启用排针接口：{names}"
+
+msgid "Enable them in {path}"
+msgstr "在 {path} 中启用它们"
+
+msgid "Enable {unit}"
+msgstr "启用 {unit}"
+
+msgid "Environment: {w}"
+msgstr "环境变量：{w}"
+
+msgid "Erase U-Boot's saved environment on {device}"
+msgstr "擦除 {device} 上保存的 U-Boot 环境变量"
+
+msgid "Erase the file system signatures on {t}"
+msgstr "擦除 {t} 上的文件系统签名"
+
+msgid "Erase the saved environment, so U-Boot uses its built-in order"
+msgstr "擦除保存的环境变量，让 U-Boot 使用内置顺序"
+
+msgid "Erase {size} bytes at {offset}"
+msgstr "擦除 {offset} 处的 {size} 字节"
+
+msgid ""
+"Every command that changes the system shows what it will do and asks first.\n"
+"Add --dry-run to only show it."
+msgstr ""
+"每个会更改系统的命令都会先显示要做的事并询问。\n"
+"加上 --dry-run 则只显示，不更改。"
+
+msgid "Everything on {t} is erased."
+msgstr "{t} 上的全部内容将被擦除。"
+
+msgid "FAILED: {step}: {e:#}"
+msgstr "失败：{step}：{e:#}"
+
+msgid "Failed: {e:#}"
+msgstr "失败：{e:#}"
+
+msgid "Fan: none"
+msgstr "风扇：无"
+
+msgid "Fan: none, speed {percent}% (pwm1 {p} of 255)"
+msgstr "风扇：无，转速 {percent}%（pwm1 {p}/255）"
+
+msgid "Fan: yes"
+msgstr "风扇：有"
+
+msgid "Fan: yes, speed {percent}% (pwm1 {p} of 255)"
+msgstr "风扇：有，转速 {percent}%（pwm1 {p}/255）"
+
+msgid "Firmware: unknown (no DMI/SMBIOS information)"
+msgstr "固件：未知（没有 DMI/SMBIOS 信息）"
+
+msgid "Firmware: {firmware}"
+msgstr "固件：{firmware}"
+
+msgid "Flush the writes"
+msgstr "把写入刷到存储"
+
+msgid "Give the fan back to the thermal governor"
+msgstr "把风扇交还给温控策略"
+
+msgid ""
+"Go ahead only if the plan has this fingerprint (from an earlier --dry-run --"
+"json). The GTK app uses it so that what runs as root is what the user "
+"confirmed"
+msgstr ""
+"只有计划的指纹与此相同时才继续（来自之前的 --dry-run --json）。GTK 应用用它确"
+"保以 root 运行的正是用户确认过的计划"
+
+msgid "Go back to the branch used before the last switch"
+msgstr "回到上次切换之前使用的分支"
+
+msgid "Governor of {zone}: {p}"
+msgstr "{zone} 的温控策略：{p}"
+
+msgid ""
+"Header pin {pins} is the fan's now and is not offered for other functions."
+msgstr "排针引脚 {pins} 现在归风扇使用，不再提供给其他功能。"
+
+msgid "Held packages: none (apt upgrades the kernel)"
+msgstr "锁定的软件包：无（apt 会升级内核）"
+
+msgid "Held packages: {list} (hwtool kernel unhold releases them)"
+msgstr "锁定的软件包：{list}（hwtool kernel unhold 可解除锁定）"
+
+msgid "Highest frequency in kHz"
+msgstr "最高频率，单位 kHz"
+
+msgid "Hold the kernel, device tree, U-Boot and firmware packages"
+msgstr "锁定内核、设备树、U-Boot 和固件软件包"
+
+msgid ""
+"Hold the kernel, device tree, U-Boot and firmware packages (apt-mark hold)"
+msgstr "锁定内核、设备树、U-Boot 和固件软件包（apt-mark hold）"
+
+msgid "Hold the packages (apt will not upgrade or remove them)"
+msgstr "锁定软件包（apt 不会升级或移除它们）"
+
+msgid "I2C, SPI, UART, PWM and 1-Wire on the 40-pin header"
+msgstr "40 针排针上的 I2C、SPI、UART、PWM 和 1-Wire"
+
+msgid "If a step fails or hwtool is interrupted:"
+msgstr "如果某个步骤失败或 hwtool 被中断："
+
+msgid ""
+"If this write is interrupted, the board may not start from SPI flash any "
+"more and may need recovery in maskrom mode."
+msgstr ""
+"如果写入中断，开发板可能再也无法从 SPI 闪存启动，需要在 Maskrom 模式下恢复。"
+
+msgid ""
+"Install another branch's kernel, device tree and U-Boot packages and remove "
+"the old ones"
+msgstr "安装另一个分支的内核、设备树和 U-Boot 软件包，并移除旧的"
+
+msgid "Install charsiu"
+msgstr "安装 charsiu"
+
+msgid "Install charsiu from the Armbian repository (edge kernel only)"
+msgstr "从 Armbian 软件源安装 charsiu（仅限 edge 内核）"
+
+msgid "Install charsiu {version} from {origin}"
+msgstr "从 {origin} 安装 charsiu {version}"
+
+msgid "Install fw_setenv (libubootenv-tool)"
+msgstr "安装 fw_setenv（libubootenv-tool）"
+
+msgid "Install it as {dst}"
+msgstr "安装为 {dst}"
+
+msgid "Install iw"
+msgstr "安装 iw"
+
+msgid ""
+"Install or remove the kernel headers of the branch in use (DKMS needs them)"
+msgstr "安装或移除当前分支的内核头文件（DKMS 需要）"
+
+msgid "Install the device tree compiler"
+msgstr "安装设备树编译器"
+
+msgid "Install the kernel headers for {kernel} ({pkg})"
+msgstr "安装 {kernel} 的内核头文件（{pkg}）"
+
+msgid "Install the {target} kernel, device tree and U-Boot packages"
+msgstr "安装 {target} 的内核、设备树和 U-Boot 软件包"
+
+msgid "Install {pkg}"
+msgstr "安装 {pkg}"
+
+msgid "Install {title} (pins {pins})"
+msgstr "安装 {title}（引脚 {pins}）"
+
+msgid "Keep it at every boot ({path})"
+msgstr "每次启动时保持（{path}）"
+
+msgid "Keep it in {path}"
+msgstr "保存到 {path}"
+
+msgid "Keep it in {path}, which armbian-led-state.service restores at boot"
+msgstr "保存到 {path}，armbian-led-state.service 会在启动时恢复它"
+
+msgid "Keep the old kernel and device tree packages installed"
+msgstr "保留已安装的旧内核和设备树软件包"
+
+msgid "Kept across reboots by: {what}"
+msgstr "重启后由此保持：{what}"
+
+msgid "Kernel branch (for example edge or vendor)"
+msgstr "内核分支（例如 edge 或 vendor）"
+
+msgid "Kernel command line after the reboot: {c}"
+msgstr "重启后的内核命令行：{c}"
+
+msgid "Kernel command line: hwtool cannot follow this boot.cmd"
+msgstr "内核命令行：hwtool 无法解析这个 boot.cmd"
+
+msgid "Kernel command line: {c}"
+msgstr "内核命令行：{c}"
+
+msgid "Kernel for the next boot: unknown (/boot/Image is missing)"
+msgstr "下次启动的内核：未知（/boot/Image 不存在）"
+
+msgid "Kernel for the next boot: {k} (branch {b})"
+msgstr "下次启动的内核：{k}（{b} 分支）"
+
+msgid "Kernel for the next boot: {k} (not a branch hwtool knows)"
+msgstr "下次启动的内核：{k}（不是 hwtool 知道的分支）"
+
+msgid "Kernel: {e:#}"
+msgstr "内核：{e:#}"
+
+msgid "Kernel: {kernel} (branch {branch})"
+msgstr "内核：{kernel}（{branch} 分支）"
+
+msgid ""
+"Last switch: {time} from {from} to {to} ('hwtool kernel revert' goes back)"
+msgstr ""
+"上次切换：{time}，从 {from} 到 {to}（“hwtool kernel revert”可以切换回去）"
+
+msgid "Let cloud-init make a swap file again ({path})"
+msgstr "让 cloud-init 重新创建交换文件（{path}）"
+
+msgid ""
+"Let the kernel drive a PWM fan from the SoC temperature (after a reboot)"
+msgstr "让内核根据 SoC 温度驱动 PWM 风扇（重启后生效）"
+
+msgid "Let the thermal governor drive the fan again"
+msgstr "让温控策略重新驱动风扇"
+
+msgid "List the LEDs, their trigger and the triggers they offer"
+msgstr "列出 LED、它们的触发器和可选的触发器"
+
+msgid "List the header interfaces, their pins, state and conflicts"
+msgstr "列出排针接口、它们的引脚、状态和冲突"
+
+msgid "List the overlays available for this board and which are enabled"
+msgstr "列出这块开发板可用的叠加层，以及哪些已启用"
+
+msgid "Log: {log}"
+msgstr "日志：{log}"
+
+msgid "Lowest frequency in kHz"
+msgstr "最低频率，单位 kHz"
+
+msgid "Make it swap space"
+msgstr "把它格式化为交换空间"
+
+msgid "Make or resize the swap file, for example 2G or 512M"
+msgstr "创建交换文件或调整其大小，例如 2G 或 512M"
+
+msgid "Make the swap file {file} of {size}"
+msgstr "创建 {size} 的交换文件 {file}"
+
+msgid "Make the work directory"
+msgstr "创建工作目录"
+
+msgid "Mark it bootable"
+msgstr "标记为可启动"
+
+msgid "Memory: {total} ({available} available)"
+msgstr "内存：{total}（可用 {available}）"
+
+msgid ""
+"Models charsiu downloaded are not part of the package and stay where charsiu "
+"put them (by default /opt/charsiu/models)."
+msgstr ""
+"charsiu 下载的模型不属于软件包，会留在 charsiu 存放它们的位置（默认是 /opt/"
+"charsiu/models）。"
+
+msgid "Mount {part} on {mount}"
+msgstr "把 {part} 挂载到 {mount}"
+
+msgid ""
+"Move the running system from /dev/{root_part} to {t} ({mode}); everything on "
+"{t} is erased"
+msgstr ""
+"把正在运行的系统从 /dev/{root_part} 迁移到 {t}（{mode}）；{t} 上的全部内容将"
+"被擦除"
+
+msgid "NPU ready for charsiu (sudo hwtool npu install-charsiu)"
+msgstr "NPU 已可运行 charsiu（sudo hwtool npu install-charsiu）"
+
+msgid "NPU ready; charsiu {v} is installed"
+msgstr "NPU 已就绪；已安装 charsiu {v}"
+
+msgid "NPU: {verdict}"
+msgstr "NPU：{verdict}"
+
+msgid ""
+"No DTBs in {dir} to compare with, so the device tree is taken to be the "
+"firmware's."
+msgstr "{dir} 中没有可用于比较的 DTB，因此认为设备树来自固件。"
+
+msgid ""
+"No bootloader is written. The board needs a U-Boot that looks for /boot on "
+"NVMe, in SPI flash ('hwtool boot write-bootloader --target spi', or add --"
+"write-spi) or on the SD card or eMMC it boots from now. While the SD card is "
+"inserted and its U-Boot boots first, the SD copy may still be the one that "
+"starts."
+msgstr ""
+"不写入引导程序。开发板需要一个会在 NVMe 上查找 /boot 的 U-Boot，它可以在 SPI "
+"闪存中（'hwtool boot write-bootloader --target spi'，或加上 --write-spi），也"
+"可以在它现在启动用的 SD 卡或 eMMC 上。只要插着 SD 卡且它的 U-Boot 先启动，启"
+"动的可能仍是 SD 卡上的系统。"
+
+msgid ""
+"No fan: the device tree has no pwm-fan node, so cooling is by lowering the "
+"CPU and GPU clocks. 'hwtool fan enable' adds one."
+msgstr ""
+"没有风扇：设备树中没有 pwm-fan 节点，所以靠降低 CPU 和 GPU 频率散热。'hwtool "
+"fan enable' 可以添加一个。"
+
+msgid "None of them is held."
+msgstr "它们都没有锁定。"
+
+msgid "Not a UEFI image: this system boots with U-Boot and boot.scr."
+msgstr "不是 UEFI 映像：这个系统用 U-Boot 和 boot.scr 启动。"
+
+msgid "Not available: {m}"
+msgstr "不可用：{m}"
+
+msgid "Note: {n}"
+msgstr "注意：{n}"
+
+msgid "Nothing to change."
+msgstr "没有要更改的内容。"
+
+msgid "Nothing was changed."
+msgstr "没有更改任何内容。"
+
+msgid "Options"
+msgstr "选项"
+
+msgid "Overlay prefixes (overlay_prefix in {file}): {prefixes}"
+msgstr "叠加层前缀（{file} 中的 overlay_prefix）：{prefixes}"
+
+msgid "Pins the board uses itself:"
+msgstr "开发板自己使用的引脚："
+
+msgid "Point the copy's fstab and armbianEnv.txt at {part}"
+msgstr "让副本的 fstab 和 armbianEnv.txt 指向 {part}"
+
+msgid ""
+"Power off, remove the SD card, then start the board from the eMMC. Keep the "
+"SD card until the eMMC copy has booted: it still holds the old system. Leave "
+"it out while testing: on boards whose U-Boot looks at the SD card first (the "
+"ROCK 4D with U-Boot in SPI flash) it would start the old system again."
+msgstr ""
+"请关机，取出 SD 卡，然后从 eMMC 启动开发板。在 eMMC 上的副本成功启动之前请保"
+"留 SD 卡：上面还是旧系统。测试时不要插入它：在 U-Boot 先检查 SD 卡的开发板上"
+"（U-Boot 在 SPI 闪存中的 ROCK 4D），它会再次启动旧系统。"
+
+msgid "Print help"
+msgstr "显示帮助"
+
+msgid "Print help for the subcommand(s)"
+msgstr "显示子命令的帮助"
+
+msgid "Print machine-readable JSON"
+msgstr "输出机器可读的 JSON"
+
+msgid "Print this message or the help of the given subcommand(s)"
+msgstr "显示此信息或指定子命令的帮助"
+
+msgid "Print version"
+msgstr "显示版本"
+
+msgid "Purge the {target} packages this switch installed"
+msgstr "彻底移除这次切换安装的 {target} 软件包"
+
+msgid "Put back {path} from this run's backup"
+msgstr "用这次运行的备份恢复 {path}"
+
+msgid "Reboot for the change to take effect."
+msgstr "重启后更改才会生效。"
+
+msgid "Record the finished switch in {path} for 'hwtool kernel revert'"
+msgstr "在 {path} 中记下完成的切换，供 'hwtool kernel revert' 使用"
+
+msgid "Record the switch as pending in {path}"
+msgstr "在 {path} 中记下这次切换尚未完成"
+
+msgid "Refresh the package lists"
+msgstr "刷新软件包列表"
+
+msgid "Reinstall the old packages so /boot points at the old kernel again"
+msgstr "重新安装旧软件包，让 /boot 重新指向旧内核"
+
+msgid "Release the held kernel, device tree, U-Boot and firmware packages"
+msgstr "解除对内核、设备树、U-Boot 和固件软件包的锁定"
+
+msgid "Release the held packages"
+msgstr "解除软件包的锁定"
+
+msgid "Release the packages (apt upgrades them again)"
+msgstr "解除软件包的锁定（apt 会再次升级它们）"
+
+msgid "Reload systemd"
+msgstr "重新加载 systemd"
+
+msgid "Remove an option, so boot.scr uses its default"
+msgstr "移除一个选项，让 boot.scr 使用默认值"
+
+msgid "Remove charsiu"
+msgstr "移除 charsiu"
+
+msgid "Remove charsiu (downloaded models stay)"
+msgstr "移除 charsiu（已下载的模型会保留）"
+
+msgid "Remove charsiu {v}"
+msgstr "移除 charsiu {v}"
+
+msgid "Remove hwtool's CPU frequency settings"
+msgstr "移除 hwtool 的 CPU 频率设置"
+
+msgid ""
+"Remove hwtool's CPU settings (the kernel defaults return at the next boot)"
+msgstr "移除 hwtool 的 CPU 设置（下次启动时恢复内核默认值）"
+
+msgid "Remove the fan set up by `fan enable` (after a reboot)"
+msgstr "移除用 `fan enable` 设置的风扇（重启后生效）"
+
+msgid "Remove the kernel headers for {kernel} ({pkg})"
+msgstr "移除 {kernel} 的内核头文件（{pkg}）"
+
+msgid "Remove the old kernel and device tree packages"
+msgstr "移除旧的内核和设备树软件包"
+
+msgid "Remove the packages saved by earlier switches"
+msgstr "移除以前切换时保存的软件包"
+
+msgid "Remove the swap file {file}"
+msgstr "移除交换文件 {file}"
+
+msgid "Remove the user overlay {name}"
+msgstr "移除用户叠加层 {name}"
+
+msgid "Remove {dst} and {conf}"
+msgstr "移除 {dst} 和 {conf}"
+
+msgid "Remove {file} from {fstab}"
+msgstr "从 {fstab} 中移除 {file}"
+
+msgid "Remove {key} from {path}"
+msgstr "从 {path} 中移除 {key}"
+
+msgid "Remove {path}"
+msgstr "移除 {path}"
+
+msgid "Remove {pkg}"
+msgstr "移除 {pkg}"
+
+msgid "Reread the partition table"
+msgstr "重新读取分区表"
+
+msgid "Reserve {size} for it"
+msgstr "为它预留 {size}"
+
+msgid "Resize the swap file {file} from {old} to {new}"
+msgstr "将交换文件 {file} 从 {old} 调整为 {new}"
+
+msgid "Revert to kernel branch {from}"
+msgstr "恢复到内核分支 {from}"
+
+msgid "Run the fan at a fixed speed (0 to 100 %) until reboot or `fan auto`"
+msgstr "让风扇以固定转速运行（0 到 100%），直到重启或运行 `fan auto`"
+
+msgid "Run the fan at {pct}% until the next boot or 'hwtool fan auto'"
+msgstr "让风扇以 {pct}% 运行，直到下次启动或运行 'hwtool fan auto'"
+
+msgid "SPI image: {version}"
+msgstr "SPI 映像：{version}"
+
+msgid "Save a new boot order, for example: nvme mmc1 mmc0 usb"
+msgstr "保存新的启动顺序，例如：nvme mmc1 mmc0 usb"
+
+msgid "Save it to {device} at {offset}"
+msgstr "保存到 {device} 的 {offset} 处"
+
+msgid "Save {name} {version} for 'hwtool kernel revert'"
+msgstr "保存 {name} {version}，供 'hwtool kernel revert' 使用"
+
+msgid "Saved boot order: none (U-Boot uses the built-in one)"
+msgstr "保存的启动顺序：无（U-Boot 使用内置顺序）"
+
+msgid "Saved boot order: {order}"
+msgstr "保存的启动顺序：{order}"
+
+msgid ""
+"Security fixes for the kernel arrive through these packages; while they are "
+"held they do not reach this system. 'hwtool kernel switch' refuses until you "
+"release them."
+msgstr ""
+"内核的安全修复通过这些软件包提供；锁定期间它们不会到达这个系统。在你解除锁定"
+"之前，'hwtool kernel switch' 会拒绝执行。"
+
+msgid "Set CPU frequency for {policy} ({core} CPUs {cpus})"
+msgstr "设置 {policy} 的 CPU 频率（{core}，CPU {cpus}）"
+
+msgid "Set U-Boot's boot order to: {targets}"
+msgstr "把 U-Boot 的启动顺序设为：{targets}"
+
+msgid "Set a cluster's governor or frequency range, now and at every boot"
+msgstr "设置一个集群的调频策略或频率范围，立即生效并在每次启动时应用"
+
+msgid "Set an LED's trigger, now and at every boot"
+msgstr "设置 LED 的触发器，立即生效并在每次启动时应用"
+
+msgid "Set an option, for example verbosity=7 or console=serial"
+msgstr "设置一个选项，例如 verbosity=7 或 console=serial"
+
+msgid "Set at boot: no"
+msgstr "启动时设置：否"
+
+msgid "Set at boot: {c} ({file})"
+msgstr "启动时设置：{c}（{file}）"
+
+msgid "Set it now ({path})"
+msgstr "立即设置（{path}）"
+
+msgid "Set its trigger to {trigger}"
+msgstr "将它的触发器设为 {trigger}"
+
+msgid "Set overlay_prefix for the {target} device tree package"
+msgstr "为 {target} 设备树软件包设置 overlay_prefix"
+
+msgid "Set the Wi-Fi country to {c}"
+msgstr "将 Wi-Fi 国家/地区设为 {c}"
+
+msgid "Set the speed ({hw}/pwm1)"
+msgstr "设置转速（{hw}/pwm1）"
+
+msgid "Set the {name} LED to {trigger}"
+msgstr "将 LED {name} 设为 {trigger}"
+
+msgid "Set the {policy} governor to {g}"
+msgstr "将 {policy} 的调频策略设为 {g}"
+
+msgid "Set up by hwtool fan enable: {pwm} ({curve})"
+msgstr "由 hwtool fan enable 设置：{pwm}（{curve}）"
+
+msgid "Set vm.swappiness (0 to 200), now and at every boot"
+msgstr "设置 vm.swappiness（0 到 200），立即生效并在每次启动时应用"
+
+msgid "Set vm.swappiness to {value}"
+msgstr "将 vm.swappiness 设为 {value}"
+
+msgid "Set {c} now"
+msgstr "立即设为 {c}"
+
+msgid "Set {key}={value} in {path}"
+msgstr "在 {path} 中设置 {key}={value}"
+
+msgid "Set {led} to {trigger}"
+msgstr "将 {led} 设为 {trigger}"
+
+msgid "Set {policy} {what} to {mhz} MHz"
+msgstr "将 {policy} 的 {what} 设为 {mhz} MHz"
+
+msgid "Show active swap, the swap file, its fstab line, memory and zram"
+msgstr "显示正在使用的交换空间、交换文件、它的 fstab 行、内存和 zram"
+
+msgid "Show each CPU cluster's governor and frequency range"
+msgstr "显示每个 CPU 集群的调频策略和频率范围"
+
+msgid "Show exactly what would be run and written, and change nothing"
+msgstr "准确显示将运行和写入的内容，不做任何更改"
+
+msgid "Show the NPU driver, device tree nodes, /dev/accel and charsiu"
+msgstr "显示 NPU 驱动、设备树节点、/dev/accel 和 charsiu"
+
+msgid "Show the NPU status"
+msgstr "显示 NPU 状态"
+
+msgid "Show the U-Boot package, disks and SPI flash"
+msgstr "显示 U-Boot 软件包、硬盘和 SPI 闪存"
+
+msgid ""
+"Show the U-Boot version on SPI flash and SD/eMMC, compared with the package "
+"(needs root)"
+msgstr ""
+"显示 SPI 闪存和 SD/eMMC 上的 U-Boot 版本，并与软件包比较（需要 root 权限）"
+
+msgid ""
+"Show the UEFI firmware and whether the device tree is the firmware's or an "
+"ESP override"
+msgstr "显示 UEFI 固件，以及设备树来自固件本身还是 ESP 上的替换文件"
+
+msgid "Show the board, kernel branch and boot storage"
+msgstr "显示开发板、内核分支和启动存储"
+
+msgid ""
+"Show the boot options boot.scr reads and the kernel command line it builds"
+msgstr "显示 boot.scr 读取的启动选项和它生成的内核命令行"
+
+msgid "Show the boot order in U-Boot's environment"
+msgstr "显示 U-Boot 环境变量中的启动顺序"
+
+msgid "Show the installed kernel branch and the branches this board supports"
+msgstr "显示已安装的内核分支和这块开发板支持的分支"
+
+msgid "Show the regulatory country, or set it (ISO 3166 code such as DE or US)"
+msgstr ""
+"显示无线电法规所用的国家/地区，或设置它（ISO 3166 代码，例如 DE 或 US）"
+
+msgid "Show thermal zones, trip points, cooling devices and the fan"
+msgstr "显示温区、触发点、散热设备和风扇"
+
+msgid "Show where /boot points now"
+msgstr "显示 /boot 现在指向哪里"
+
+msgid "SoC: {soc} ({compatible})"
+msgstr "SoC：{soc}（{compatible}）"
+
+msgid "Start swapping to it"
+msgstr "开始用它作交换空间"
+
+msgid "Stop cloud-init from making a swap file again"
+msgstr "阻止 cloud-init 再次创建交换文件"
+
+msgid "Stop swapping to the file, delete it and its fstab line"
+msgstr "停止用这个文件作交换空间，删除它和它的 fstab 行"
+
+msgid "Stop swapping to {file} ({used} in use moves back to memory)"
+msgstr "停止用 {file} 作交换空间（正在使用的 {used} 移回内存）"
+
+msgid "Stop the kernel driving the fan"
+msgstr "停止由内核驱动风扇"
+
+msgid "Stop the thermal governor changing it ({zone}/policy: user_space)"
+msgstr "不再让温控策略调整它（{zone}/policy：user_space）"
+
+msgid "Swap file {file}: {size}"
+msgstr "交换文件 {file}：{size}"
+
+msgid "Swap file: {file} (does not exist)"
+msgstr "交换文件：{file}（不存在）"
+
+msgid "Swap file: {file} {size}"
+msgstr "交换文件：{file} {size}"
+
+msgid "Switch {board} from kernel branch {from} to {target}"
+msgstr "把 {board} 的内核分支从 {from} 切换到 {target}"
+
+msgid "TEMPERATURE:PERCENT points, temperatures going up"
+msgstr "“温度:百分比”点，温度从低到高"
+
+msgid "Temperatures, trip points, cooling devices and fans"
+msgstr "温度、触发点、散热设备和风扇"
+
+msgid ""
+"That switch did not finish. hwtool rolled it back as far as it could; the "
+"log is in /var/log/hwtool."
+msgstr "那次切换没有完成。hwtool 已尽可能回滚；日志在 /var/log/hwtool 中。"
+
+msgid "The NPU and charsiu, the LLM runtime for it"
+msgstr "NPU 和 charsiu（在 NPU 上运行大语言模型的程序）"
+
+msgid ""
+"The U-Boot on the boot device is not rewritten. To write the new {package} "
+"run 'hwtool boot write-bootloader'."
+msgstr ""
+"启动设备上的 U-Boot 不会重写。要写入新的 {package}，请运行 'hwtool boot "
+"write-bootloader'。"
+
+msgid ""
+"The aic8800 Wi-Fi (ROCK 4D) keeps its own permissive rules and does not "
+"follow this country. Add --aic8800-follow-country to change that (not tried "
+"on hardware yet)."
+msgstr ""
+"aic8800 Wi-Fi（ROCK 4D）保持它自己的宽松规则，不遵循这个国家/地区。加上 --"
+"aic8800-follow-country 可以改变这一点（尚未在硬件上测试）。"
+
+msgid ""
+"The aic8800 Wi-Fi driver uses its own permissive rules (country 00) and "
+"ignores this setting unless it is told to follow it (--aic8800-follow-"
+"country)."
+msgstr ""
+"aic8800 Wi-Fi 驱动使用它自己的宽松规则（国家代码 00），除非让它遵循这项设置"
+"（--aic8800-follow-country），否则会忽略它。"
+
+msgid "The board's LEDs and their triggers"
+msgstr "开发板的 LED 和它们的触发器"
+
+msgid "The boot order cannot be changed: {r}"
+msgstr "无法更改启动顺序：{r}"
+
+msgid "The boot order in U-Boot's environment (where it has a writable one)"
+msgstr "U-Boot 环境变量中的启动顺序（在环境变量可写的开发板上）"
+
+msgid ""
+"The cores will run at their top frequency all the time. That makes the board "
+"hotter; without a heatsink or fan it may throttle or become unstable."
+msgstr ""
+"这些核心将一直以最高频率运行。开发板会更热；没有散热片或风扇时可能降频或运行"
+"不稳定。"
+
+msgid "The cpufreq policy, for example policy0 (see `hwtool cpu show`)"
+msgstr "cpufreq 策略，例如 policy0（见 `hwtool cpu show`）"
+
+msgid "The eMMC or NVMe device to erase and copy to, such as /dev/nvme0n1"
+msgstr "要擦除并复制到的 eMMC 或 NVMe 设备，例如 /dev/nvme0n1"
+
+msgid ""
+"The fan no longer follows the temperature until 'hwtool fan auto' or a "
+"reboot."
+msgstr "在运行 'hwtool fan auto' 或重启之前，风扇不再随温度变化。"
+
+msgid ""
+"The fan runs at a fixed speed from 'hwtool fan set'; 'hwtool fan auto' gives "
+"it back to the governor."
+msgstr ""
+"风扇正以 'hwtool fan set' 设定的固定转速运行；'hwtool fan auto' 会把它交还给"
+"温控策略。"
+
+msgid ""
+"The fan starts at {start} C and turns down again {down} C below each step. "
+"Trip points are on {zone}."
+msgstr ""
+"风扇在 {start} °C 时开始转动，温度降到每一档以下 {down} °C 时再调低转速。触发"
+"点设在 {zone} 上。"
+
+msgid "The installed device tree package has no overlays for this board."
+msgstr "已安装的设备树软件包中没有这块开发板的叠加层。"
+
+msgid "The kernel's defaults apply again after the next reboot."
+msgstr "下次重启后重新使用内核的默认设置。"
+
+msgid ""
+"The last switch, from {from} to {to}, did not finish; going back to {from}."
+msgstr "上次从 {from} 到 {to} 的切换没有完成；正在切换回 {from}。"
+
+msgid ""
+"The same as `hwtool apply` (kept for older hwtool-cpufreq.service units)"
+msgstr "与 `hwtool apply` 相同（为旧的 hwtool-cpufreq.service 单元保留）"
+
+msgid "The swap file (/swap.img, made by cloud-init at the first boot)"
+msgstr "交换文件（/swap.img，首次启动时由 cloud-init 创建）"
+
+msgid "The value is already set; nothing to change."
+msgstr "这个值已经设置好了，没有需要更改的内容。"
+
+msgid "There is no swap file {file}."
+msgstr "没有交换文件 {file}。"
+
+msgid "They are already enabled."
+msgstr "它们已经启用。"
+
+msgid "They are already held."
+msgstr "它们已经锁定。"
+
+msgid "To go back: 'hwtool kernel revert' (or 'hwtool kernel switch {from}')."
+msgstr ""
+"要切换回去：'hwtool kernel revert'（或 'hwtool kernel switch {from}'）。"
+
+msgid ""
+"Trip temperatures cannot be changed while running: the kernel is built "
+"without CONFIG_THERMAL_WRITABLE_TRIPS. They come from the device tree."
+msgstr ""
+"触发点温度不能在运行时更改：内核编译时没有启用 "
+"CONFIG_THERMAL_WRITABLE_TRIPS。这些温度来自设备树。"
+
+msgid "Type yes to go ahead: "
+msgstr "输入 yes 继续："
+
+msgid ""
+"U-Boot in SPI flash checks the SD card, the eMMC, then SCSI and NVMe drives "
+"before USB (boot_targets in its image). Remove the SD card, and make sure "
+"the eMMC and any NVMe drive hold no bootable system, or the board starts "
+"that instead."
+msgstr ""
+"SPI 闪存中的 U-Boot 会先检查 SD 卡、eMMC，然后是 SCSI 和 NVMe 驱动器，最后才"
+"是 USB（见映像中的 boot_targets）。请取出 SD 卡，并确认 eMMC 和 NVMe 硬盘上没"
+"有可启动的系统，否则开发板会改从它们启动。"
+
+msgid "U-Boot in the package: no version string found"
+msgstr "软件包中的 U-Boot：没有找到版本字符串"
+
+msgid "U-Boot in the package: {version}"
+msgstr "软件包中的 U-Boot：{version}"
+
+msgid ""
+"U-Boot is written to SPI flash. Power off, remove the SD card and start the "
+"board: U-Boot in SPI flash looks for /boot on the new drive."
+msgstr ""
+"U-Boot 会写入 SPI 闪存。请关机，取出 SD 卡，然后启动开发板：SPI 闪存中的 U-"
+"Boot 会在新驱动器上查找 /boot。"
+
+msgid ""
+"U-Boot loads /boot/dtb/{f}, which the new device tree package does not "
+"contain"
+msgstr "U-Boot 加载 /boot/dtb/{f}，但新的设备树软件包中没有它"
+
+msgid "U-Boot package: none"
+msgstr "U-Boot 软件包：无"
+
+msgid "U-Boot package: {package} {version}"
+msgstr "U-Boot 软件包：{package} {version}"
+
+msgid ""
+"U-Boot uses the saved environment instead of its built-in one from the next "
+"boot. 'hwtool boot order reset' erases it again."
+msgstr ""
+"从下次启动起，U-Boot 使用保存的环境变量，不再使用内置的。'hwtool boot order "
+"reset' 可以再把它擦除。"
+
+msgid "UEFI image (GRUB), device tree from the firmware"
+msgstr "UEFI 映像（GRUB），设备树来自固件"
+
+msgid "UEFI image (GRUB), device tree from the firmware (hwtool cannot tell)"
+msgstr "UEFI 映像（GRUB），设备树来自固件（hwtool 无法确定）"
+
+msgid "UEFI image (GRUB), device tree from the firmware's DTB override ({f})"
+msgstr "UEFI 映像（GRUB），设备树来自固件的 DTB 替换文件（{f}）"
+
+msgid "UEFI image: {why}"
+msgstr "UEFI 映像：{why}"
+
+msgid "UEFI images: the firmware and where the device tree came from"
+msgstr "UEFI 映像：固件和设备树的来源"
+
+msgid "Unmount the target"
+msgstr "卸载目标"
+
+msgid "Unmount {mount}"
+msgstr "卸载 {mount}"
+
+msgid "Update U-Boot on {dev}: {found} is there, the package has {package}"
+msgstr "更新 {dev} 上的 U-Boot：现有 {found}，软件包中是 {package}"
+
+msgid "Usage:"
+msgstr "用法:"
+
+msgid "Use it at every boot ({fstab}, in cloud-init's format)"
+msgstr "每次启动时使用它（{fstab}，采用 cloud-init 的格式）"
+
+msgid "Wait for the partition device"
+msgstr "等待分区设备出现"
+
+msgid "Warning: {w}"
+msgstr "警告：{w}"
+
+msgid ""
+"While the change runs, print its progress on standard output as one JSON "
+"object per line (the steps, how far a step is, the output and the result) "
+"instead of text on standard error. For programs such as the GTK app; see "
+"docs/how-it-works.md"
+msgstr ""
+"更改运行时，在标准输出上以每行一个 JSON 对象输出进度（步骤、步骤进度、输出和"
+"结果），而不是在标准错误上输出文本。供 GTK 应用等程序使用；见 docs/how-it-"
+"works.md"
+
+msgid "Wi-Fi settings"
+msgstr "Wi-Fi 设置"
+
+msgid ""
+"With headers installed, DKMS builds its modules for each new kernel of this "
+"branch."
+msgstr "安装了头文件后，DKMS 会为这个分支的每个新内核构建它的模块。"
+
+msgid ""
+"Work on another root filesystem (for tests). Commands that would run "
+"programs are refused there"
+msgstr "在另一个根文件系统上工作（用于测试）。在那里会运行程序的命令会被拒绝"
+
+msgid ""
+"Write U-Boot from the installed U-Boot package to SPI flash or an SD/eMMC "
+"device"
+msgstr "把已安装的 U-Boot 软件包中的 U-Boot 写入 SPI 闪存或 SD/eMMC 设备"
+
+msgid "Write U-Boot from {pkg} to SPI flash {devices} ({label}, {size} bytes)"
+msgstr "把 {pkg} 中的 U-Boot 写入 SPI 闪存 {devices}（{label}，{size} 字节）"
+
+msgid "Write U-Boot from {pkg} to {dev} ({kind})"
+msgstr "把 {pkg} 中的 U-Boot 写入 {dev}（{kind}）"
+
+msgid "Write U-Boot to {devices} with {pkg}'s write_uboot_platform_mtd"
+msgstr "用 {pkg} 的 write_uboot_platform_mtd 把 U-Boot 写入 {devices}"
+
+msgid "Write U-Boot to {dev} with {pkg}'s write_uboot_platform"
+msgstr "用 {pkg} 的 write_uboot_platform 把 U-Boot 写入 {dev}"
+
+msgid ""
+"Write the environment to save (U-Boot's defaults with the new boot_targets)"
+msgstr "写入要保存的环境变量（U-Boot 的默认值加上新的 boot_targets）"
+
+msgid "Write the new {path}"
+msgstr "写入新的 {path}"
+
+msgid "Write the overlay source {path}"
+msgstr "写入叠加层源文件 {path}"
+
+msgid ""
+"Write the package's U-Boot to the device the board starts from, if it differs"
+msgstr "如果不同，把软件包中的 U-Boot 写入开发板启动所用的设备"
+
+msgid "Write the rsync exclude list"
+msgstr "写入 rsync 排除列表"
+
+msgid "Write {path}"
+msgstr "写入 {path}"
+
+msgid "Write {unit}, which applies hwtool's settings at boot"
+msgstr "写入 {unit}，它在启动时应用 hwtool 的设置"
+
+msgid "Write {unit}, which applies it at boot"
+msgstr "写入 {unit}，它在启动时应用该设置"
+
+msgid "Zero the U-Boot area of {t}"
+msgstr "将 {t} 的 U-Boot 区域清零"
+
+msgid ""
+"Zero the start of {t}, keeping the Rockchip vendor storage (sectors "
+"7168-16383) if it is there"
+msgstr "将 {t} 的开头清零，如有 Rockchip 厂商存储区（扇区 7168-16383）则保留"
+
+msgid ""
+"`fan` for the board's fan connector (the default), or a header PWM function "
+"from `hwtool interfaces list`"
+msgstr ""
+"`fan` 表示开发板的风扇接口（默认），或 `hwtool interfaces list` 中的排针 PWM "
+"功能"
+
+msgid "`spi`, or a whole SD/eMMC device such as /dev/mmcblk0"
+msgstr "`spi`，或整个 SD/eMMC 设备，例如 /dev/mmcblk0"
+
+msgid "a curve has 1 to 8 points, for example {curve}"
+msgstr "曲线有 1 到 8 个点，例如 {curve}"
+
+msgid "a swap file needs at least 16 MiB"
+msgstr "交换文件至少需要 16 MiB"
+
+msgid ""
+"a {kind} drive starts only from the U-Boot in SPI flash; add --write-spi so "
+"it is the installed package's U-Boot, which hwtool has checked"
+msgstr ""
+"{kind} 驱动器只能由 SPI 闪存中的 U-Boot 启动；请加上 --write-spi，让它是 "
+"hwtool 检查过的已安装软件包中的 U-Boot"
+
+msgid ""
+"a {size} swap file would leave {free} free, less than a quarter of the file "
+"system ({total}). Add --force to make it anyway"
+msgstr ""
+"{size} 的交换文件会只剩 {free} 可用空间，不到文件系统（{total}）的四分之一。"
+"如果仍要创建，请加上 --force"
+
+msgid "after step {n}"
+msgstr "第 {n} 步之后"
+
+msgid "after steps {from} to {to}"
+msgstr "第 {from} 到 {to} 步之后"
+
+msgid "after steps {n} and later"
+msgstr "第 {n} 步及之后"
+
+msgid "aic8800 driver: follows the country (custregd=0)"
+msgstr "aic8800 驱动：遵循该国家/地区（custregd=0）"
+
+msgid ""
+"aic8800 driver: its own permissive rules (custregd on, the driver's default)"
+msgstr "aic8800 驱动：使用自己的宽松规则（custregd 开启，驱动的默认值）"
+
+msgid "an unknown branch"
+msgstr "未知分支"
+
+msgid "apt cannot resolve device-tree-compiler"
+msgstr "apt 无法解析 device-tree-compiler"
+
+msgid "apt cannot resolve iw"
+msgstr "apt 无法解析 iw"
+
+msgid "apt cannot resolve {package}"
+msgstr "apt 无法解析 {package}"
+
+msgid "apt cannot resolve: {command}"
+msgstr "apt 无法解析：{command}"
+
+msgid ""
+"apt has no charsiu package. It comes from the Armbian repository (noble-"
+"utils); check that the repository is enabled and run apt-get update"
+msgstr ""
+"apt 中没有 charsiu 软件包。它来自 Armbian 软件源（noble-utils）；请确认该软件"
+"源已启用，然后运行 apt-get update"
+
+msgid ""
+"apt has no installable version of {packages}. The Armbian repository may not "
+"publish this branch for {board}, or the package lists are out of date (run "
+"apt-get update)"
+msgstr ""
+"apt 没有可安装的 {packages} 版本。Armbian 软件源可能没有为 {board} 发布这个分"
+"支，或者软件包列表已过期（请运行 apt-get update）"
+
+msgid ""
+"apt has no installable version of {pkg}; check the Armbian repository and "
+"run apt-get update"
+msgstr ""
+"apt 没有可安装的 {pkg} 版本；请检查 Armbian 软件源并运行 apt-get update"
+
+msgid ""
+"apt no longer offers this version; installing {f} (saved by the last switch)."
+msgstr "apt 已不再提供这个版本；安装 {f}（上次切换时保存）。"
+
+msgid "apt resolves ({command}):"
+msgstr "apt 的解析结果（{command}）："
+
+msgid "apt resolves:"
+msgstr "apt 的解析结果："
+
+msgid "apt would not install charsiu: {lines}"
+msgstr "apt 不会安装 charsiu：{lines}"
+
+msgid "boot splash: true or false"
+msgstr "启动画面：true 或 false"
+
+msgid "boot.scr then uses its default, {key}={d}."
+msgstr "之后 boot.scr 使用默认值 {key}={d}。"
+
+msgid "boot.scr will load {dst} at the next boot."
+msgstr "下次启动时 boot.scr 将加载 {dst}。"
+
+msgid "built in"
+msgstr "内置"
+
+msgid "cannot ask apt about {pkg}"
+msgstr "无法向 apt 查询 {pkg}"
+
+msgid "cannot be enabled with {list} (enabled)"
+msgstr "不能与 {list}（已启用）同时启用"
+
+msgid "cannot copy {path}"
+msgstr "无法复制 {path}"
+
+msgid "cannot create {path}"
+msgstr "无法创建 {path}"
+
+msgid "cannot find boot_targets in this board's SPI U-Boot image"
+msgstr "在这块开发板的 SPI U-Boot 映像中找不到 boot_targets"
+
+msgid ""
+"cannot find the block device {dev} that / is mounted from (source {source})"
+msgstr "找不到挂载 / 的块设备 {dev}（来源 {source}）"
+
+msgid "cannot find the disk that holds /"
+msgstr "找不到 / 所在的硬盘"
+
+msgid "cannot find the disk that holds / ({root_device})"
+msgstr "找不到 / 所在的硬盘（{root_device}）"
+
+msgid "cannot read '{line}'"
+msgstr "无法理解 '{line}'"
+
+msgid "cannot read the free space of {dir}: {e}"
+msgstr "无法读取 {dir} 的可用空间：{e}"
+
+msgid "cannot read the free space of {path}"
+msgstr "无法读取 {path} 的可用空间"
+
+msgid "cannot read {path}"
+msgstr "无法读取 {path}"
+
+msgid "cannot remove {path}"
+msgstr "无法移除 {path}"
+
+msgid "cannot rename {path}"
+msgstr "无法重命名 {path}"
+
+msgid "cannot replace {path}"
+msgstr "无法替换 {path}"
+
+msgid "cannot run {prog}"
+msgstr "无法运行 {prog}"
+
+msgid "cannot tell how much of {path} is used"
+msgstr "无法确定 {path} 已用了多少空间"
+
+msgid "cannot tell how much of {path} is used: {out}"
+msgstr "无法确定 {path} 已用了多少空间：{out}"
+
+msgid "cannot tell the root file system's type from /proc/self/mountinfo"
+msgstr "无法从 /proc/self/mountinfo 判断根文件系统的类型"
+
+msgid "cannot tell which board this is"
+msgstr "无法确定这是哪块开发板"
+
+msgid "cannot tell which disk the running system uses"
+msgstr "无法确定正在运行的系统使用哪块硬盘"
+
+msgid "cannot tell which kernel branch is in use"
+msgstr "无法确定正在使用哪个内核分支"
+
+msgid "cannot write {path}"
+msgstr "无法写入 {path}"
+
+msgid "cannot write {value} to {path}"
+msgstr "无法把 {value} 写入 {path}"
+
+msgid "cgroup memory and cpuset options on the command line: on or off"
+msgstr "命令行上的 cgroup memory 和 cpuset 选项：on 或 off"
+
+msgid ""
+"charsiu does not come with a model. Fetch one with 'charsiu pull' (no name "
+"opens a picker)."
+msgstr ""
+"charsiu 不带模型。请用 'charsiu pull' 获取一个（不给名称时会打开选择列表）。"
+
+msgid "charsiu is not installed"
+msgstr "没有安装 charsiu"
+
+msgid ""
+"charsiu recommends curl or wget (to fetch models) and whiptail (for its "
+"menus); hwtool installs charsiu alone. Install them with apt if they are "
+"missing."
+msgstr ""
+"charsiu 推荐安装 curl 或 wget（用于获取模型）和 whiptail（用于菜单）；hwtool "
+"只安装 charsiu。如果缺少这些软件包，请用 apt 安装。"
+
+msgid "charsiu supports only the RK3576 (this board is {soc})"
+msgstr "charsiu 只支持 RK3576（这块开发板是 {soc}）"
+
+msgid ""
+"charsiu {version} is installed. It needs the edge kernel's rocket driver and "
+"will not work on the {target} branch until you go back ('hwtool kernel "
+"revert')."
+msgstr ""
+"已安装 charsiu {version}。它需要 edge 内核的 rocket 驱动，在 {target} 分支上"
+"无法使用，直到你切换回去（'hwtool kernel revert'）。"
+
+msgid "charsiu {v} is already installed"
+msgstr "已经安装了 charsiu {v}"
+
+msgid "charsiu: {installed}, no package available"
+msgstr "charsiu：{installed}，没有可用的软件包"
+
+msgid "charsiu: {installed}, {c} available"
+msgstr "charsiu：{installed}，可安装 {c}"
+
+msgid "charsiu: {installed}, {c} available from {o}"
+msgstr "charsiu：{installed}，可从 {o} 安装 {c}"
+
+msgid ""
+"check /boot/Image points at a kernel ending in {suffix} and /boot/dtb/"
+"<fdtfile> exists"
+msgstr ""
+"检查 /boot/Image 指向以 {suffix} 结尾的内核，并且 /boot/dtb/<fdtfile> 存在"
+
+msgid ""
+"check {mount}/boot holds a kernel and boot.scr, and every UUID in {mount}/"
+"etc/fstab exists"
+msgstr ""
+"检查 {mount}/boot 中有内核和 boot.scr，并且 {mount}/etc/fstab 中的每个 UUID "
+"都存在"
+
+msgid ""
+"cleanup:\n"
+"  {lines}"
+msgstr ""
+"清理：\n"
+"  {lines}"
+
+msgid "copy {copy} back to {path}"
+msgstr "把 {copy} 复制回 {path}"
+
+msgid "copy {path} to {copy}"
+msgstr "把 {path} 复制到 {copy}"
+
+msgid "cores"
+msgstr "核心"
+
+msgid ""
+"device tree overlays are applied by the firmware, not by hwtool; see 'UEFI "
+"images' in hwtool's docs/how-it-works.md"
+msgstr ""
+"设备树叠加层由固件应用，而不是由 hwtool 应用；请参阅 hwtool 的 docs/how-it-"
+"works.md 中的“UEFI images”一节"
+
+msgid "different"
+msgstr "不同"
+
+msgid "done: {step}"
+msgstr "完成：{step}"
+
+msgid "dpkg has no file list for {name}"
+msgstr "dpkg 中没有 {name} 的文件列表"
+
+msgid "early console output: on or off"
+msgstr "早期控制台输出：on 或 off"
+
+msgid "empty command"
+msgstr "空命令"
+
+msgid "expected KEY=VALUE, got {assignment}"
+msgstr "应为 KEY=VALUE，实际为 {assignment}"
+
+msgid "extra kernel command line arguments"
+msgstr "额外的内核命令行参数"
+
+msgid "files in {dir}: {files}"
+msgstr "{dir} 中的文件：{files}"
+
+msgid "frequencies (MHz): {list}"
+msgstr "频率（MHz）：{list}"
+
+msgid "fstab names UUID={uuid}, which no device has"
+msgstr "fstab 中写的是 UUID={uuid}，但没有设备具有这个 UUID"
+
+msgid "fstab: no line for it"
+msgstr "fstab：没有它的行"
+
+msgid "give --governor, --min or --max"
+msgstr "请给出 --governor、--min 或 --max"
+
+msgid "give the boot targets in order, from: {targets}"
+msgstr "请按顺序给出启动目标，可选：{targets}"
+
+msgid "governors: {list}"
+msgstr "调频策略：{list}"
+
+msgid "hwtool bootenv does not set {key}; it sets {keys}"
+msgstr "hwtool bootenv 不设置 {key}；它设置的是 {keys}"
+
+msgid "hwtool cannot read the boot media; run it as root"
+msgstr "hwtool 无法读取启动介质；请以 root 身份运行"
+
+msgid "hwtool has no CPU frequency settings on this system."
+msgstr "这个系统上没有 hwtool 的 CPU 频率设置。"
+
+msgid "hwtool has no fan set up."
+msgstr "hwtool 没有设置风扇。"
+
+msgid "hwtool has no pin header interfaces for {board} ({path} is missing)"
+msgstr "hwtool 没有 {board} 的排针接口（{path} 不存在）"
+
+msgid ""
+"hwtool has not switched the kernel branch on this system; there is nothing "
+"to revert"
+msgstr "hwtool 没有在这个系统上切换过内核分支；没有可以恢复的"
+
+msgid "installed package"
+msgstr "已安装的软件包"
+
+msgid ""
+"installing charsiu would also do: {other}; hwtool installs charsiu only. "
+"Check with: {command}"
+msgstr ""
+"安装 charsiu 还会：{other}；hwtool 只安装 charsiu。请用以下命令检查："
+"{command}"
+
+msgid "installing device-tree-compiler would also remove: {removals}"
+msgstr "安装 device-tree-compiler 还会移除：{removals}"
+
+msgid "installing iw would remove packages; hwtool stops here"
+msgstr "安装 iw 会移除一些软件包；hwtool 到此停止"
+
+msgid ""
+"installing the {target} packages would also remove {packages}; hwtool stops "
+"here. Check with: {command}"
+msgstr ""
+"安装 {target} 软件包还会移除 {packages}；hwtool 到此停止。可以用这个命令检"
+"查：{command}"
+
+msgid "installing {package} would remove packages; hwtool stops here"
+msgstr "安装 {package} 会移除其他软件包；hwtool 到此停止"
+
+msgid ""
+"installing {pkg} would also remove {packages}; hwtool stops here. Check "
+"with: {command}"
+msgstr ""
+"安装 {pkg} 还会移除 {packages}；hwtool 到此停止。可以用这个命令检查："
+"{command}"
+
+msgid "interrupted by a signal before step {n}"
+msgstr "在第 {n} 步之前被信号中断"
+
+msgid "invalid overlay name {name}"
+msgstr "叠加层名称 {name} 无效"
+
+msgid "is longer than 512 characters"
+msgstr "超过了 512 个字符"
+
+msgid ""
+"iw is not installed (package iw); hwtool installs it when you set a country."
+msgstr "没有安装 iw（软件包 iw）；设置国家/地区时 hwtool 会安装它。"
+
+msgid "kernel log level on the console, 0 (quiet) to 7 (everything)"
+msgstr "控制台上的内核日志级别，0（安静）到 7（全部）"
+
+msgid ""
+"may not contain {c} (quotes, backslashes, ';', '$', '`' and control "
+"characters are refused)"
+msgstr "不能包含 {c}（不接受引号、反斜杠、';'、'$'、'`' 和控制字符）"
+
+msgid "missing programs: {programs}"
+msgstr "缺少程序：{programs}"
+
+msgid "moving the system to another drive is not supported on UEFI images yet"
+msgstr "UEFI 映像暂不支持把系统迁移到其他驱动器"
+
+msgid "must be one of {allowed}"
+msgstr "必须是 {allowed} 之一"
+
+msgid "newer"
+msgstr "较新"
+
+msgid "no"
+msgstr "否"
+
+msgid "no LED {name}; there are {list}"
+msgstr "没有 LED {name}；现有的是 {list}"
+
+msgid "no SPI flash (MTD device) is visible to the kernel"
+msgstr "内核看不到 SPI 闪存（MTD 设备）"
+
+msgid "no SPI flash is visible"
+msgstr "看不到 SPI 闪存"
+
+msgid "no SPI flash is visible to the kernel (no /sys/class/mtd/mtd0)"
+msgstr "内核看不到 SPI 闪存（没有 /sys/class/mtd/mtd0）"
+
+msgid ""
+"no U-Boot found on SPI flash, eMMC or SD; use 'hwtool boot write-bootloader "
+"--target ...'"
+msgstr ""
+"在 SPI 闪存、eMMC 和 SD 卡上都没有找到 U-Boot；请使用 'hwtool boot write-"
+"bootloader --target ...'"
+
+msgid "no U-Boot package is installed"
+msgstr "没有安装 U-Boot 软件包"
+
+msgid "no backup of {path} from this run"
+msgstr "这次运行没有 {path} 的备份"
+
+msgid "no cpufreq policy {policy}; there are {list}"
+msgstr "没有 cpufreq 策略组 {policy}；现有的是 {list}"
+
+msgid "no default environment in the SPI image"
+msgstr "SPI 映像中没有默认环境变量"
+
+msgid "no interface {n}"
+msgstr "没有接口 {n}"
+
+msgid "no interface {n}; there are {list}"
+msgstr "没有接口 {n}；现有的是 {list}"
+
+msgid "no module"
+msgstr "没有模块"
+
+msgid ""
+"no overlay named {name}: the installed device tree package has no overlays "
+"for this board (overlay_prefix={prefixes})"
+msgstr ""
+"没有名为 {name} 的叠加层：已安装的设备树软件包中没有这块开发板的叠加层"
+"（overlay_prefix={prefixes}）"
+
+msgid "no overlay named {name}; available: {list}"
+msgstr "没有名为 {name} 的叠加层；可用的有：{list}"
+
+msgid "no pin group"
+msgstr "没有引脚组"
+
+msgid ""
+"no pwm-fan device: enable a fan with 'hwtool fan enable' and reboot first"
+msgstr "没有 pwm-fan 设备：请先用 'hwtool fan enable' 启用风扇并重启"
+
+msgid "no {zone} thermal zone"
+msgstr "没有 {zone} 温区"
+
+msgid "none"
+msgstr "无"
+
+msgid "not asking for confirmation without a terminal; add --yes to go ahead"
+msgstr "没有终端，无法询问确认；加上 --yes 才会继续"
+
+msgid "not installed"
+msgstr "未安装"
+
+msgid "not installed ({packages})"
+msgstr "未安装（{packages}）"
+
+msgid "not installing charsiu: {why}"
+msgstr "不安装 charsiu：{why}"
+
+msgid "not together with {list}"
+msgstr "不能与 {list} 同时使用"
+
+msgid "older"
+msgstr "较旧"
+
+msgid ""
+"only the edge kernel boots with UEFI here; the vendor branch has no UEFI "
+"support"
+msgstr "这里只有 edge 内核能通过 UEFI 启动；vendor 分支不支持 UEFI"
+
+msgid ""
+"overlays={overlays} was set for the {from} device tree. Overlay names differ "
+"between branches; check them with 'hwtool overlays list' after the switch"
+msgstr ""
+"overlays={overlays} 是为 {from} 设备树设置的。不同分支的叠加层名称不一样；切"
+"换后请用 'hwtool overlays list' 检查"
+
+msgid "pins {list}"
+msgstr "引脚 {list}"
+
+msgid ""
+"read the UUID of {partition}; set it as the / entry of {mount}/etc/fstab and "
+"as rootdev=UUID=... in {mount}/boot/armbianEnv.txt"
+msgstr ""
+"读取 {partition} 的 UUID；把它设为 {mount}/etc/fstab 中 / 的条目，以及 "
+"{mount}/boot/armbianEnv.txt 中的 rootdev=UUID=..."
+
+msgid ""
+"rebuild the package from the dpkg database and its installed files ({mib} "
+"MiB installed) into {file}"
+msgstr "根据 dpkg 数据库和已安装的文件（已安装 {mib} MiB）重新打包为 {file}"
+
+msgid "remove the other package sets in {dir}, keep {keep}"
+msgstr "移除 {dir} 中的其他软件包集，保留 {keep}"
+
+msgid ""
+"removing charsiu would also do: {other}; hwtool removes charsiu only. Check "
+"with: {command}"
+msgstr ""
+"移除 charsiu 还会：{other}；hwtool 只移除 charsiu。请用以下命令检查："
+"{command}"
+
+msgid ""
+"removing the old kernel packages would also remove {packages}; hwtool stops "
+"here. Use --keep-old, or check with: {command}"
+msgstr ""
+"移除旧内核软件包还会移除 {packages}；hwtool 到此停止。请使用 --keep-old，或用"
+"这个命令检查：{command}"
+
+msgid ""
+"removing {pkg} would also remove {packages}; hwtool stops here. Check with: "
+"{command}"
+msgstr ""
+"移除 {pkg} 还会移除 {packages}；hwtool 到此停止。可以用这个命令检查："
+"{command}"
+
+msgid "rocket is loaded but there is no /dev/accel device"
+msgstr "rocket 已加载，但没有 /dev/accel 设备"
+
+msgid "running now: {r}"
+msgstr "当前运行：{r}"
+
+msgid "running system"
+msgstr "正在运行的系统"
+
+msgid "saved for the revert: {file}"
+msgstr "为恢复而保存：{file}"
+
+msgid ""
+"saving the replaced packages needs about {need} MiB free in {dir}, only "
+"{free} MiB are free. Free some space or use --keep-old"
+msgstr ""
+"保存被替换的软件包需要 {dir} 中约有 {need} MiB 可用空间，现在只有 {free} "
+"MiB。请腾出一些空间，或使用 --keep-old"
+
+msgid "show the rocket driver, /dev/accel and charsiu"
+msgstr "显示 rocket 驱动、/dev/accel 和 charsiu"
+
+msgid "show where /boot/Image, /boot/dtb and /boot/uInitrd point"
+msgstr "显示 /boot/Image、/boot/dtb 和 /boot/uInitrd 指向哪里"
+
+msgid ""
+"starting from a {kind} drive needs U-Boot in SPI flash, and this board's U-"
+"Boot package has no SPI writer: its U-Boot lives on the SD card or eMMC, "
+"which it checks before {kind} and boots instead"
+msgstr ""
+"从 {kind} 驱动器启动需要 SPI 闪存中的 U-Boot，但这块开发板的 U-Boot 软件包没"
+"有 SPI 写入程序：它的 U-Boot 在 SD 卡或 eMMC 上，会先检查它们，而不是 "
+"{kind}，并从它们启动"
+
+msgid "step {n} failed: {step}"
+msgstr "第 {n} 步失败：{step}"
+
+msgid "swappiness is 0 to 200"
+msgstr "swappiness 的范围是 0 到 200"
+
+msgid "target must be 'spi' or a whole SD/eMMC device such as /dev/mmcblk0"
+msgstr "目标必须是 'spi' 或整个 SD/eMMC 设备，例如 /dev/mmcblk0"
+
+msgid "the NPU is disabled in the device tree"
+msgstr "NPU 在设备树中被禁用"
+
+msgid "the U-Boot and device tree packages"
+msgstr "U-Boot 和设备树软件包"
+
+msgid "the U-Boot package"
+msgstr "U-Boot 软件包"
+
+msgid "the U-Boot package has no SPI image"
+msgstr "U-Boot 软件包中没有 SPI 映像"
+
+msgid ""
+"the U-Boot package has no build configuration, so hwtool cannot tell where "
+"its environment is"
+msgstr "U-Boot 软件包没有构建配置，hwtool 无法确定它的环境变量存放在哪里"
+
+msgid ""
+"the U-Boot package has no write_uboot_platform function: it cannot write SD "
+"or eMMC"
+msgstr "U-Boot 软件包没有 write_uboot_platform 函数：无法写入 SD 卡或 eMMC"
+
+msgid ""
+"the U-Boot package has no write_uboot_platform_mtd function: this board's U-"
+"Boot is not built for SPI flash"
+msgstr ""
+"U-Boot 软件包没有 write_uboot_platform_mtd 函数：这块开发板的 U-Boot 不是为 "
+"SPI 闪存构建的"
+
+msgid ""
+"the U-Boot package's write_uboot_platform is missing ({path}), so the eMMC "
+"could not be made bootable; nothing was changed"
+msgstr ""
+"U-Boot 软件包缺少 write_uboot_platform（{path}），无法让 eMMC 可以启动；没有"
+"更改任何内容"
+
+msgid "the U-Boot package's writer does not write anything: {stdout}"
+msgstr "U-Boot 软件包的写入程序什么也不写：{stdout}"
+
+msgid ""
+"the U-Boot package's writer does something hwtool cannot show before it runs "
+"(an absolute command path, an output redirection, exec or an error): {stderr}"
+msgstr ""
+"U-Boot 软件包的写入程序做了 hwtool 无法在运行前展示的事（绝对命令路径、输出重"
+"定向、exec 或出错）：{stderr}"
+
+msgid "the U-Boot package's writer refused: {stdout} {stderr}"
+msgstr "U-Boot 软件包的写入程序拒绝执行：{stdout} {stderr}"
+
+msgid ""
+"the U-Boot package's writer runs {programs}, which hwtool cannot show before "
+"it runs; refusing"
+msgstr ""
+"U-Boot 软件包的写入程序会运行 {programs}，hwtool 无法在运行前展示它们；拒绝执"
+"行"
+
+msgid "the board's 2-pin fan connector (PWM2 channel 5)"
+msgstr "开发板上的 2 针风扇接口（PWM2 通道 5）"
+
+msgid "the branch before the last switch is not known"
+msgstr "不知道上次切换前的分支"
+
+msgid ""
+"the carrier's fan connector CN32 (PWM2 channel 6, shared with header pin 28)"
+msgstr "底板上的风扇接口 CN32（PWM2 通道 6，与排针引脚 28 共用）"
+
+msgid "the device tree has no NPU node for the rocket driver"
+msgstr "设备树中没有供 rocket 驱动使用的 NPU 节点"
+
+msgid "the fan"
+msgstr "风扇"
+
+msgid "the fan (hwtool fan)"
+msgstr "风扇（hwtool fan）"
+
+msgid "the fan connector"
+msgstr "风扇接口"
+
+msgid "the fan speed is 0 to 100 %"
+msgstr "风扇转速范围是 0 到 100 %"
+
+msgid "the installed package"
+msgstr "已安装的软件包"
+
+msgid "the kernel has no NPU driver (no rocket module)"
+msgstr "内核没有 NPU 驱动（没有 rocket 模块）"
+
+msgid ""
+"the kernel packages are held ({held}); release them first with 'hwtool "
+"kernel unhold', then switch"
+msgstr ""
+"内核软件包已锁定（{held}）；请先用 'hwtool kernel unhold' 解除锁定，再切换"
+
+msgid ""
+"the last switch went from {from} to {to}, but this system now boots {now}; "
+"use 'hwtool kernel switch' instead"
+msgstr ""
+"上次切换是从 {from} 到 {to}，但这个系统现在启动的是 {now}；请改用 'hwtool "
+"kernel switch'"
+
+msgid ""
+"the last switch, from {from} to {to}, did not finish and this system boots "
+"{from} again; there is nothing to revert. 'hwtool kernel status' shows the "
+"packages"
+msgstr ""
+"上次从 {from} 到 {to} 的切换没有完成，这个系统又从 {from} 启动；没有可以恢复"
+"的。'hwtool kernel status' 会显示软件包"
+
+msgid "the minimum ({lo} MHz) would be above the maximum ({hi} MHz)"
+msgstr "最低频率（{lo} MHz）会高于最高频率（{hi} MHz）"
+
+msgid "the next kernel"
+msgstr "下一个内核"
+
+msgid ""
+"the plan changed since it was confirmed (fingerprint {now} instead of {fp}); "
+"nothing was changed. Look at the new plan and confirm again"
+msgstr ""
+"计划在确认之后变了（指纹是 {now}，而不是 {fp}）；没有更改任何内容。请查看新的"
+"计划并重新确认"
+
+msgid "the rocket driver is not loaded (sudo modprobe rocket)"
+msgstr "rocket 驱动没有加载（sudo modprobe rocket）"
+
+msgid "the rocket driver is there for {kernel}; reboot into it to use the NPU"
+msgstr "{kernel} 有 rocket 驱动；重启进入该内核后即可使用 NPU"
+
+msgid "the root file system is btrfs; hwtool makes swap files only on ext4"
+msgstr "根文件系统是 btrfs；hwtool 只在 ext4 上创建交换文件"
+
+msgid "the root file system is {o}; hwtool makes swap files only on ext4"
+msgstr "根文件系统是 {o}；hwtool 只在 ext4 上创建交换文件"
+
+msgid "the saved file for {name} is not a valid package"
+msgstr "为 {name} 保存的文件不是有效的软件包"
+
+msgid ""
+"there is no U-Boot; the board starts from its UEFI firmware, which hwtool "
+"does not write"
+msgstr "没有 U-Boot；开发板从它的 UEFI 固件启动，hwtool 不会写入该固件"
+
+msgid ""
+"there is no boot.scr or armbianEnv.txt; kernel arguments are in /etc/default/"
+"grub.d/ (run update-grub after changing them)"
+msgstr ""
+"没有 boot.scr 或 armbianEnv.txt；内核参数在 /etc/default/grub.d/ 中（修改后请"
+"运行 update-grub）"
+
+msgid "this board's SPI U-Boot scans {targets}, not {scan}"
+msgstr "这块开发板 SPI 闪存中的 U-Boot 扫描的是 {targets}，不包括 {scan}"
+
+msgid ""
+"this board's U-Boot ({package}) is built without {bus} support ({options} "
+"not set), so it cannot start from a {kind} drive"
+msgstr ""
+"这块开发板的 U-Boot（{package}）构建时没有 {bus} 支持（没有设置 {options}），"
+"所以无法从 {kind} 驱动器启动"
+
+msgid ""
+"this board's U-Boot ({package}) keeps no environment hwtool can write: it is "
+"built with {other}, so U-Boot always uses its built-in boot order"
+msgstr ""
+"这块开发板的 U-Boot（{package}）没有 hwtool 可以写入的环境变量：它以 {other} "
+"构建，所以 U-Boot 总是使用内置的启动顺序"
+
+msgid ""
+"this board's U-Boot uses a redundant environment, which hwtool does not write"
+msgstr "这块开发板的 U-Boot 使用冗余环境变量，hwtool 不写入这种环境变量"
+
+msgid "this board's {path} does not read {key}"
+msgstr "这块开发板的 {path} 不读取 {key}"
+
+msgid ""
+"this change needs root; run it with sudo (or add --dry-run to only see it)"
+msgstr "这项更改需要 root 权限；请用 sudo 运行（或加上 --dry-run 只查看）"
+
+msgid ""
+"this change runs programs, which hwtool does not do with --root; use --dry-"
+"run"
+msgstr ""
+"这项更改要运行程序，hwtool 在使用 --root 时不会这样做；请使用 --dry-run"
+
+msgid "this system already runs the {target} branch ({kernel})"
+msgstr "这个系统已经在使用 {target} 分支（{kernel}）"
+
+msgid ""
+"this system does not boot with /boot/boot.scr and {path}; hwtool cannot move "
+"it"
+msgstr "这个系统不是通过 /boot/boot.scr 和 {path} 启动的；hwtool 无法迁移它"
+
+msgid "trip {n} {kind} {temp}"
+msgstr "触发点 {n} {kind} {temp}"
+
+msgid "trip {n} {kind} {temp} (writable)"
+msgstr "触发点 {n} {kind} {temp}（可写）"
+
+msgid "unknown"
+msgstr "未知"
+
+msgid "unreadable (needs root)"
+msgstr "无法读取（需要 root 权限）"
+
+msgid "up to date"
+msgstr "最新"
+
+msgid "usb-storage quirks, VID:PID:FLAGS separated by commas"
+msgstr "usb-storage 兼容性标志，VID:PID:FLAGS，用逗号分隔"
+
+msgid ""
+"vendor kernel: charsiu needs the edge kernel's rocket driver (hwtool kernel "
+"switch edge)"
+msgstr ""
+"vendor 内核：charsiu 需要 edge 内核的 rocket 驱动（hwtool kernel switch "
+"edge）"
+
+msgid "vm.swappiness: {s} ({v} set by hwtool)"
+msgstr "vm.swappiness：{s}（hwtool 设置为 {v}）"
+
+msgid "waiting for {prog}"
+msgstr "等待 {prog}"
+
+msgid "where the kernel console goes: serial, display or both"
+msgstr "内核控制台输出到哪里：serial（串口）、display（显示器）或 both（两者）"
+
+msgid "write {path}:"
+msgstr "写入 {path}："
+
+msgid "write {value} to {path}"
+msgstr "把 {value} 写入 {path}"
+
+msgid "writers: {list}"
+msgstr "写入函数：{list}"
+
+msgid "yes"
+msgstr "是"
+
+msgid ""
+"zram swap (armbian-zram-config) stays and is used first; the file takes what "
+"does not fit there."
+msgstr ""
+"zram 交换空间（armbian-zram-config）保留并优先使用；放不下的部分由交换文件承"
+"担。"
+
+msgid "zram swap (armbian-zram-config) stays."
+msgstr "zram 交换空间（armbian-zram-config）保留。"
+
+msgid "zram: in use (armbian-zram-config)"
+msgstr "zram：使用中（armbian-zram-config）"
+
+msgid "zram: not in use"
+msgstr "zram：未使用"
+
+msgid "zram: not in use (armbian-zram-config is installed)"
+msgstr "zram：未使用（已安装 armbian-zram-config）"
+
+msgid "{board} has no fan connector hwtool knows"
+msgstr "{board} 没有 hwtool 知道的风扇接口"
+
+msgid ""
+"{board} has no fan connector hwtool knows; name a header PWM function with --"
+"pwm"
+msgstr "{board} 没有 hwtool 知道的风扇接口；请用 --pwm 指定一个排针 PWM 功能"
+
+msgid ""
+"{board} supports the kernel branches {branches}; {target} is not one of them"
+msgstr "{board} 支持的内核分支是 {branches}；{target} 不在其中"
+
+msgid ""
+"{boot} cannot boot: kernel image found: {kernel}, boot.scr found: {script}"
+msgstr "{boot} 无法启动：找到内核映像：{kernel}，找到 boot.scr：{script}"
+
+msgid "{command} exited with {status}"
+msgstr "{command} 退出：{status}"
+
+msgid "{command} exited with {status}: {stderr}"
+msgstr "{command} 退出：{status}：{stderr}"
+
+msgid ""
+"{country} is not an ISO 3166 country code (two letters, for example DE, US, "
+"CN)"
+msgstr "{country} 不是 ISO 3166 国家/地区代码（两个字母，例如 DE、US、CN）"
+
+msgid "{device} at {offset}, {size} bytes"
+msgstr "{device}，偏移 {offset}，{size} 字节"
+
+msgid "{dev} already has the installed U-Boot ({version})"
+msgstr "{dev} 上已经是已安装的 U-Boot（{version}）"
+
+msgid "{dev} has no partitions; U-Boot alone does not make it bootable"
+msgstr "{dev} 没有分区；只有 U-Boot 并不能让它启动"
+
+msgid ""
+"{dev} is a {kind} device; U-Boot is written only to whole SD or eMMC devices "
+"(/dev/mmcblkN). The boot ROM does not load U-Boot from NVMe, USB or SATA"
+msgstr ""
+"{dev} 是 {kind} 设备；U-Boot 只写入整个 SD 或 eMMC 设备（/dev/mmcblkN）。启"
+"动 ROM 不会从 NVMe、USB 或 SATA 加载 U-Boot"
+
+msgid "{dev} is not a disk on this system"
+msgstr "{dev} 不是这个系统上的硬盘"
+
+msgid "{dev} is the device the running system booted from"
+msgstr "{dev} 是正在运行的系统的启动设备"
+
+msgid ""
+"{dev} is the device the running system booted from. Writing U-Boot there "
+"replaces the bootloader this system starts with. If that is what you want, "
+"add --allow-booted-device"
+msgstr ""
+"{dev} 是正在运行的系统的启动设备。在那里写入 U-Boot 会替换这个系统启动用的引"
+"导程序。如果你确实要这样做，请加上 --allow-booted-device"
+
+msgid ""
+"{dst} already exists; remove it first with 'hwtool overlays remove {name}'"
+msgstr "{dst} 已存在；请先用 'hwtool overlays remove {name}' 移除它"
+
+msgid ""
+"{dst} does not exist; only overlays in {dir} can be removed (kernel overlays "
+"can only be disabled)"
+msgstr "{dst} 不存在；只能移除 {dir} 中的叠加层（内核自带的叠加层只能停用）"
+
+msgid "{duty}% at {temp} C"
+msgstr "{temp} °C 时 {duty}%"
+
+msgid "{d}% at {t} C"
+msgstr "{t} °C 时 {d}%"
+
+msgid ""
+"{file} holds {used} of swapped-out memory and only {avail} of memory is "
+"available, so it cannot be switched off now. Close some programs (or reboot) "
+"and try again"
+msgstr ""
+"{file} 中有 {used} 换出的内存，而可用内存只有 {avail}，所以现在不能关闭它。请"
+"关闭一些程序（或重启）后再试"
+
+msgid "{file} is already {size} and in use."
+msgstr "{file} 已经是 {size}，并且正在使用。"
+
+msgid "{file} is damaged; not using it"
+msgstr "{file} 已损坏；不使用它"
+
+msgid "{file} is for {wanted}, and this board is {board}"
+msgstr "{file} 适用于 {wanted}，而这块开发板是 {board}"
+
+msgid "{file} is not an overlay: it has no /plugin/ line"
+msgstr "{file} 不是叠加层：其中没有 /plugin/ 行"
+
+msgid ""
+"{file} uses #include, which needs the kernel headers and the C preprocessor; "
+"compile it with armbian-add-overlay, then enable it here"
+msgstr ""
+"{file} 使用了 #include，这需要内核头文件和 C 预处理器；请先用 armbian-add-"
+"overlay 编译它，再在这里启用"
+
+msgid "{file}: an overlay source ends in .dts or .dtso"
+msgstr "{file}：叠加层源文件的扩展名应为 .dts 或 .dtso"
+
+msgid "{f}, built in"
+msgstr "{f}，内置"
+
+msgid "{key} is changed by {owner}, not by hwtool bootenv"
+msgstr "{key} 由 {owner} 修改，不由 hwtool bootenv 修改"
+
+msgid "{key} is missing"
+msgstr "缺少 {key}"
+
+msgid "{key} is not set in {path}"
+msgstr "{path} 中没有设置 {key}"
+
+msgid "{key}: {e}"
+msgstr "{key}：{e}"
+
+msgid ""
+"{module} goes back to its own permissive rules after the next reboot (add --"
+"aic8800-follow-country to keep custregd=0)."
+msgstr ""
+"下次重启后 {module} 会恢复使用它自己的宽松规则（加上 --aic8800-follow-"
+"country 可保持 custregd=0）。"
+
+msgid "{module} uses the setting after the next reboot."
+msgstr "下次重启后 {module} 会使用这项设置。"
+
+msgid "{m} is enabled but no file exists for it; boot.scr skips it."
+msgstr "{m} 已启用，但没有对应的文件；boot.scr 会跳过它。"
+
+msgid "{name} (CPUs {cpus}): {governor}, {min} to {max} MHz"
+msgstr "{name}（CPU {cpus}）：{governor}，{min} 到 {max} MHz"
+
+msgid "{name} (CPUs {cpus}, {core}): {governor}, {min} to {max} MHz"
+msgstr "{name}（CPU {cpus}，{core}）：{governor}，{min} 到 {max} MHz"
+
+msgid "{name} is already enabled"
+msgstr "{name} 已经启用"
+
+msgid "{name} is not enabled"
+msgstr "{name} 没有启用"
+
+msgid "{name} is not installed"
+msgstr "{name} 没有安装"
+
+msgid "{name} is not installed, so it cannot be saved"
+msgstr "{name} 没有安装，无法保存"
+
+msgid "{name} offers the triggers {list}, not {trigger}"
+msgstr "{name} 提供的触发器是 {list}，没有 {trigger}"
+
+msgid "{name} {version} is no longer the installed version"
+msgstr "{name} {version} 已经不是已安装的版本"
+
+msgid "{name}: boot.scr will load {file}"
+msgstr "{name}：boot.scr 将加载 {file}"
+
+msgid "{n} and {other} share pins or a controller; enable only one of them"
+msgstr "{n} 和 {other} 共用引脚或控制器；只能启用其中一个"
+
+msgid ""
+"{n} uses pins or the controller of {others}, which is enabled; disable that "
+"first"
+msgstr "{n} 用到了已启用的 {others} 的引脚或控制器；请先停用它"
+
+msgid "{partition} has no filesystem UUID"
+msgstr "{partition} 没有文件系统 UUID"
+
+msgid "{part}: a point is TEMPERATURE:PERCENT, for example 60:50"
+msgstr "{part}：每个点的格式是 温度:百分比，例如 60:50"
+
+msgid "{part}: bad percentage"
+msgstr "{part}：百分比无效"
+
+msgid "{part}: bad temperature"
+msgstr "{part}：温度无效"
+
+msgid "{part}: temperatures are 30 to 100 C"
+msgstr "{part}：温度范围是 30 到 100 °C"
+
+msgid "{part}: temperatures must go up from point to point"
+msgstr "{part}：温度必须逐点升高"
+
+msgid "{part}: the fan speed is 0 to 100 %"
+msgstr "{part}：风扇转速范围是 0 到 100 %"
+
+msgid "{part}: the fan speed must not go down as the temperature goes up"
+msgstr "{part}：温度升高时风扇转速不能降低"
+
+msgid ""
+"{path} does not exist; this system does not boot with boot.scr and "
+"armbianEnv.txt"
+msgstr "{path} 不存在；这个系统不是用 boot.scr 和 armbianEnv.txt 启动的"
+
+msgid "{path} has no LEDs"
+msgstr "{path} 中没有 LED"
+
+msgid "{path} has no parent directory"
+msgstr "{path} 没有上级目录"
+
+msgid "{path} has no policies: this kernel does not scale the CPU frequency"
+msgstr "{path} 中没有调频策略组：这个内核不调节 CPU 频率"
+
+msgid "{path} is for {index}, not {board}"
+msgstr "{path} 是 {index} 的，不是 {board} 的"
+
+msgid "{path} is missing"
+msgstr "{path} 不存在"
+
+msgid ""
+"{path} is missing: install the board's linux-u-boot-<board>-<branch> package "
+"first"
+msgstr "缺少 {path}：请先安装这块开发板的 linux-u-boot-<board>-<branch> 软件包"
+
+msgid ""
+"{path} is missing: no linux-u-boot-* package is installed, so the bootloader "
+"cannot be written"
+msgstr "缺少 {path}：没有安装 linux-u-boot-* 软件包，所以无法写入引导程序"
+
+msgid "{path} is missing; the boot options cannot be checked against it"
+msgstr "{path} 不存在，无法据此检查启动选项"
+
+msgid "{path} names {name}, which this system does not have"
+msgstr "{path} 中写有 {name}，但这个系统没有它"
+
+msgid "{percent}: give a percentage, 0 to 100"
+msgstr "{percent}：请给出 0 到 100 的百分比"
+
+msgid "{phy} manages its own rules: country {c}"
+msgstr "{phy} 自行管理规则：国家/地区 {c}"
+
+msgid "{pkg} has no write_uboot_platform function"
+msgstr "{pkg} 没有 write_uboot_platform 函数"
+
+msgid ""
+"{pkg} has no write_uboot_platform_mtd function: this board's U-Boot is not "
+"built for SPI flash"
+msgstr ""
+"{pkg} 没有 write_uboot_platform_mtd 函数：这块开发板的 U-Boot 不是为 SPI 闪存"
+"构建的"
+
+msgid "{pkg} is already installed"
+msgstr "{pkg} 已经安装"
+
+msgid "{pkg} is held; release it first with 'hwtool kernel unhold'"
+msgstr "{pkg} 已锁定；请先用 'hwtool kernel unhold' 解除锁定"
+
+msgid "{pkg} {version} from {file}"
+msgstr "来自 {file} 的 {pkg} {version}"
+
+msgid "{policy} offers the governors {list}, not {g}"
+msgstr "{policy} 提供的调频策略是 {list}，没有 {g}"
+
+msgid "{policy} offers {list} kHz, not {f}"
+msgstr "{policy} 提供的频率是 {list} kHz，没有 {f}"
+
+msgid "{program} is not installed; install the mtd-utils package"
+msgstr "没有安装 {program}；请安装 mtd-utils 软件包"
+
+msgid ""
+"{pwm} is enabled as a plain PWM output; disable it with 'hwtool interfaces "
+"disable {pwm}' first"
+msgstr ""
+"{pwm} 已作为普通 PWM 输出启用；请先用 'hwtool interfaces disable {pwm}' 停用"
+"它"
+
+msgid "{pwm} is not a PWM function of this board; there are: {list}"
+msgstr "{pwm} 不是这块开发板的 PWM 功能；现有的是：{list}"
+
+msgid ""
+"{pwm} uses the pins or the PWM channel of {others}, which is enabled; "
+"disable it first"
+msgstr "{pwm} 用到了已启用的 {others} 的引脚或 PWM 通道；请先停用它"
+
+msgid "{size} copied, {speed}"
+msgstr "已复制 {size}，{speed}"
+
+msgid "{size} does not fit: the file system has {free} free"
+msgstr "{size} 放不下：文件系统只有 {free} 可用空间"
+
+msgid ""
+"{size} does not fit: the file system has {free} free plus the {current} of "
+"the current swap file"
+msgstr ""
+"{size} 放不下：文件系统有 {free} 可用空间，加上当前交换文件的 {current}"
+
+msgid ""
+"{size} is more than twice the memory ({mem}); add --force to make it anyway"
+msgstr "{size} 超过了内存（{mem}）的两倍；如果仍要创建，请加上 --force"
+
+msgid "{src} is missing from the hwtool package"
+msgstr "hwtool 软件包中缺少 {src}"
+
+msgid "{s} is not a size (for example 2G or 512M)"
+msgstr "{s} 不是有效的大小（例如 2G 或 512M）"
+
+msgid ""
+"{target} has {size} bytes; the copy needs {need} ({used} bytes in use, the "
+"space before the first partition and 256 MiB to spare)"
+msgstr ""
+"{target} 有 {size} 字节；复制需要 {need} 字节（已用的 {used} 字节、第一个分区"
+"之前的空间，再加 256 MiB 余量）"
+
+msgid "{target} holds the running system; choose another disk to move it to"
+msgstr "{target} 上是正在运行的系统；请选择另一块硬盘作为迁移目标"
+
+msgid ""
+"{target} is a {kind} device; hwtool moves the system to eMMC, NVMe or USB "
+"only"
+msgstr "{target} 是 {kind} 设备；hwtool 只能把系统迁移到 eMMC、NVMe 或 USB"
+
+msgid ""
+"{target} is in use ({mounted} mounted or used as swap); unmount it first"
+msgstr "{target} 正在使用（{mounted} 已挂载或用作交换空间）；请先卸载"
+
+msgid "{target} is not one of U-Boot's boot targets ({targets})"
+msgstr "{target} 不是 U-Boot 的启动目标之一（{targets}）"
+
+msgid "{title} on header pin {pins}"
+msgstr "{title}，排针引脚 {pins}"
+
+msgid ""
+"{title}: /dev/spidev devices appear after the reboot (the spidev driver "
+"binds to the armbian,spi-dev nodes)."
+msgstr ""
+"{title}：重启后会出现 /dev/spidev 设备（spidev 驱动绑定到 armbian,spi-dev 节"
+"点）。"
+
+msgid "{v} installed"
+msgstr "已安装 {v}"
+
+msgid ""
+"{what}: /etc/armbian-release is missing and no known linux-u-boot-<board>-"
+"<branch> package is installed"
+msgstr ""
+"{what}：缺少 /etc/armbian-release，也没有安装已知的 linux-u-boot-<board>-"
+"<branch> 软件包"
