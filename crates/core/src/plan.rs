@@ -110,7 +110,7 @@ impl Plan {
         }
     }
 
-    pub fn step(&mut self, description: impl Into<String>, action: Action) {
+    pub fn step(&mut self, description: impl Into<Text>, action: Action) {
         self.steps.push(Step::new(description, action));
     }
 
