@@ -22,7 +22,11 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends \
             libgtk-4-dev libadwaita-1-dev dpkg-dev xvfb xauth desktop-file-utils appstream \
-            device-tree-compiler python3
+            device-tree-compiler python3 gettext locales fonts-noto-cjk \
+            language-pack-gnome-zh-hans-base
+          # The tests and the screenshots run hwtool in Chinese too.
+          sudo locale-gen zh_CN.UTF-8
+          locale -a
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -30,6 +34,9 @@ jobs:
 
       - name: Check formatting
         run: cargo fmt --all --check
+
+      - name: Translations are complete and compile
+        run: python3 tools/i18n.py check
 
       - name: Clippy
         run: |
@@ -61,12 +68,29 @@ jobs:
             dpkg-deb --info "$d"
             dpkg-deb --contents "$d"
           done
+          # Each package ships its translations.
+          for p in hwtool:roxora-hwtool hwtool-gtk:roxora-hwtool-gtk; do
+            mo="./usr/share/locale/zh_CN/LC_MESSAGES/${p%%:*}.mo"
+            dpkg-deb --contents output/${p#*:}_*.deb | awk '{print $6}' | grep -qx "$mo" ||
+              { echo "${p#*:} does not ship $mo"; exit 1; }
+          done
 
       - name: Install the packages
         run: |
           sudo apt-get install -y -q ./output/roxora-hwtool_*.deb ./output/roxora-hwtool-gtk_*.deb
           hwtool --version
           hwtool --help
+          # The installed hwtool follows the locale: Chinese with zh_CN,
+          # English otherwise.
+          mkdir -p screenshots
+          LANG=zh_CN.UTF-8 hwtool --help | tee screenshots/help-zh-CN.txt
+          LANG=zh_CN.UTF-8 hwtool kernel --help | tee -a screenshots/help-zh-CN.txt
+          grep -q '^用法: hwtool' screenshots/help-zh-CN.txt
+          grep -q '显示帮助' screenshots/help-zh-CN.txt
+          LANG=C.UTF-8 hwtool --help | tee screenshots/help-en.txt
+          grep -q '^Usage: hwtool' screenshots/help-en.txt
+          if grep -q '用法' screenshots/help-en.txt; then exit 1; fi
+          test "$(LANG=zh_CN.UTF-8 hwtool info 2>&1 | head -1)" != "$(LANG=C.UTF-8 hwtool info 2>&1 | head -1)"
           test -f /usr/share/polkit-1/actions/io.github.roxora_os.hwtool.policy
           app=io.github.roxora_os.HwTool
           desktop-file-validate /usr/share/applications/$app.desktop
@@ -116,7 +140,10 @@ jobs:
           cargo build --release -p roxora-hwtool-gtk --features test-hooks --target-dir target-hooks
           xvfb-run -a -s "-screen 0 1280x1300x24" \
             tests/gui/screenshots.sh target/release/hwtool target-hooks/release/hwtool-gtk screenshots
-          ls -l screenshots
+          # The same in Simplified Chinese.
+          LANG=zh_CN.UTF-8 xvfb-run -a -s "-screen 0 1280x1300x24" \
+            tests/gui/screenshots.sh target/release/hwtool target-hooks/release/hwtool-gtk screenshots/zh-CN
+          ls -l screenshots screenshots/zh-CN
 
       - uses: actions/upload-artifact@v4
         with:
@@ -126,7 +153,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
-          path: screenshots/*.png
+          path: |
+            screenshots/*.png
+            screenshots/*.txt
+            screenshots/zh-CN/*.png
 
   chroot:
     name: Kernel branch switch in an Ubuntu 24.04 chroot (arm64)
